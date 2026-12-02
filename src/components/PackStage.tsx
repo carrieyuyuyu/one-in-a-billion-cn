@@ -1,0 +1,298 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { PACKS, PACK_MAP } from '../data/packs';
+import { soundEngine } from '../engine/audio';
+import { PackId, Rarity } from '../types/game';
+import { MouthLight } from './MouthLight';
+import { Pack3DCanvas } from './Pack3DCanvas';
+import { PackThumb } from './PackThumb';
+
+interface PackStageProps {
+  selectedPack: PackId;
+  inventory: Record<PackId, number>;
+  levelBar?: React.ReactNode;
+  onSelectPack: (id: PackId) => void;
+  /** 撕开完成；origin 为卡包中心（屏幕坐标），供揭晓仪式从这里炸开 */
+  onOpenPack: (origin: { x: number; y: number }) => void;
+  /** 开始撕的一刻预先抽好这包的卡（松手回弹也不会重抽），返回其稀有度 */
+  onTearStart: () => Rarity | null;
+}
+
+export const PackStage: React.FC<PackStageProps> = ({
+  selectedPack,
+  inventory,
+  levelBar,
+  onSelectPack,
+  onOpenPack,
+  onTearStart
+}) => {
+  const pack = PACK_MAP[selectedPack] ?? PACK_MAP.standard;
+  const qty = selectedPack === 'standard' ? 999 : inventory[selectedPack] || 0;
+
+  const [tear, setTear] = useState(0);
+  const [fly, setFly] = useState(0);
+  const [alpha, setAlpha] = useState(1);
+  const [rot, setRot] = useState({ x: 0.04, y: -0.06 });
+  const [gripped, setGripped] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
+  const [isOpening, setIsOpening] = useState(false);
+  const [glowTier, setGlowTier] = useState<Rarity | null>(null);
+  const [burstAt, setBurstAt] = useState(0);
+  const packRef = useRef<HTMLDivElement | null>(null);
+  const tearRef = useRef(0);
+  tearRef.current = tear;
+
+  const startTear = () => {
+    const tier = onTearStart();
+    setGlowTier(tier);
+  };
+
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    width: number;
+    moved: boolean;
+    lastTear: number;
+  } | null>(null);
+  const animRef = useRef<number>(0);
+
+  useEffect(() => {
+    return () => cancelAnimationFrame(animRef.current);
+  }, []);
+
+  const runFinishAnimation = (from: number) => {
+    if (isOpening) return;
+    if (selectedPack !== 'standard' && qty <= 0) return;
+
+    setIsOpening(true);
+    setHasInteracted(true);
+    startTear();
+    soundEngine.playTear();
+
+    const t0 = performance.now();
+    const tearDuration = Math.max(160, (1 - from) * 760);
+    const flyDuration = 430;
+    let burst = 0;
+
+    const step = (now: number) => {
+      const dt = now - t0;
+      if (dt < tearDuration) {
+        const p = dt / tearDuration;
+        const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        setTear(from + (1 - from) * eased);
+        animRef.current = requestAnimationFrame(step);
+        return;
+      }
+
+      setTear(1);
+      if (!burst) {
+        burst = now;
+        setBurstAt(now);
+      }
+      const flyDt = now - burst;
+      if (flyDt < flyDuration) {
+        const p = Math.pow(flyDt / flyDuration, 1.4);
+        setFly(p);
+        setAlpha(Math.max(0, 1 - p * 0.9));
+        animRef.current = requestAnimationFrame(step);
+        return;
+      }
+
+      const r = packRef.current?.getBoundingClientRect();
+      onOpenPack(r ? { x: r.x + r.width / 2, y: r.y + r.height * 0.45 } : { x: window.innerWidth / 2, y: window.innerHeight / 2 });
+      setTear(0);
+      setFly(0);
+      setAlpha(1);
+      setBurstAt(0);
+      setGlowTier(null);
+      setIsOpening(false);
+      setGripped(false);
+    };
+
+    animRef.current = requestAnimationFrame(step);
+  };
+
+  /** 撕到一半松手：封口弹回去 */
+  const springBack = () => {
+    const from = tearRef.current;
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const p = Math.min(1, (now - t0) / 260);
+      setTear(from * (1 - (1 - Math.pow(1 - p, 3))));
+      if (p < 1) animRef.current = requestAnimationFrame(step);
+    };
+    cancelAnimationFrame(animRef.current);
+    animRef.current = requestAnimationFrame(step);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (isOpening) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const rect = e.currentTarget.getBoundingClientRect();
+    setGripped(true);
+    setHasInteracted(true);
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      width: Math.max(rect.width, 140),
+      moved: false,
+      lastTear: 0
+    };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+
+    if (!dragRef.current) {
+      if (!isOpening) {
+        setRot({ x: -ny * 0.14, y: nx * 0.18 });
+      }
+      return;
+    }
+
+    const dx = e.clientX - dragRef.current.startX;
+    const dy = e.clientY - dragRef.current.startY;
+    if (!dragRef.current.moved && Math.hypot(dx, dy) > 8) {
+      dragRef.current.moved = true;
+      if (dx > 0) {
+        startTear();
+        soundEngine.playTear();
+      }
+    }
+
+    const progress = Math.max(0, Math.min(1, dx / (dragRef.current.width * 0.78)));
+    dragRef.current.lastTear = progress;
+    setTear(progress);
+    setRot({
+      x: Math.max(-0.22, Math.min(0.22, -dy * 0.002)),
+      y: Math.max(-0.26, Math.min(0.26, -0.06 + progress * 0.18))
+    });
+
+    if (progress >= 0.72) {
+      dragRef.current = null;
+      runFinishAnimation(progress);
+    }
+  };
+
+  const handlePointerUp = () => {
+    const d = dragRef.current;
+    dragRef.current = null;
+    if (!d) return;
+
+    if (!d.moved || d.lastTear >= 0.55) {
+      runFinishAnimation(d.lastTear);
+      return;
+    }
+
+    setGripped(false);
+    springBack();
+    setRot({ x: 0.04, y: -0.06 });
+  };
+
+  const handlePointerLeave = () => {
+    if (!dragRef.current && !isOpening) {
+      setRot({ x: 0.04, y: -0.06 });
+    }
+  };
+
+  // 除当前选中包以外，玩家还持有的其他可切换卡包（初始仅有基础包时为空）
+  const switchablePacks = PACKS.filter(
+    (p) => p.id !== selectedPack && (p.id === 'standard' || (inventory[p.id] || 0) > 0)
+  );
+
+
+  return (
+    <section id="homeView" className={hasInteracted ? 'has-interacted' : ''}>
+      <div className="intro">
+        <h1>
+          <span className="number">百亿</span>分之一
+        </h1>
+        <p className="intro-sub">从五千年中国历史上抽一个人！</p>
+        {levelBar}
+      </div>
+
+      <div
+        className={`stage ${isOpening ? 'opening' : ''}`}
+        data-glow={tear > 0 && glowTier ? glowTier : undefined}
+        style={{ '--tear-p': tear } as React.CSSProperties}
+      >
+        <div className="halo" aria-hidden="true" />
+        <div className="orbit" aria-hidden="true"><i /></div>
+        <div className="orbit second" aria-hidden="true"><i /></div>
+        <MouthLight tear={tear} tier={glowTier} burstAt={burstAt} packRef={packRef} />
+
+        <div className="pack-shadow" aria-hidden="true" />
+
+        <div
+          ref={packRef}
+          className={`pack-wrap ${gripped ? 'gripped' : ''} ${isOpening ? 'torn' : ''}`}
+          data-tier={glowTier ? ['N', 'R', 'SR', 'SSR', 'UR'].indexOf(glowTier) : undefined}
+          style={
+            {
+              '--tear': `${Math.round(tear * 100)}%`,
+              '--shine': glowTier && tear > 0.02 ? 1 : 0
+            } as React.CSSProperties
+          }
+        >
+          <Pack3DCanvas
+            pack={pack}
+            tear={tear}
+            fly={fly}
+            rotX={rot.x}
+            rotY={rot.y}
+            alpha={alpha}
+            glowTier={glowTier}
+            engaged={gripped || isOpening}
+          />
+
+          <div
+            className={`pouch ${gripped ? 'dragging' : ''}`}
+            role="button"
+            tabIndex={0}
+            aria-label={`向右滑动撕开或点击开启 ${pack.name}`}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            onPointerLeave={handlePointerLeave}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                runFinishAnimation(0);
+              }
+            }}
+          >
+            <span className="mouth" aria-hidden="true" />
+            <i className="hint" aria-hidden="true" />
+          </div>
+        </div>
+
+        {selectedPack !== 'standard' && (
+          <span className="stage-qty-pill">×{qty}</span>
+        )}
+      </div>
+
+      {switchablePacks.length > 0 && (
+        <div className="pack-switcher-row" aria-label="切换卡包">
+          {switchablePacks.map((item) => {
+            const count = item.id === 'standard' ? '∞' : inventory[item.id] || 0;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className="pack-switcher-item"
+                onClick={() => onSelectPack(item.id)}
+                title={item.name}
+              >
+                <PackThumb pack={item} size="sm" cornerBadge={`×${count}`} />
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+};

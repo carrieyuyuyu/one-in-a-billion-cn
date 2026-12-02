@@ -1,0 +1,1067 @@
+/**
+ * 华夏 100 亿人宇宙
+ *
+ * 1..TOTAL 每个编号都是一个固定存在的人：出生年月、地区、性别、名字、寿命、
+ * 六项属性与全部天赋在 100 亿人中的名次，都由编号确定性地推出。
+ * 一张卡 = 这个人一生中的某个月龄切片（key = "编号:月龄"）。
+ *
+ * 稀有度自下而上：先有每项属性/天赋/寿命的真实名次，再取它们的对数几何平均 X，
+ * X 越小越稀有。N <100 分，R ≥100（前 1%），SR ≥120，SSR ≥140，UR ≥160。
+ */
+import { ERAS } from '../data/eras';
+import { FAMOUS_PEOPLE } from '../data/famous';
+import { generateChineseName } from '../data/names';
+import { REGIONS, REGION_MAP } from '../data/regions';
+import { TALENTS, TALENT_BY_NAME, isTalentEligibleForEra } from '../data/talents';
+import {
+  AgeStage,
+  AttributeKey,
+  EraDef,
+  EraId,
+  FamousPersonDef,
+  Rarity,
+  RegionId
+} from '../types/game';
+import { N_SCORE_X, SCORE_A } from './calibration';
+import { hashString, pickOne } from './rng';
+
+// ==================== 基本常量 ====================
+
+export const TOTAL = 10_000_000_000;
+const TOTAL_BIG = BigInt(TOTAL);
+export const PRESENT_YEAR = 2026;
+export const PRESENT_MONTH = PRESENT_YEAR * 12 + 11; // 2026 年 12 月
+
+export const TIER_KEYS: Rarity[] = ['N', 'R', 'SR', 'SSR', 'UR'];
+/** 名次 ≤ 阈值即达到该档：R 前 1%，SR 前万分之一，SSR 前百万分之一，UR 前亿分之一 */
+export const TIER_THRESHOLDS = [TOTAL, 100_000_000, 1_000_000, 10_000, 100];
+const R_CUT = TIER_THRESHOLDS[1];
+
+export const ATTR_KEYS: AttributeKey[] = ['body', 'mind', 'joy', 'fame', 'charm', 'luck'];
+export const ATTR_NAMES: Record<AttributeKey, string> = {
+  body: '体质',
+  mind: '智力',
+  joy: '幸福',
+  fame: '名气',
+  charm: '相貌',
+  luck: '运气'
+};
+
+export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+/** 与编号绑定的确定性随机流（编号可超过 2^32） */
+export function randomFor(id: number, salt = 0): () => number {
+  const mix = (seed: number) => {
+    let x = Math.imul(seed ^ (seed >>> 16), 0x21f0aaad);
+    x = Math.imul(x ^ (x >>> 15), 0x735a2d97);
+    return x ^ (x >>> 15);
+  };
+  const high = Math.floor(id / 4294967296);
+  let a = mix((id | 0) ^ salt);
+  let b = mix(high ^ salt ^ 0x85ebca6b);
+  let c = mix((id | 0) ^ 0x9e3779b9);
+  let d = mix(high ^ 0x6d2b79f5);
+  return () => {
+    const value = (a + b + d) | 0;
+    d = (d + 1) | 0;
+    a = b ^ (b >>> 9);
+    b = (c + (c << 3)) | 0;
+    c = (((c << 21) | (c >>> 11)) + value) | 0;
+    return (value >>> 0) / 4294967296;
+  };
+}
+
+function weighted<T>(items: Array<[number, T]>, rng: () => number): T {
+  let v = rng() * items.reduce((s, [w]) => s + w, 0);
+  for (const [w, item] of items) {
+    if ((v -= w) < 0) return item;
+  }
+  return items[items.length - 1][1];
+}
+
+// ==================== 名次 / 分数 / 档位 ====================
+
+export const tierForRank = (rank: number): number => {
+  for (let t = 4; t >= 0; t--) if (rank <= TIER_THRESHOLDS[t]) return t;
+  return 0;
+};
+export const percentileOfRank = (rank: number) => ((TOTAL - rank) * 100) / TOTAL;
+export const rankForPercentile = (pct: number) =>
+  clamp(Math.round(TOTAL * (1 - pct / 100)), 1, TOTAL);
+
+/** 前 1% 以外：分数 = 百分位（0-98）；前 1% 以内每提高一个数量级 +10 分，最高约 179 */
+export function scoreForRank(rank: number): number {
+  if (rank >= R_CUT) return Math.floor((TOTAL - rank) / R_CUT);
+  return Math.floor(99 + 10 * Math.log10(R_CUT / rank) + 1e-10);
+}
+export function rankForScore(score: number): number {
+  if (score < 99) return rankForPercentile(score + 0.25);
+  return Math.max(1, Math.floor(R_CUT * 10 ** ((99 - score) / 10)));
+}
+
+const SCORE_Q = 0.632747328071192;
+export const TIER_X = [Infinity, SCORE_A, SCORE_A * SCORE_Q ** 2, SCORE_A * SCORE_Q ** 4, SCORE_A * SCORE_Q ** 6];
+
+export function scoreForX(x: number): number {
+  if (x <= SCORE_A) return Math.floor(100 + (10 * Math.log(x / SCORE_A)) / Math.log(SCORE_Q) + 1e-9);
+  let score = 0;
+  while (score < 98 && score < N_SCORE_X.length && x < N_SCORE_X[score]) score++;
+  return score;
+}
+/** 卡片在 100 亿人中的名次（由连续的 X 算出，而非取整后的分数） */
+export function rankForX(x: number): number {
+  if (x <= SCORE_A) {
+    const s = 100 + (10 * Math.log(x / SCORE_A)) / Math.log(SCORE_Q);
+    return Math.max(1, Math.floor(R_CUT * 10 ** ((100 - s) / 10)));
+  }
+  const table = N_SCORE_X;
+  let above: number; // 有多大比例的人 X 比它更大（更差）
+  if (!table.length) above = 0.5;
+  else if (x >= table[0]) above = 0.01 * clamp(Math.log(TOTAL / x) / Math.log(TOTAL / table[0]), 0, 1);
+  else {
+    let k = 0;
+    while (k < table.length - 1 && x < table[k + 1]) k++;
+    const hi = table[k];
+    const lo = table[k + 1] ?? SCORE_A;
+    const frac = clamp(Math.log(hi / x) / Math.log(hi / lo), 0, 1);
+    above = (k + 1 + frac) / 100;
+  }
+  return clamp(Math.round(TOTAL * (1 - above)), R_CUT + 1, TOTAL);
+}
+export const tierForX = (x: number): number => {
+  for (let t = 4; t >= 0; t--) if (x <= TIER_X[t]) return t;
+  return 0;
+};
+
+// ==================== 名次置换：每个名次恰好对应一个人 ====================
+
+interface RankSource {
+  multiplier: bigint;
+  offset: bigint;
+  inverse: bigint;
+}
+
+function inverseMod(value: bigint): bigint {
+  let [r0, r1] = [TOTAL_BIG, value % TOTAL_BIG];
+  let [t0, t1] = [0n, 1n];
+  while (r1) {
+    const q = r0 / r1;
+    [r0, r1] = [r1, r0 - q * r1];
+    [t0, t1] = [t1, t0 - q * t1];
+  }
+  return ((t0 % TOTAL_BIG) + TOTAL_BIG) % TOTAL_BIG;
+}
+
+function makeSource(seed: number, salt: number): RankSource {
+  const rng = randomFor(seed, salt);
+  let m = 2 * Math.floor(rng() * (TOTAL / 2)) + 1;
+  if (m % 5 === 0) m += 2; // 与 10^10 互素
+  const multiplier = BigInt(m);
+  return { multiplier, offset: BigInt(Math.floor(rng() * TOTAL)), inverse: inverseMod(multiplier) };
+}
+
+const rankOf = (s: RankSource, index: bigint) =>
+  Number((s.multiplier * index + s.offset) % TOTAL_BIG) + 1;
+/** 反查：在该项排第 rank 名的是哪个编号 */
+const idForRank = (s: RankSource, rank: number) =>
+  Number((((BigInt(rank - 1) - s.offset) % TOTAL_BIG + TOTAL_BIG) % TOTAL_BIG * s.inverse) % TOTAL_BIG) + 1;
+
+const ATTR_SOURCES = ATTR_KEYS.map((_, i) => makeSource(18769 + i * 821, 0x6b55193d));
+const TALENT_SOURCES = TALENTS.map((t) => makeSource(hashString(t.id) % 1_000_000_007, 0xbb67ae85));
+/** 不受时代限制的天赋（天生特质），天才块可以抬升它们 */
+const INNATE_TALENTS = TALENTS.flatMap((t, i) =>
+  t.minYear === undefined && t.maxYear === undefined && !t.eraTags ? [i] : []
+);
+const LEARNED_TALENT = TALENTS.map((t) => !INNATE_TALENTS.includes(TALENTS.indexOf(t)));
+
+// ==================== 出生：编号 → 时代 / 年月 ====================
+
+const ERA_BOUNDS: number[] = (() => {
+  const total = ERAS.reduce((s, e) => s + e.weight, 0);
+  let acc = 0;
+  return ERAS.map((e) => {
+    acc += e.weight;
+    return Math.round((TOTAL * acc) / total);
+  });
+})();
+ERA_BOUNDS[ERA_BOUNDS.length - 1] = TOTAL;
+
+export function eraIndexOfId(id: number): number {
+  for (let i = 0; i < ERA_BOUNDS.length; i++) if (id <= ERA_BOUNDS[i]) return i;
+  return ERA_BOUNDS.length - 1;
+}
+export function eraIdRange(eraIndex: number): [number, number] {
+  return [eraIndex === 0 ? 1 : ERA_BOUNDS[eraIndex - 1] + 1, ERA_BOUNDS[eraIndex]];
+}
+
+function birthYearFloat(era: EraDef, t: number): number {
+  if (era.id === 'prehistoric') {
+    if (t < 0.15) return -1_700_000 + (t / 0.15) * 1_500_000; // 旧石器早中期
+    if (t < 0.4) return -200_000 + ((t - 0.15) / 0.25) * 190_000; // 旧石器晚期
+    return -10_000 + ((t - 0.4) / 0.6) * (10_000 - 2071); // 新石器
+  }
+  const end = era.id === 'contemporary' ? (PRESENT_MONTH + 1) / 12 : era.yearMax;
+  return era.yearMin + t * (end - era.yearMin);
+}
+
+// 各时代出生地区比例（与 REGIONS 顺序无关，按 id 映射）
+const REGION_WEIGHT_ROWS: Record<EraId, Partial<Record<RegionId, number>>> = {
+  prehistoric: { zhongyuan: 11, jiangnan: 10, bashu: 8, lingnan: 9, guanzhong: 10, qilu: 9, yanzhao: 9, jingchu: 9, dongbei: 6, xibei: 7, yungui: 10, gangaotai: 2 },
+  xia_shang_zhou: { zhongyuan: 26, jiangnan: 6, bashu: 6, lingnan: 3, guanzhong: 16, qilu: 14, yanzhao: 10, jingchu: 8, dongbei: 2, xibei: 5, yungui: 2, gangaotai: 0.5 },
+  chunqiu_zhanguo: { zhongyuan: 22, jiangnan: 9, bashu: 7, lingnan: 3, guanzhong: 13, qilu: 15, yanzhao: 11, jingchu: 11, dongbei: 2, xibei: 4, yungui: 2, gangaotai: 0.5 },
+  qin_han: { zhongyuan: 22, jiangnan: 9, bashu: 9, lingnan: 4, guanzhong: 13, qilu: 15, yanzhao: 11, jingchu: 9, dongbei: 2, xibei: 4, yungui: 2, gangaotai: 0.5 },
+  weijin: { zhongyuan: 16, jiangnan: 14, bashu: 10, lingnan: 6, guanzhong: 11, qilu: 12, yanzhao: 11, jingchu: 10, dongbei: 2, xibei: 4, yungui: 3, gangaotai: 0.5 },
+  sui_tang: { zhongyuan: 18, jiangnan: 16, bashu: 11, lingnan: 6, guanzhong: 12, qilu: 11, yanzhao: 10, jingchu: 9, dongbei: 2, xibei: 3, yungui: 2, gangaotai: 0.5 },
+  wudai: { zhongyuan: 14, jiangnan: 20, bashu: 12, lingnan: 8, guanzhong: 8, qilu: 10, yanzhao: 10, jingchu: 11, dongbei: 2, xibei: 2, yungui: 3, gangaotai: 0.5 },
+  song_yuan: { zhongyuan: 12, jiangnan: 26, bashu: 12, lingnan: 10, guanzhong: 5, qilu: 10, yanzhao: 8, jingchu: 11, dongbei: 2, xibei: 1.5, yungui: 2, gangaotai: 0.5 },
+  ming: { zhongyuan: 12, jiangnan: 22, bashu: 8, lingnan: 10, guanzhong: 5, qilu: 11, yanzhao: 10, jingchu: 13, dongbei: 2, xibei: 2, yungui: 4, gangaotai: 1 },
+  qing: { zhongyuan: 10, jiangnan: 18, bashu: 12, lingnan: 12, guanzhong: 4, qilu: 10, yanzhao: 9, jingchu: 13, dongbei: 5, xibei: 2, yungui: 5, gangaotai: 1.5 },
+  republic: { zhongyuan: 11, jiangnan: 16, bashu: 13, lingnan: 12, guanzhong: 4, qilu: 11, yanzhao: 10, jingchu: 11, dongbei: 7, xibei: 2, yungui: 5, gangaotai: 2 },
+  modern_early: { zhongyuan: 10, jiangnan: 15, bashu: 12, lingnan: 13, guanzhong: 4, qilu: 11, yanzhao: 10, jingchu: 11, dongbei: 7, xibei: 2.5, yungui: 5, gangaotai: 2 },
+  contemporary: { zhongyuan: 10, jiangnan: 16, bashu: 10, lingnan: 16, guanzhong: 4, qilu: 10, yanzhao: 9, jingchu: 10, dongbei: 5, xibei: 2.5, yungui: 5, gangaotai: 2.5 }
+};
+const REGION_WEIGHTS: Record<EraId, Array<[number, RegionId]>> = Object.fromEntries(
+  ERAS.map((e) => [e.id, REGIONS.map((r) => [REGION_WEIGHT_ROWS[e.id][r.id] ?? 1, r.id] as [number, RegionId])])
+) as Record<EraId, Array<[number, RegionId]>>;
+
+// ==================== 寿命模型（Gompertz） ====================
+
+const GOMPERTZ_B = 0.1;
+const GOMPERTZ_MODE_SHIFT = 5.5;
+function gompertzAge(mean: number, u: number): number {
+  const c = Math.exp(-GOMPERTZ_B * (mean + GOMPERTZ_MODE_SHIFT));
+  return Math.log(Math.exp(15 * GOMPERTZ_B) - Math.log(u) / c) / GOMPERTZ_B;
+}
+function gompertzSurvival(years: number, mean: number): number {
+  if (years <= 15) return 1;
+  const c = Math.exp(-GOMPERTZ_B * (mean + GOMPERTZ_MODE_SHIFT));
+  return Math.exp(-c * (Math.exp(GOMPERTZ_B * years) - Math.exp(15 * GOMPERTZ_B)));
+}
+
+interface EraLife {
+  underFive: number;
+  young: number;
+  adultMean: number;
+}
+function eraLife(era: EraDef): EraLife {
+  const [lo, hi] = era.lifespanRange;
+  const young =
+    era.id === 'prehistoric' ? 0.15
+    : era.id === 'wudai' ? 0.14
+    : era.id === 'republic' ? 0.07
+    : era.id === 'modern_early' ? 0.03
+    : era.id === 'contemporary' ? 0.008
+    : 0.09;
+  return { underFive: era.infantMortality, young, adultMean: lo + (hi - lo) * 0.45 };
+}
+const ERA_LIFE = ERAS.map(eraLife);
+
+/** 寿命超过 months 个月的人在全部 100 亿人中的占比 */
+export function lifespanSurvival(months: number): number {
+  if (months < 1) return 1;
+  if (months >= 122 * 12) return 0;
+  const underFive = 1 - Math.sqrt(Math.min(1, months / 59));
+  const youth = clamp((months - 59) / 120, 0, 1);
+  const young = months < 60 ? 1 : 1 - (Math.sqrt(0.64 + 0.8 * youth) - 0.8) / 0.4;
+  const years = (months + 0.5) / 12;
+  let last = 0;
+  let survival = 0;
+  ERAS.forEach((_, i) => {
+    const { underFive: uf, young: yg, adultMean } = ERA_LIFE[i];
+    const adult =
+      months < 180 ? 1 : 0.5 * gompertzSurvival(years, adultMean + 1.8) + 0.5 * gompertzSurvival(years, adultMean - 1.8);
+    survival += ((ERA_BOUNDS[i] - last) / TOTAL) * (uf * underFive + yg * young + (1 - uf - yg) * adult);
+    last = ERA_BOUNDS[i];
+  });
+  return clamp(survival, 0, 1);
+}
+const lifeRankCache = new Map<number, number>();
+export function lifeRank(months: number): number {
+  let r = lifeRankCache.get(months);
+  if (r === undefined) {
+    r = Math.max(1, Math.round(1 + lifespanSurvival(months) * TOTAL));
+    lifeRankCache.set(months, r);
+  }
+  return r;
+}
+/** 寿命徽章：活到 94 / 115 / 120 / 122 岁分别为 R / SR / SSR / UR */
+export function lifespanTier(months: number): number {
+  return [94, 115, 120, 122].filter((y) => months >= y * 12).length;
+}
+
+// ==================== 历史大事件 ====================
+
+export function detectHistoricalEvent(eraId: EraId, year: number, regionId: RegionId): { crisis: boolean; note: string } {
+  if (eraId === 'prehistoric') {
+    if (year < -200000) return { crisis: true, note: '旧石器冰期交替，生存极为艰难' };
+    if (year < -15000) return { crisis: true, note: '末次冰期前后，靠渔猎采集维生' };
+    return { crisis: false, note: '新石器定居部落时期' };
+  }
+  if (eraId === 'wudai') return { crisis: true, note: '五代十国政权更迭，战乱与赋役繁重' };
+  if (year >= 184 && year <= 220) return { crisis: true, note: '正值东汉末年战乱与建安大疫' };
+  if (year >= 304 && year <= 320 && ['zhongyuan', 'guanzhong', 'yanzhao'].includes(regionId))
+    return { crisis: true, note: '永嘉之乱，中原人口大批南迁' };
+  if (year >= 627 && year <= 649) return { crisis: false, note: '唐初贞观之治，休养生息' };
+  if (year >= 713 && year <= 754) return { crisis: false, note: '开元盛世，社会较为富足' };
+  if (year >= 755 && year <= 763) return { crisis: true, note: '安史之乱爆发，北方动荡严重' };
+  if (year >= 1125 && year <= 1141 && ['zhongyuan', 'yanzhao', 'jiangnan'].includes(regionId))
+    return { crisis: true, note: '靖康之变与宋金交战年代' };
+  if (year >= 1270 && year <= 1279) return { crisis: true, note: '宋元鼎革战乱频仍时期' };
+  if (year >= 1627 && year <= 1644 && ['guanzhong', 'zhongyuan', 'yanzhao'].includes(regionId))
+    return { crisis: true, note: '明末崇祯北方特大旱灾与瘟疫' };
+  if (year >= 1680 && year <= 1770) return { crisis: false, note: '康乾相对安稳时期，人口增长迅速' };
+  if (year >= 1851 && year <= 1864 && ['jiangnan', 'lingnan', 'jingchu'].includes(regionId))
+    return { crisis: true, note: '太平天国战火波及长江流域' };
+  if (year >= 1937 && year <= 1945) {
+    if (year >= 1942 && year <= 1943 && regionId === 'zhongyuan')
+      return { crisis: true, note: '1942 年中原大饥荒与战乱年代' };
+    return { crisis: true, note: '全面抗战时期，生活物资极度匮乏' };
+  }
+  if (year >= 1959 && year <= 1961) return { crisis: true, note: '三年经济困难时期' };
+  if (year >= 1966 && year <= 1978) return { crisis: false, note: '赤脚医生与计划免疫逐步普及' };
+  if (year >= 1979 && year <= 1999) return { crisis: false, note: '改革开放浪潮，城乡生活巨变' };
+  if (year >= 2000) return { crisis: false, note: '现代医疗保障完善，社会快速发展' };
+  const calmByEra: Partial<Record<EraId, string>> = {
+    xia_shang_zhou: '青铜时代早期农耕与部落社会',
+    chunqiu_zhanguo: '列国争霸与铁器普及时期',
+    qin_han: '郡县制推行的农桑社会',
+    weijin: '门阀士族与坞堡并存的年代',
+    sui_tang: '运河贯通南北的开放时代',
+    song_yuan: '市井手工业与商贸繁盛期',
+    ming: '宗族与市镇集市活跃期',
+    qing: '清代人口大爆发时期',
+    republic: '新旧交替的动荡转型期'
+  };
+  return { crisis: false, note: calmByEra[eraId] || '中国历史长河中的普通年份' };
+}
+
+// ==================== 身份 ====================
+
+export interface Identity {
+  id: number;
+  famous?: FamousPersonDef;
+  eraIndex: number;
+  era: EraDef;
+  birthMonth: number; // 绝对月份 = 年 * 12 + 月
+  birthYear: number;
+  month: number; // 0-11
+  life: number; // 一生总月数
+  maxAge: number; // 可被抽到的最大月龄（不超过 2026 年）
+  regionId: RegionId;
+  gender: '男' | '女';
+  name: string;
+  adultMean: number;
+}
+
+// ---- 名人：编号在 TOTAL 之外，每人有固定编号 ----
+const LIVING_FAMOUS = new Set(['tuyouyou', 'fan_jinshi', 'zhang_guimei']); // 只收录一生已完整的人
+export const FAMOUS_POOL = FAMOUS_PEOPLE.filter((f) => !LIVING_FAMOUS.has(f.id));
+const FAMOUS_BY_ID = new Map<number, FamousPersonDef>();
+const FAMOUS_ID_OF = new Map<string, number>();
+for (const def of FAMOUS_POOL) {
+  let id = TOTAL + 1 + (hashString(def.id) % 900_000);
+  while (FAMOUS_BY_ID.has(id)) id++;
+  FAMOUS_BY_ID.set(id, def);
+  FAMOUS_ID_OF.set(def.id, id);
+}
+export const isFamousId = (id: number) => FAMOUS_BY_ID.has(id);
+export const famousIdOf = (defId: string) => FAMOUS_ID_OF.get(defId);
+export const isValidPersonId = (id: number) =>
+  Number.isSafeInteger(id) && ((id >= 1 && id <= TOTAL) || FAMOUS_BY_ID.has(id));
+
+function eraIndexOfYear(year: number): number {
+  for (let i = ERAS.length - 1; i >= 0; i--) if (year >= ERAS[i].yearMin) return i;
+  return 0;
+}
+
+const identityCache = new Map<number, Identity>();
+function cachePut<K, V>(map: Map<K, V>, key: K, value: V, limit = 6000) {
+  if (map.size >= limit) map.delete(map.keys().next().value as K);
+  map.set(key, value);
+}
+
+export function identityOf(id: number): Identity {
+  const cached = identityCache.get(id);
+  if (cached) return cached;
+  const identity = FAMOUS_BY_ID.has(id) ? famousIdentity(id, FAMOUS_BY_ID.get(id)!) : ordinaryIdentity(id);
+  cachePut(identityCache, id, identity);
+  return identity;
+}
+
+function ordinaryIdentity(id: number): Identity {
+  const eraIndex = eraIndexOfId(id);
+  const era = ERAS[eraIndex];
+  const [lo, hi] = eraIdRange(eraIndex);
+  const t = (id - lo + 0.5) / (hi - lo + 1);
+  const birthMonth = Math.floor(birthYearFloat(era, t) * 12);
+  const birthYear = Math.floor(birthMonth / 12);
+  const month = birthMonth - birthYear * 12;
+
+  const rng = randomFor(id, 0x243f6a88);
+  const regionId = weighted(REGION_WEIGHTS[era.id], rng);
+  const gender: '男' | '女' = rng() < era.maleRatio ? '男' : '女';
+  const name = generateChineseName(era.id, gender, randomFor(id, 0x6e47a1c3), undefined, birthYear);
+
+  const base = ERA_LIFE[eraIndex];
+  const { crisis } = detectHistoricalEvent(era.id, birthYear, regionId);
+  const underFive = crisis ? Math.min(0.55, base.underFive + 0.1) : base.underFive;
+  const young = base.young + (crisis ? 0.05 : 0);
+  const adultMean = base.adultMean - (crisis ? 4 : 0);
+  const roll = rng();
+  let life: number;
+  if (roll < underFive) life = 1 + Math.floor(59 * rng() ** 2);
+  else if (roll < underFive + young) life = 60 + Math.floor(120 * rng() * (0.8 + 0.2 * rng()));
+  else
+    life = clamp(
+      Math.round(12 * gompertzAge(adultMean + (gender === '女' ? 1.8 : -1.8), Math.max(1e-12, rng()))),
+      180,
+      122 * 12
+    );
+  const maxAge = Math.max(0, Math.min(life - 1, PRESENT_MONTH - birthMonth));
+  return { id, eraIndex, era, birthMonth, birthYear, month, life, maxAge, regionId, gender, name, adultMean };
+}
+
+function famousIdentity(id: number, def: FamousPersonDef): Identity {
+  const rng = randomFor(id, 0x1f83d9ab);
+  const month = Math.floor(rng() * 12);
+  const birthYear = def.year;
+  const life = Math.max(12, def.lifespan * 12 + Math.floor(rng() * 12));
+  const eraIndex = Math.max(0, ERAS.findIndex((e) => e.id === def.eraId));
+  return {
+    id,
+    famous: def,
+    eraIndex: eraIndex >= 0 ? eraIndex : eraIndexOfYear(def.year),
+    era: ERAS[eraIndex],
+    birthMonth: birthYear * 12 + month,
+    birthYear,
+    month,
+    life,
+    maxAge: life - 1,
+    regionId: def.regionId,
+    gender: def.gender,
+    name: def.name,
+    adultMean: ERA_LIFE[eraIndex].adultMean
+  };
+}
+
+// ==================== 天才块：固定一批人天生 SR / SSR / UR ====================
+
+const GIFT_MULT = 2654435761n;
+const GIFT_OFFSET = 7919n;
+const GIFT_INVERSE = inverseMod(GIFT_MULT);
+/** [档位, 起始槽位, 人数]：200 个 UR、3 万 SSR、200 万 SR、2000 万 R */
+const GIFT_BLOCKS: Array<[number, number, number]> = [
+  [4, 0, 200],
+  [3, 200, 30_000],
+  [2, 30_200, 2_000_000],
+  [1, 2_030_200, 20_000_000]
+];
+const giftSlotOf = (id: number) => Number((GIFT_MULT * BigInt(id - 1) + GIFT_OFFSET) % TOTAL_BIG);
+const idForGiftSlot = (slot: number) =>
+  Number((((BigInt(slot) - GIFT_OFFSET) % TOTAL_BIG + TOTAL_BIG) % TOTAL_BIG * GIFT_INVERSE) % TOTAL_BIG) + 1;
+
+export function giftTierOf(id: number): number {
+  if (id > TOTAL) return 0;
+  const k = giftSlotOf(id);
+  for (const [tier, first, count] of GIFT_BLOCKS) if (k >= first && k < first + count) return tier;
+  return 0;
+}
+function randomGiftId(tier: number, u: number): number {
+  const block = GIFT_BLOCKS.find(([t]) => t === tier)!;
+  return idForGiftSlot(block[1] + Math.floor(u * block[2]));
+}
+
+// ==================== 原始名次 ====================
+
+interface RawRanks {
+  attrs: number[];
+  talents: number[];
+}
+
+function naturalRanks(id: number): RawRanks {
+  const index = BigInt(id - 1);
+  return {
+    attrs: ATTR_SOURCES.map((s) => rankOf(s, index)),
+    talents: TALENT_SOURCES.map((s) => rankOf(s, index))
+  };
+}
+
+/** 偏科奇才：按目标档位选 1~3 项主属性或天赋拉到顶尖，其余维度保留普通人分布 */
+function giftBuild(tier: number, attempt: number, id: number, natural: RawRanks): RawRanks {
+  const out: RawRanks = { attrs: natural.attrs.slice(), talents: natural.talents.slice() };
+  const style = randomFor(id, 0x91f6)();
+  const r = randomFor(id, 0x91f70000 + attempt);
+  const attrSlots = [0, 1, 2, 4, 5];
+  const n =
+    tier === 1 ? 1
+    : tier === 2 ? (style < 0.45 ? 1 : 2)
+    : tier === 3 ? 2
+    : style < 0.25 ? 3 : 2;
+  const baseExp = Math.log10(TIER_THRESHOLDS[tier]) + 1.2 - attempt * 0.55;
+  const talentPick = INNATE_TALENTS.slice().sort(() => r() - 0.5).slice(0, 6);
+  const pool: Array<['a' | 't', number]> = [
+    ...attrSlots.map((a) => ['a', a] as ['a', number]),
+    ...talentPick.map((t) => ['t', t] as ['t', number])
+  ].sort(() => r() - 0.5);
+  for (let k = 0; k < n; k++) {
+    const [kind, i] = pool[k];
+    const rank = Math.max(1, Math.floor(10 ** Math.max(0, baseExp - r() * 1.4)));
+    if (kind === 'a') out.attrs[i] = rank;
+    else out.talents[i] = rank;
+  }
+  return out;
+}
+
+const rawCache = new Map<number, RawRanks>();
+function rawRanksOf(identity: Identity): RawRanks {
+  const hit = rawCache.get(identity.id);
+  if (hit) return hit;
+  const natural = naturalRanks(identity.id);
+  let result = natural;
+  const tier = giftTierOf(identity.id);
+  if (tier) {
+    let found: RawRanks | null = null;
+    let fallback: RawRanks | null = null;
+    let last = natural;
+    const minA = identity.maxAge >= 15 * 12 ? 15 * 12 : 0;
+    const span = Math.max(0, identity.maxAge - minA);
+    for (let attempt = 0; attempt < 18 && !found; attempt++) {
+      const build = giftBuild(tier, attempt, identity.id, natural);
+      last = build;
+      for (const f of [0.2, 0.45, 0.7, 0.92]) {
+        const t = core(identity, minA + Math.floor(span * f), build).tier;
+        if (t === tier) {
+          found = build;
+          break;
+        }
+        if (t > tier && !fallback) fallback = build;
+      }
+    }
+    result = found ?? fallback ?? last;
+  }
+  cachePut(rawCache, identity.id, result);
+  return result;
+}
+
+// ==================== 职业 ====================
+
+export function ageStageOf(months: number): AgeStage {
+  if (months < 24) return 'infant';
+  if (months < 13 * 12) return 'child';
+  if (months < 18 * 12) return 'teen';
+  if (months < 60 * 12) return 'adult';
+  return 'elder';
+}
+
+/** 只在特定年份存在的行当：[关键词, 起始年, 结束年] */
+const JOB_YEARS: Array<[string, number, number]> = [
+  ['电报', 1871, 9999], ['闯关东', 1860, 1950], ['广州行商', 1757, 1842], ['票号', 1823, 1920],
+  ['铁路', 1881, 9999], ['照相', 1846, 9999], ['印书馆', 1897, 9999], ['报社', 1872, 9999],
+  ['人力车', 1874, 1960], ['百货', 1900, 9999], ['大学生', 1898, 9999],
+  ['恢复高考', 1977, 1990], ['个体户', 1979, 9999], ['乡镇企业', 1984, 9999], ['录像厅', 1982, 2002],
+  ['赤脚医生', 1965, 1985], ['拖拉机', 1958, 9999], ['棉纺厂', 1950, 9999], ['供销社', 1954, 1995],
+  ['软件', 1985, 9999], ['高铁', 2008, 9999], ['外卖', 2014, 9999], ['新能源', 2005, 9999],
+  ['主播', 2016, 9999], ['航天', 1970, 9999], ['咖啡', 1990, 9999]
+];
+function jobFitsYear(job: string, year: number): boolean {
+  return JOB_YEARS.every(([kw, from, to]) => !job.includes(kw) || (year >= from && year <= to));
+}
+
+function occupationOf(identity: Identity, age: number, year: number): string {
+  const { era } = identity;
+  const stage = ageStageOf(age);
+  const rng = randomFor(identity.id, 0xc3194a51 + stage.length);
+  if (stage === 'infant') return era.id === 'prehistoric' ? '部落幼婴' : year >= 2000 ? '新生宝宝' : '襁褓婴儿';
+  if (stage === 'child') {
+    if (era.id === 'prehistoric') return '部落小孩';
+    return year >= 1980
+      ? pickOne(['小学生', '幼儿园小朋友', '爱到处跑的乡下小孩'], rng)
+      : pickOne(['村口放牛娃', '私塾小童', '帮家里拾柴火的孩子'], rng);
+  }
+  if (stage === 'teen') {
+    if (era.id === 'prehistoric') return '部落少年';
+    return year >= 1980
+      ? pickOne(['中学生', '职校学徒', '高中生'], rng)
+      : pickOne(['铺子学徒', '书院少年', '帮家里干农活的少年'], rng);
+  }
+  const jobRng = randomFor(identity.id, 0x5279d8ef);
+  // 职业取“正在工作的那一年”所属时代，并排除当年还不存在 / 已消失的行当
+  const workEra = ERAS[eraIndexOfYear(year)];
+  const pool = workEra.occupations.filter((job) => jobFitsYear(job, year));
+  let job = pickOne(pool.length ? pool : workEra.occupations, jobRng);
+  if (era.id === 'prehistoric' && identity.birthYear < -200000)
+    job = pickOne(['直立人石器手', '洞穴守火人', '旷野采集猎手', '河谷觅食成员'], jobRng);
+  if (stage === 'elder' && year >= 1980 && !job.includes('退休')) job = `退休${job}`;
+  return job;
+}
+
+// ==================== 快照核心：某人在某月龄的属性 / 天赋 / 分数 ====================
+
+export interface AttrValue {
+  rank: number;
+  score: number;
+  tier: number;
+}
+export interface TagValue {
+  i: number;
+  rank: number;
+  tier: number;
+}
+export interface Core {
+  year: number;
+  occupation: string;
+  attrs: AttrValue[];
+  tags: TagValue[];
+  x: number;
+  score: number;
+  tier: number;
+}
+
+const toAttr = (rank: number): AttrValue => ({ rank, score: scoreForRank(rank), tier: tierForRank(rank) });
+
+function traitFloor(tags: TagValue[], group: 'body' | 'mind', seedRank: number): number {
+  let pct = 0;
+  for (const tag of tags) {
+    if (TALENTS[tag.i].group !== group) continue;
+    const floor = [0, 69, 84, 94, 97.5][tag.tier];
+    pct = Math.max(pct, floor + Math.min(98.8, Math.max(0, 99.6 - floor)) * percentileOfRank(seedRank) * 0.003);
+  }
+  return pct;
+}
+
+type FameClass = 'obscure' | 'local' | 'public';
+interface RoleProfile {
+  // [body, mind, joy, fame, charm, luck] 偏移量
+  delta: [number, number, number, number, number, number];
+  fameClass: FameClass;
+}
+
+function occupationProfile(occupation: string, _eraId: EraId, stage: AgeStage): RoleProfile {
+  if (stage !== 'adult' && stage !== 'elder') {
+    return { delta: [0, 0, 0, 0, 0, 0], fameClass: 'obscure' };
+  }
+  if (/乐师|乐坊|琵琶|说书|戏园|主播/.test(occupation)) {
+    const bodyDelta = occupation.includes('武生') ? 16 : -6;
+    return { delta: [bodyDelta, 4, 4, 0, 18, 2], fameClass: 'public' };
+  }
+  if (/猎|石器|守火|战车|御手|戍卒|兵|将|帅|修堤|筑堤|铁|冶|铸|挑夫|脚夫|车夫|船工|水手|船夫|外卖|骑手|石油|拖拉机|机械师|垦荒|石斧|划手|投递/.test(occupation)) {
+    const fameClass: FameClass = /将|帅|领队/.test(occupation) ? 'local' : 'obscure';
+    return { delta: [26, -10, -4, 0, -4, -2], fameClass };
+  }
+  if (/史官|巫祝|日影|私学|策士|门客|抄书|太学|文书|郎中|医|隐士|宾客|参谋|僧|举子|书生|山长|监生|教书|先生|教员|老师|大学|校对|排版|刻书|软件|研发|航天|电报|通事|画/.test(occupation)) {
+    const fameClass: FameClass = /山长|策士|参谋|史官|巫祝|郎中|医|画师|先生|教书|老师/.test(occupation) ? 'local' : 'obscure';
+    return { delta: [-14, 28, 2, 0, 0, 2], fameClass };
+  }
+  if (/商|票号|老板|掌柜|厂长|亭长|摊主|货郎|营业员|柜员|跑堂/.test(occupation)) {
+    const fameClass: FameClass = /亭长|厂长|行商|掌柜|老板/.test(occupation) ? 'local' : 'obscure';
+    return { delta: [-6, 10, 4, 0, 4, 8], fameClass };
+  }
+  if (/玉器|青瓷|瓷|紫砂|绣|骨针|象牙|刻纹|点茶|陶艺|织锦|宋锦|手艺|银楼|照相|木匠/.test(occupation)) {
+    return { delta: [4, 12, 4, 0, 4, 0], fameClass: 'obscure' };
+  }
+  return { delta: [12, -6, -2, 0, -4, -2], fameClass: 'obscure' };
+}
+
+function fameExposure(year: number, age: number, fameClass: FameClass, rawPct: number): number {
+  if (age < 24) return clamp(rawPct * 0.03, 0, 3);
+  if (age < 156) return clamp(1 + rawPct * 0.08, 1, 9);
+  if (age < 216) return clamp(2 + rawPct * 0.13, 2, 16);
+
+  const eraBonus = year >= 2000 ? 5 : year >= 1950 ? 2 : year < -2070 ? -3 : 0;
+  const careerBonus = Math.min(8, (age - 216) / 60);
+  const ratio = rawPct / 100;
+  if (fameClass === 'obscure') {
+    return clamp(2 + 16 * ratio ** 1.35 + eraBonus * 0.5 + careerBonus * 0.4, 1, 24);
+  }
+  if (fameClass === 'local') {
+    return clamp(12 + 34 * ratio ** 1.15 + eraBonus + careerBonus * 0.7, 8, 56);
+  }
+  return clamp(26 + 46 * ratio + eraBonus * 1.2 + careerBonus, 20, 82);
+}
+
+const FAMOUS_FAME_SLOTS = 1000; // 名人占据名气榜最前面的位置
+
+function ordinaryAttrs(identity: Identity, age: number, year: number, occupation: string, raw: RawRanks, tags: TagValue[]): AttrValue[] {
+  const r = raw.attrs;
+  const p = r.map(percentileOfRank);
+  const stage = ageStageOf(age);
+  const profile = occupationProfile(occupation, identity.era.id, stage);
+  const { crisis } = detectHistoricalEvent(identity.era.id, year, identity.regionId);
+  const lifeYears = identity.life / 12;
+  const ageYears = age / 12;
+  const relLife = lifeYears - identity.adultMean;
+
+  // 去水桶化基础曲线：集中在 10~58，均值约 32
+  const base = (axis: number) => 10 + 48 * (p[axis] / 100) ** 1.15;
+
+  // 个体偏科扰动：从 5 项非名气维度中确定性选出 1 项长板 (+14~22) 和 1 项短板 (-10~-16)
+  const quirk = [0, 0, 0, 0, 0, 0];
+  const qRng = randomFor(identity.id, 0x7a31);
+  const qAxes = [0, 1, 2, 4, 5];
+  const hiIdx = Math.floor(qRng() * qAxes.length);
+  let loIdx = Math.floor(qRng() * (qAxes.length - 1));
+  if (loIdx >= hiIdx) loIdx++;
+  quirk[qAxes[hiIdx]] = 14 + qRng() * 8;
+  quirk[qAxes[loIdx]] = -(10 + qRng() * 6);
+
+  const longevityFloor =
+    lifeYears >= 120 ? 88 : lifeYears >= 110 ? 76 : lifeYears >= 100 ? 60 : lifeYears >= 90 ? 44 : lifeYears >= 80 ? 26 : 0;
+
+  let bodyPct = Math.max(
+    longevityFloor,
+    base(0) + quirk[0] + profile.delta[0] + clamp(relLife * 0.45, -14, 16) + (identity.era.id === 'prehistoric' ? 12 : 0),
+    traitFloor(tags, 'body', r[0])
+  );
+  let mindPct = Math.max(
+    base(1) + quirk[1] + profile.delta[1] + (identity.era.id === 'prehistoric' ? -10 : 0),
+    traitFloor(tags, 'mind', r[1])
+  );
+  let luckPct = base(5) + quirk[5] + profile.delta[5] + clamp(relLife * 0.35, -14, 14) + (crisis ? -10 : 0);
+  let looksPct = base(4) + quirk[4] + profile.delta[4] - clamp((ageYears - 62) * 0.25, 0, 10);
+  let joyPct =
+    base(2) +
+    quirk[2] +
+    profile.delta[2] +
+    (crisis ? -18 : year >= 1985 ? 8 : 0) +
+    (identity.era.id === 'prehistoric' ? -12 : 0) +
+    (bodyPct - 45) * 0.08 +
+    (luckPct - 45) * 0.08;
+
+  // 早夭强衰减（按总寿命压低命运底色）
+  if (lifeYears < 3) {
+    bodyPct = clamp(bodyPct * 0.26, 2, 18);
+    luckPct = clamp(luckPct * 0.22, 1, 14);
+    joyPct = clamp(joyPct * 0.35, 3, 20);
+    looksPct = clamp(looksPct * 0.72, 8, 48);
+  } else if (lifeYears < 15) {
+    const f = 0.3 + 0.55 * ((lifeYears - 3) / 12);
+    bodyPct = clamp(bodyPct * f, 4, 42);
+    luckPct = clamp(luckPct * (0.25 + 0.45 * ((lifeYears - 3) / 12)), 2, 28);
+    joyPct = clamp(joyPct * (0.45 + 0.4 * ((lifeYears - 3) / 12)), 5, 40);
+  } else if (lifeYears < 28) {
+    const penalty = (28 - lifeYears) / 13;
+    luckPct = clamp(luckPct - penalty * 24, 4, 85);
+    bodyPct = clamp(bodyPct - penalty * 14, 6, 88);
+    joyPct = clamp(joyPct - penalty * 12, 5, 82);
+  }
+
+  // 当前年龄段发育/衰老曲线
+  if (ageYears < 2) {
+    bodyPct = Math.min(bodyPct * 0.45, 22);
+    mindPct = Math.min(mindPct * 0.2, 14);
+    looksPct = Math.min(looksPct, 52);
+    joyPct = Math.min(joyPct * 0.65, 36);
+  } else if (ageYears < 6) {
+    bodyPct *= 0.58;
+    mindPct *= 0.36;
+    looksPct = Math.min(looksPct, 65);
+  } else if (ageYears < 13) {
+    bodyPct *= 0.74;
+    mindPct *= 0.62;
+  } else if (ageYears < 18) {
+    bodyPct *= 0.88;
+    mindPct *= 0.84;
+  }
+  if (ageYears > 60) {
+    bodyPct = Math.max(4, bodyPct - (ageYears - 60) * 0.95);
+  }
+
+  bodyPct = clamp(bodyPct, 1, 98.5);
+  mindPct = clamp(mindPct, 1, 98.5);
+  joyPct = clamp(joyPct, 1, 98.5);
+  looksPct = clamp(looksPct, 1, 98.5);
+  luckPct = clamp(luckPct, 1, 98.5);
+
+  // 未满 15 岁或未活过 15 岁，不触发 100+ 破框属性
+  const canPeak = lifeYears >= 15 && ageYears >= 15;
+  const keep = (axis: number, pct: number) => (canPeak && r[axis] <= R_CUT ? r[axis] : rankForPercentile(pct));
+
+  const exposure = clamp(fameExposure(year, age, profile.fameClass, p[3]), 0.5, 98.5);
+  let fameRank = rankForPercentile(exposure);
+  if (canPeak && r[3] <= R_CUT && profile.fameClass !== 'obscure') {
+    const penalty = profile.fameClass === 'public' ? 1 : 8;
+    const candidate = r[3] * penalty + FAMOUS_FAME_SLOTS + 5000;
+    if (candidate <= R_CUT) fameRank = candidate;
+  }
+
+  // 被夹到上下限的人会挤在同一个名次上：按人散开到旁边的名次段
+  const spread = (rank: number, axis: number) => {
+    const u = randomFor(identity.id, 0x5b10 + axis)();
+    if (rank >= TOTAL) return TOTAL - Math.floor(u * (R_CUT - 1));
+    if (rank <= R_CUT) return rank;
+    return clamp(Math.round(rank * (1 + (u - 0.5) * 0.04)), R_CUT + 1, TOTAL);
+  };
+  const ranks = [
+    keep(0, bodyPct),
+    keep(1, mindPct),
+    keep(2, joyPct),
+    fameRank,
+    keep(4, looksPct),
+    keep(5, luckPct)
+  ].map(spread);
+  return ranks.map(toAttr);
+}
+
+function cardX(attrs: AttrValue[], tags: TagValue[], life: number | null): number {
+  let sum = 0;
+  let count = 0;
+  for (const a of attrs) {
+    sum += Math.log(a.rank);
+    count++;
+  }
+  if (life !== null) {
+    sum += Math.log(lifeRank(life));
+    count++;
+  }
+  for (const t of tags) {
+    if (t.tier >= 1) {
+      sum += Math.log(t.rank);
+      count++;
+    }
+  }
+  return Math.exp(sum / count);
+}
+
+function core(identity: Identity, age: number, raw?: RawRanks): Core {
+  if (identity.famous) return famousCore(identity, age);
+  const ranks = raw ?? rawRanksOf(identity);
+  const year = identity.birthYear + Math.floor((identity.month + age) / 12);
+  const occupation = occupationOf(identity, age, year);
+  const tags: TagValue[] = [];
+  ranks.talents.forEach((rank, i) => {
+    if (rank > R_CUT) return;
+    if (!isTalentEligibleForEra(TALENTS[i], identity.era.id, year)) return;
+    if (LEARNED_TALENT[i] && age < 72) return; // 技艺类天赋 6 岁后才显露
+    tags.push({ i, rank, tier: tierForRank(rank) });
+  });
+  tags.sort((a, b) => a.rank - b.rank);
+  const attrs = ordinaryAttrs(identity, age, year, occupation, ranks, tags);
+  const x = cardX(attrs, tags, identity.life);
+  return { year, occupation, attrs, tags, x, score: scoreForX(x), tier: tierForX(x) };
+}
+
+// ==================== 名人：稀有度随人生阶段变化 ====================
+
+function famousStages(identity: Identity): number[] {
+  const lifeYears = identity.life / 12;
+  const rise = 12 * Math.max(16, Math.min(30, Math.round(lifeYears * 0.45)));
+  return [0, Math.min(168, identity.life - 2), Math.min(rise, identity.life - 1), identity.life];
+}
+function famousTarget(def: FamousPersonDef) {
+  return def.rarity === 'UR' ? 4 : 3;
+}
+function famousStageTier(identity: Identity, age: number): number {
+  const target = famousTarget(identity.famous!);
+  const [, child, rise] = famousStages(identity);
+  if (age < child) return Math.max(0, target - 3);
+  if (age < rise) return target - 1;
+  return target;
+}
+
+function famousCore(identity: Identity, age: number): Core {
+  const def = identity.famous!;
+  const tier = famousStageTier(identity, age);
+  const target = famousTarget(def);
+  const ageYears = age / 12;
+  const year = identity.birthYear + Math.floor((identity.month + age) / 12);
+  const child = ageYears < 14;
+  const attrs = ATTR_KEYS.map((key) => {
+    const s = def.attributes[key];
+    let score: number;
+    if (key === 'fame') {
+      if (child) score = Math.round(5 + ageYears * 1.2);
+      else if (tier < target) score = target === 4 ? 114 : 102;
+      else score = target === 4 ? Math.min(178, 156 + Math.max(0, s - 90) * 2.2) : Math.min(162, 140 + Math.max(0, s - 90) * 2.2);
+    } else {
+      score = s >= 94 ? Math.round(99 + (s - 93) * 5.5) : s;
+      if (child && (key === 'body' || key === 'mind')) score = Math.round(Math.min(score, 82) * (0.35 + 0.55 * (ageYears / 14)));
+    }
+    return toAttr(rankForScore(score));
+  });
+  const shownTier = Math.max(1, tier);
+  const tags: TagValue[] = def.talentNames.flatMap((name, k) => {
+    const i = TALENTS.findIndex((t) => t.id === TALENT_BY_NAME[name]?.id);
+    if (i < 0) return [];
+    const rank = Math.max(1, Math.floor(TIER_THRESHOLDS[shownTier] * (0.3 - k * 0.02)));
+    return [{ i, rank, tier: tierForRank(rank) }];
+  });
+  const u = randomFor(identity.id, 0x3c6ef372 + tier)();
+  const x = tier >= 1 ? TIER_X[tier] * (0.35 + 0.5 * u) : SCORE_A * (1.3 + u);
+  return { year, occupation: def.occupation, attrs, tags, x, score: scoreForX(x), tier };
+}
+
+export interface FamousStage {
+  identity: Identity;
+  start: number;
+  span: number;
+  tier: number;
+}
+let stageList: FamousStage[] | null = null;
+export function famousStageList(): FamousStage[] {
+  if (stageList) return stageList;
+  stageList = [];
+  for (const def of FAMOUS_POOL) {
+    const identity = identityOf(FAMOUS_ID_OF.get(def.id)!);
+    const b = famousStages(identity);
+    for (let k = 1; k < b.length; k++) {
+      if (b[k] <= b[k - 1]) continue;
+      stageList.push({ identity, start: b[k - 1], span: b[k] - b[k - 1], tier: famousStageTier(identity, b[k - 1]) });
+    }
+  }
+  return stageList;
+}
+
+// ==================== 公开：快照 ====================
+
+export interface Snapshot extends Core {
+  identity: Identity;
+  age: number;
+}
+
+export function snapshot(id: number, age: number): Snapshot {
+  const identity = identityOf(id);
+  const a = clamp(Math.floor(age), 0, identity.maxAge);
+  return { ...core(identity, a), identity, age: a };
+}
+
+export const personKey = (id: number, age: number) => `${id}:${age}`;
+export function parseKey(key: string): { id: number; age: number } | null {
+  const m = /^(\d{1,12}):(\d{1,4})$/.exec(key);
+  if (!m) return null;
+  const id = Number(m[1]);
+  const age = Number(m[2]);
+  if (!isValidPersonId(id)) return null;
+  if (age > identityOf(id).maxAge) return null;
+  return { id, age };
+}
+
+export function regionName(regionId: RegionId) {
+  return REGION_MAP[regionId]?.shortName ?? regionId;
+}
+
+// ==================== 公开：按档位抽人 ====================
+
+function secureRandom(): number {
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const a = new Uint32Array(2);
+    crypto.getRandomValues(a);
+    return ((a[0] & 0x1fffff) * 4294967296 + a[1]) / 2 ** 53;
+  }
+  return Math.random();
+}
+const randInt = (lo: number, hi: number) => lo + Math.floor(secureRandom() * (hi - lo + 1));
+
+export interface DrawFilter {
+  eras?: EraId[];
+}
+
+function eraAllowed(eraIndex: number, filter?: DrawFilter) {
+  return !filter?.eras || filter.eras.includes(ERAS[eraIndex].id);
+}
+
+function randomOrdinaryId(filter?: DrawFilter): number {
+  if (!filter?.eras) return randInt(1, TOTAL);
+  const ranges = ERAS.flatMap((e, i) => (filter.eras!.includes(e.id) ? [eraIdRange(i)] : []));
+  const total = ranges.reduce((s, [lo, hi]) => s + hi - lo + 1, 0);
+  let k = Math.floor(secureRandom() * total);
+  for (const [lo, hi] of ranges) {
+    if (k <= hi - lo) return lo + k;
+    k -= hi - lo + 1;
+  }
+  return ranges[0][0];
+}
+
+/** 从名人的人生阶段中按时长加权抽一个指定档位的切片 */
+export function drawFamousOfTiers(tiers: number[], owned: Set<string>, filter?: DrawFilter): Snapshot | null {
+  const pool = famousStageList().filter(
+    (s) => tiers.includes(s.tier) && eraAllowed(s.identity.eraIndex, filter)
+  );
+  if (!pool.length) return null;
+  // 先选人，再在此人符合档位的阶段里选月龄
+  const people = new Map<number, FamousStage[]>();
+  for (const s of pool) {
+    const list = people.get(s.identity.id) ?? [];
+    list.push(s);
+    people.set(s.identity.id, list);
+  }
+  const ids = [...people.keys()];
+  for (let n = 0; n < 60; n++) {
+    const stages = people.get(ids[Math.floor(secureRandom() * ids.length)])!;
+    const months = stages.reduce((s, st) => s + st.span, 0);
+    let offset = Math.floor(secureRandom() * months);
+    const stage = stages.find((st) => (offset < st.span ? true : ((offset -= st.span), false)))!;
+    const snap = snapshot(stage.identity.id, stage.start + offset);
+    if (!owned.has(personKey(snap.identity.id, snap.age))) return snap;
+  }
+  return null;
+}
+
+function drawGifted(tier: number, owned: Set<string>, filter?: DrawFilter): Snapshot | null {
+  const id = randomGiftId(tier, secureRandom());
+  if (!eraAllowed(eraIndexOfId(id), filter)) return null;
+  const identity = identityOf(id);
+  if (identity.life < 15 * 12 || identity.maxAge < 15 * 12) return null;
+  const minA = 15 * 12;
+  const span = identity.maxAge - minA;
+  const ages = [
+    ...Array.from({ length: 8 }, () => randInt(minA, identity.maxAge)),
+    ...[0.2, 0.45, 0.7, 0.92].map((f) => minA + Math.floor(span * f))
+  ];
+  for (const age of ages) {
+    const snap = snapshot(id, age);
+    if (snap.tier === tier && !owned.has(personKey(id, snap.age))) return snap;
+  }
+  return null;
+}
+
+/** R：一半来自天才块，一半通过反查“某一项恰好排进前 1%”的人 */
+function drawRareByInversion(owned: Set<string>, filter?: DrawFilter): Snapshot | null {
+  const useTalent = secureRandom() < 0.64;
+  const source = useTalent
+    ? TALENT_SOURCES[INNATE_TALENTS[Math.floor(secureRandom() * INNATE_TALENTS.length)]]
+    : ATTR_SOURCES[[0, 1, 2, 4, 5][Math.floor(secureRandom() * 5)]];
+  const rank = randInt(TIER_THRESHOLDS[2] + 1, TIER_THRESHOLDS[1]);
+  const id = idForRank(source, rank);
+  if (!eraAllowed(eraIndexOfId(id), filter)) return null;
+  const identity = identityOf(id);
+  if (identity.life < 15 * 12 || identity.maxAge < 15 * 12) return null;
+  const snap = snapshot(id, randInt(15 * 12, identity.maxAge));
+  return snap.tier === 1 && !owned.has(personKey(id, snap.age)) ? snap : null;
+}
+
+const FAMOUS_SHARE = [0, 0.00002, 0.002, 0.05, 0.75];
+
+export function drawSnapshotOfTier(tier: number, owned: Set<string>, filter?: DrawFilter): Snapshot {
+  for (let t = tier; t >= 0; t--) {
+    if (t >= 1 && secureRandom() < FAMOUS_SHARE[t]) {
+      const famous = drawFamousOfTiers([t], owned, filter);
+      if (famous) return famous;
+    }
+    const tries = t === 0 ? 400 : t === 1 ? 600 : 300;
+    for (let n = 0; n < tries; n++) {
+      let snap: Snapshot | null;
+      if (t === 0) {
+        const id = randomOrdinaryId(filter);
+        const s = snapshot(id, randInt(0, identityOf(id).maxAge));
+        snap = s.tier === 0 && !owned.has(personKey(id, s.age)) ? s : null;
+      } else if (t === 1) {
+        snap = secureRandom() < 0.5 ? drawGifted(1, owned, filter) : drawRareByInversion(owned, filter);
+      } else {
+        snap = drawGifted(t, owned, filter);
+      }
+      if (snap) return snap;
+    }
+    if (t >= 1) {
+      const famous = drawFamousOfTiers([t], owned, filter);
+      if (famous) return famous;
+    }
+  }
+  // 理论上到不了这里
+  const id = randomOrdinaryId(filter);
+  return snapshot(id, randInt(0, identityOf(id).maxAge));
+}
+
+// ==================== 名次细节（供界面展示） ====================
+
+export const exceededPercent = (rank: number) => percentileOfRank(rank).toFixed(rank <= R_CUT ? 6 : 2);
+export const TALENT_LIST = TALENTS;

@@ -1,0 +1,282 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { BookOpen } from 'lucide-react';
+import { RARITY_META, formatRank } from '../engine/generator';
+import { exceededPercent } from '../engine/universe';
+import { PersonCard } from '../types/game';
+import { PixelPortrait } from './PixelPortrait';
+import { RadarChart } from './RadarChart';
+
+interface PersonCardViewProps {
+  card: PersonCard;
+  animateReveal?: boolean;
+  /** 揭晓仪式中卡片翻开的时刻（毫秒）；之前背面朝上 */
+  presentAt?: number;
+  /** UR：翻开时裹着全息箔，随后化光剥落 */
+  foil?: boolean;
+}
+
+type Phase = 'hold' | 'flip' | 'shown';
+
+export const PersonCardView: React.FC<PersonCardViewProps> = ({
+  card,
+  animateReveal = false,
+  presentAt = 0,
+  foil = false
+}) => {
+  const ceremonial = animateReveal && card.rarity !== 'N';
+  const [phase, setPhase] = useState<Phase>(ceremonial ? (presentAt > 0 ? 'hold' : 'flip') : 'shown');
+  const [foilState, setFoilState] = useState<'' | 'foil' | 'foil dissolve'>('');
+  useEffect(() => {
+    if (!ceremonial) return;
+    const timers: number[] = [];
+    const at = (ms: number, run: () => void) => timers.push(window.setTimeout(run, ms));
+    at(presentAt, () => {
+      setPhase('flip');
+      if (foil) setFoilState('foil');
+    });
+    at(presentAt + 680, () => setPhase('shown'));
+    if (foil) {
+      at(presentAt + 1100, () => setFoilState('foil dissolve'));
+      at(presentAt + 2400, () => setFoilState(''));
+    }
+    return () => timers.forEach(clearTimeout);
+  }, [ceremonial, presentAt, foil]);
+  const [selectedTalentId, setSelectedTalentId] = useState<string | null>(null);
+  const [showBio, setShowBio] = useState(false);
+  const [rankTip, setRankTip] = useState<'score' | 'life' | null>(null);
+  const [tilting, setTilting] = useState(false);
+  const [resting, setResting] = useState(false);
+  const [tiltVars, setTiltVars] = useState<{ rx: string; ry: string; mx: string }>({
+    rx: '0deg',
+    ry: '0deg',
+    mx: '130%'
+  });
+  const restTimerRef = useRef<number | null>(null);
+
+  const activeTalent = card.talents.find((t) => t.id === selectedTalentId);
+
+  const ageText = card.ageText || `${card.lifespan} 岁`;
+  const totalLifeText = card.totalLifeText || (card.isAlive ? '未详' : `${card.lifespan} 岁`);
+  const remainingText = card.remainingText || (card.isAlive ? '未知' : '0 个月');
+  const cleanName = card.name.replace(/（[^）]*）/g, '').trim();
+  const cleanBirthplace = card.birthplace.replace(/（[^）]*）/g, '').trim();
+
+  const hasProgress = card.remainingMonths !== null && card.lifespanMonths > 0;
+  const progressPct = hasProgress
+    ? Math.max(2, Math.min(99, Math.round((card.ageMonths / card.lifespanMonths) * 100)))
+    : 0;
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    const rx = (0.5 - py) * 15;
+    const ry = (px - 0.5) * 19;
+    if (restTimerRef.current) window.clearTimeout(restTimerRef.current);
+    setResting(false);
+    setTilting(true);
+    setTiltVars({
+      rx: `${rx.toFixed(2)}deg`,
+      ry: `${ry.toFixed(2)}deg`,
+      mx: `${Math.round(px * 120 - 10)}%`
+    });
+  };
+
+  const handlePointerLeave = () => {
+    setTilting(false);
+    setResting(true);
+    setTiltVars({ rx: '0deg', ry: '0deg', mx: '130%' });
+    restTimerRef.current = window.setTimeout(() => setResting(false), 480);
+  };
+
+  return (
+    <div className={`card-stage ${card.rarity}`}>
+      {(card.rarity === 'SR' || card.rarity === 'SSR' || card.rarity === 'UR') && (
+        <div className="rays" aria-hidden="true" />
+      )}
+      <div className="aura" aria-hidden="true" />
+
+      <div
+        className={`card rarity-frame ${card.rarity} ${animateReveal && !ceremonial ? 'reveal' : ''} ${phase !== 'shown' ? phase : ''} ${foilState} ${tilting ? 'tilting' : ''} ${resting ? 'rest' : ''}`}
+        style={
+          {
+            '--rx': tiltVars.rx,
+            '--ry': tiltVars.ry,
+            '--mx': tiltVars.mx
+          } as React.CSSProperties
+        }
+        onPointerMove={phase === 'shown' ? handlePointerMove : undefined}
+        onPointerLeave={handlePointerLeave}
+      >
+        <div className="card-body">
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((layer) => (
+            <span
+              key={layer}
+              className="edge"
+              style={{ '--z': `-${layer}px` } as React.CSSProperties}
+              aria-hidden="true"
+            />
+          ))}
+
+          {phase !== 'shown' && (
+            <div className="card-back-face" aria-hidden="true">
+              <div className="cbf-moon">
+                <b>百億</b>
+                <span>分之一</span>
+                <i>華</i>
+              </div>
+              <small>ONE IN TEN BILLION</small>
+            </div>
+          )}
+          {foilState && <div className="card-foil-skin" aria-hidden="true" />}
+          <article className="card-inner compact-card">
+            <div className="card-holo-foil" aria-hidden="true" />
+            <div className="card-inner-frame" aria-hidden="true" />
+
+            {/* 1. 顶部满宽像素微缩场景头像 */}
+            <PixelPortrait card={card} />
+
+            {/* 2. 主信息区：单屏高密度排版 */}
+            <div className="record-content">
+              <div className="name-row">
+                <span className={`rarity-chip ${card.rarity}`}>{card.rarity}</span>
+                <h2 className="card-person-name">{cleanName}</h2>
+                {card.bio && (
+                  <button
+                    type="button"
+                    className={`bio-toggle-btn ${showBio ? 'active' : ''}`}
+                    onClick={() => setShowBio((v) => !v)}
+                    title="查看生平"
+                  >
+                    <BookOpen size={11} /> 传记
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="card-score"
+                  title="查看卡片排名"
+                  onClick={() => setRankTip((v) => (v === 'score' ? null : 'score'))}
+                >
+                  {card.score}
+                </button>
+              </div>
+
+              <p className="origin-line">
+                {card.yearText}
+                {card.year > -10000 ? ` ${card.birthMonth} 月` : ''}出生 · {cleanBirthplace}
+                <br />
+                {card.eraLabel} · {card.gender} · <strong>{card.occupation}</strong>
+              </p>
+
+              {rankTip && (
+                <div className="talent-popover" onClick={() => setRankTip(null)}>
+                  {rankTip === 'score' ? (
+                    <>
+                      <strong>卡片排名 · {card.rarity} {RARITY_META[card.rarity].cnTitle}</strong>：{card.score} 分，第{' '}
+                      {formatRank(card.rankNumber)} 名 / 100 亿人
+                      {card.rarity !== 'N' ? `（${RARITY_META[card.rarity].rankDesc}）` : ''}
+                    </>
+                  ) : (
+                    <>
+                      <strong>寿命排名{card.lifeRarity !== 'N' ? ` · ${card.lifeRarity}` : ''}</strong>：活到 {card.totalLifeText}，第{' '}
+                      {formatRank(card.lifeRank)} 名 / 100 亿人，比 {exceededPercent(card.lifeRank)}% 的人长寿
+                    </>
+                  )}
+                </div>
+              )}
+
+              {/* 名人可折叠小传浮层，不撑高默认一屏 */}
+              {showBio && card.bio && (
+                <div className="bio-popover" onClick={() => setShowBio(false)}>
+                  <p>{card.bio}</p>
+                  {card.quote && <p className="bio-popover-quote">「{card.quote}」</p>}
+                </div>
+              )}
+
+              {/* 3. 原站灵魂三栏寿命区 */}
+              <dl className="life-triple">
+                <div>
+                  <dt>抽到时</dt>
+                  <dd>{ageText}</dd>
+                </div>
+                <div>
+                  <dt>还能活</dt>
+                  <dd className={card.remainingMonths !== null && card.remainingMonths <= 12 ? 'urgent' : ''}>
+                    {remainingText}
+                  </dd>
+                </div>
+                <div
+                  role="button"
+                  tabIndex={0}
+                  className={`life-rank-trigger ${card.lifeRarity !== 'N' ? `rare-life ${card.lifeRarity}` : ''}`}
+                  onClick={() => setRankTip((v) => (v === 'life' ? null : 'life'))}
+                >
+                  <dt>一生寿命{card.lifeRarity !== 'N' ? ` · ${card.lifeRarity}` : ''}</dt>
+                  <dd>{totalLifeText}</dd>
+                </div>
+              </dl>
+
+              {hasProgress && (
+                <div
+                  className="life-line"
+                  role="progressbar"
+                  aria-label="已度过寿命"
+                  aria-valuenow={progressPct}
+                >
+                  <i style={{ width: `${progressPct}%` }} />
+                </div>
+              )}
+
+              {/* 4. 此时的愿望 */}
+              <p className="wish-compact">
+                <b>此时的愿望</b>「{card.wish}」
+              </p>
+
+              {/* 5. 紧凑六边形能力雷达图 */}
+              <RadarChart
+                attributes={card.attributes}
+                ranks={card.attributeRanks}
+                tiers={card.attributeRarity}
+                rarity={card.rarity}
+              />
+
+              {/* 6. 底部单行天赋标签 */}
+              <div className="compact-talents">
+                <span className="compact-talents-label">天赋</span>
+                {card.talents.length > 0 ? (
+                  <div className="compact-talents-list">
+                    {card.talents.map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        className={`talent-chip tier-${t.rarity} ${selectedTalentId === t.id ? 'active' : ''}`}
+                        onClick={() =>
+                          setSelectedTalentId((prev) => (prev === t.id ? null : t.id))
+                        }
+                      >
+                        {t.name}
+                        <em className={`talent-tier ${t.rarity}`}>{t.rarity}</em>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="no-talent">无</span>
+                )}
+              </div>
+
+              {activeTalent && (
+                <div className="talent-popover" onClick={() => setSelectedTalentId(null)}>
+                  <strong>
+                    {activeTalent.name} · {activeTalent.rarity}
+                  </strong>
+                  ：第 {formatRank(activeTalent.rank)} 名 / 100 亿人。{activeTalent.desc}
+                  <span className="talent-domain">可体现于：{activeTalent.domain}</span>
+                </div>
+              )}
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  );
+};

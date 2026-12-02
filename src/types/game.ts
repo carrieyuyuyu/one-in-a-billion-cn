@@ -1,0 +1,250 @@
+/** N 常见 / R 前1% / SR 前万分之一 / SSR 前百万分之一 / UR 前亿分之一 */
+export type Rarity = 'N' | 'R' | 'SR' | 'SSR' | 'UR';
+
+export type EraId =
+  | 'prehistoric'
+  | 'xia_shang_zhou'
+  | 'chunqiu_zhanguo'
+  | 'qin_han'
+  | 'weijin'
+  | 'sui_tang'
+  | 'wudai'
+  | 'song_yuan'
+  | 'ming'
+  | 'qing'
+  | 'republic'
+  | 'modern_early'
+  | 'contemporary';
+
+export type RegionId =
+  | 'zhongyuan'
+  | 'jiangnan'
+  | 'bashu'
+  | 'lingnan'
+  | 'guanzhong'
+  | 'qilu'
+  | 'yanzhao'
+  | 'jingchu'
+  | 'dongbei'
+  | 'xibei'
+  | 'yungui'
+  | 'gangaotai';
+
+export type PackId =
+  | 'standard'
+  | 'rare'
+  | 'gold'
+  | 'famous'
+  | 'prehistoric';
+
+export type AttributeKey = 'body' | 'mind' | 'joy' | 'fame' | 'charm' | 'luck';
+
+export interface Attributes {
+  body: number;
+  mind: number;
+  joy: number;
+  fame: number;
+  charm: number;
+  luck: number;
+}
+
+export interface PersonTalent {
+  id: string;
+  name: string;
+  rarity: Rarity;
+  /** 该天赋在 100 亿人中的排名（1 = 最强） */
+  rank: number;
+  desc: string;
+  domain: string;
+}
+
+export type AgeStage = 'infant' | 'child' | 'teen' | 'adult' | 'elder';
+
+/**
+ * 一张卡 = 某个固定的人（personId）在一生中某个月龄（ageMonths）的切片。
+ * 卡片的所有内容都由 personId + ageMonths 确定性推出，id 形如 "1234567890:318"。
+ */
+export interface PersonCard {
+  id: string;
+  personId: number;
+  serial: string;           // 展示用编号，如 "NO. 01234567890"
+  seed: number;             // 像素肖像的随机种子
+  name: string;
+  gender: '男' | '女';
+  rarity: Rarity;
+  score: number;            // 卡片分：<100 为 N，100/120/140/160 起分别为 R/SR/SSR/UR
+  rankText: string;         // 稀有度中文名
+  rankNumber: number;       // 卡片在 100 亿人中的名次
+  eraId: EraId;
+  eraLabel: string;
+  year: number;             // 出生年
+  yearText: string;
+  birthMonth: number;       // 出生月份 1-12
+  currentYear: number;      // 抽到时所处的年份
+  ageMonths: number;
+  lifespanMonths: number;
+  remainingMonths: number | null;
+  ageText: string;
+  remainingText: string;
+  totalLifeText: string;
+  lifespan: number;
+  isAlive?: boolean;        // 截至 2026 年是否仍在世
+  ageStage: AgeStage;
+  eraNote?: string;
+  lifeRank: number;         // 一生寿命在 100 亿人中的名次
+  lifeRarity: Rarity;
+  regionId: RegionId;
+  birthplace: string;
+  occupation: string;
+  attributes: Attributes;               // 属性分，可超过 100（前 1% 之后每提高一个数量级 +10）
+  attributeRanks: Attributes;           // 属性在 100 亿人中的名次
+  attributeRarity: Record<AttributeKey, Rarity>;
+  talents: PersonTalent[];
+  wish: string;
+  isFamous: boolean;
+  famousId?: string;
+  bio?: string;
+  quote?: string;
+  packId?: PackId;
+  drawnAt?: number;
+  gifted?: boolean;
+}
+
+export interface EraDef {
+  id: EraId;
+  name: string;
+  shortName: string;
+  sealText: string;
+  periodText: string;
+  yearMin: number;
+  yearMax: number;
+  weight: number;           // 100 亿全史人口权重（单位：亿人）
+  maleRatio: number;        // 该时期出生/存世男性比例
+  infantMortality: number;  // 5 岁前夭折率
+  sealColor: string;
+  lifespanRange: [number, number];
+  subDynasties: string[];
+  occupations: string[];
+  wishes: string[];
+}
+
+export interface RegionDef {
+  id: RegionId;
+  name: string;
+  shortName: string;
+  ancientPlaces: string[];
+  imperialPlaces: string[];
+  modernPlaces: string[];
+}
+
+export interface TalentDef {
+  id: string;
+  name: string;
+  desc: string;
+  domain: string;
+  minYear?: number;
+  maxYear?: number;
+  eraTags?: EraId[];
+  weight?: number;
+  /** 影响体质/智力下限的天赋类别 */
+  group?: 'body' | 'mind';
+}
+
+export interface FamousStageWish {
+  ageYears: number;
+  stageLabel?: string;
+  wish: string;
+}
+
+export interface FamousPersonDef {
+  id: string;
+  name: string;
+  gender: '男' | '女';
+  eraId: EraId;
+  eraLabel: string;
+  year: number;
+  yearText: string;
+  lifespan: number;
+  regionId: RegionId;
+  birthplace: string;
+  occupation: string;
+  rarity: 'SSR' | 'UR'; // SSR = 历史名人，UR = 世界知名大名人
+  attributes: Attributes;
+  talentNames: string[];
+  wish: string;
+  stageWishes?: FamousStageWish[];
+  bio: string;
+  quote?: string;
+}
+
+export type PackTheme =
+  | 'ink'
+  | 'celadon'
+  | 'imperial_purple'
+  | 'gilt'
+  | 'ochre'
+  | 'crimson'
+  | 'amber'
+  | 'jade'
+  | 'azure'
+  | 'plum';
+
+export interface PackDef {
+  id: PackId;
+  name: string;
+  subtitle: string;
+  seal: string;
+  theme: PackTheme;
+  rarityBadge: Rarity;
+  minRarity?: Rarity;
+  guaranteedFamous?: boolean;
+  famousRateBoost?: number;
+  eraFilter?: EraId[];
+  desc: string;
+}
+
+export type TrophyGrade = 1 | 2 | 3 | 4 | 5;
+
+export interface TrophyProgress {
+  id: string;
+  name: string;
+  desc: string;
+  steps: number[];
+  current: number;
+  grade: TrophyGrade | 0;
+  nextGoal: number | null;
+  unit: string;
+}
+
+export interface MarketOffer {
+  packId: PackId;
+  count: number;
+  claimed: boolean;
+  tag: string;
+}
+
+export interface CardMeta {
+  packId: PackId;
+  drawnAt: number;
+  gifted?: boolean;
+}
+
+export interface SaveState {
+  version: number;
+  xp: number;
+  level: number;
+  draws: number;
+  chestsAvailable: number;
+  /** 已收录卡片的 key（personId:ageMonths），最新的在前 */
+  keys: string[];
+  cardMeta: Record<string, CardMeta>;
+  favorites: string[];
+  packInventory: Record<PackId, number>;
+  selectedPack: PackId;
+  muted: boolean;
+  marketSeed: number;
+  marketExpiresAt: number;
+  marketFreeClaimed: boolean;
+  marketOffers: MarketOffer[];
+  unlockedTrophies: Record<string, TrophyGrade>;
+}

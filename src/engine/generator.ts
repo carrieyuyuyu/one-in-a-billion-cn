@@ -1,0 +1,468 @@
+/**
+ * 游戏层：稀有度、等级概率、按卡包抽卡、把宇宙快照组装成卡片、分享码。
+ * 人物本身由 ./universe 决定，这里不再“先定稀有度再凑属性”。
+ */
+import { REGION_MAP } from '../data/regions';
+import { TALENTS } from '../data/talents';
+import {
+  ELDER_WISHES,
+  ERA_ADULT_WISHES,
+  INFANT_FRAGILE_WISHES,
+  INFANT_WISHES,
+  OCCUPATION_WISHES,
+  REGIONAL_WISHES,
+  WishEntry,
+  YOUTH_WISHES
+} from '../data/wishes';
+import {
+  AgeStage,
+  AttributeKey,
+  Attributes,
+  EraDef,
+  EraId,
+  PackId,
+  PersonCard,
+  PersonTalent,
+  Rarity,
+  RegionDef,
+  RegionId
+} from '../types/game';
+import { hashString, pickOne } from './rng';
+import {
+  ATTR_KEYS,
+  DrawFilter,
+  PRESENT_MONTH,
+  Snapshot,
+  TIER_KEYS,
+
+  ageStageOf,
+  detectHistoricalEvent,
+  drawFamousOfTiers,
+  drawSnapshotOfTier,
+  famousStageList,
+  lifeRank,
+  lifespanTier,
+  parseKey,
+  personKey,
+  randomFor,
+  rankForX,
+  snapshot
+} from './universe';
+
+export { TOTAL as TOTAL_POPULATION } from './universe';
+
+export const RARITY_ORDER: Rarity[] = TIER_KEYS;
+export const tierIndex = (r: Rarity) => RARITY_ORDER.indexOf(r);
+
+export const RARITY_META: Record<
+  Rarity,
+  { label: string; cnTitle: string; rankDesc: string; xp: number; color: string; glow: string }
+> = {
+  N: { label: 'N', cnTitle: '常见', rankDesc: '芸芸众生', xp: 1, color: '#7f8899', glow: 'rgba(160, 170, 186, 0.3)' },
+  R: { label: 'R', cnTitle: '稀有', rankDesc: '前百分之一', xp: 2, color: '#1b7c85', glow: 'rgba(85, 191, 198, 0.36)' },
+  SR: { label: 'SR', cnTitle: '超稀有', rankDesc: '前万分之一', xp: 5, color: '#7e4cc9', glow: 'rgba(242, 139, 166, 0.45)' },
+  SSR: { label: 'SSR', cnTitle: '极稀有', rankDesc: '前百万分之一', xp: 10, color: '#c97a10', glow: 'rgba(245, 185, 59, 0.55)' },
+  UR: { label: 'UR', cnTitle: '至臻', rankDesc: '前亿分之一', xp: 50, color: '#d63e76', glow: 'rgba(255, 127, 178, 0.65)' }
+};
+
+/** 每级所需经验随等级增长：10 + 2 * (level - 1)；每张卡按稀有度提供 N1 / R2 / SR5 / SSR10 / UR50 经验 */
+export function xpForLevel(level: number): number {
+  return 10 + 2 * Math.max(0, Math.floor(level) - 1);
+}
+
+// ==================== 等级概率 ====================
+
+const LEVEL_START = [40000, 10000, 400, 20, 1];
+const LEVEL_FULL = [1000, 500, 100, 10, 1];
+const LEVEL_REFERENCE = 100;
+
+function originalLevelWeights(lv: number): number[] {
+  const k = 0.045;
+  const t = (1 - Math.exp(-k * (lv - 1))) / (1 - Math.exp(-k * (LEVEL_REFERENCE - 1)));
+  return LEVEL_START.map((a, i) => a ** (1 - t) * LEVEL_FULL[i] ** t);
+}
+const shares = (w: number[]) => {
+  const total = w.reduce((s, x) => s + x, 0);
+  return w.map((x) => x / total);
+};
+const REF_SHARES = shares(LEVEL_FULL);
+const NEXT_SHARES = shares(originalLevelWeights(LEVEL_REFERENCE + 1));
+// 100 级以后 SR / SSR / UR 分别逐渐逼近 10% / 1% / 0.1%
+const HIGH_CURVES = [0.1, 0.01, 0.001].map((target, i) => {
+  const tier = i + 2;
+  const start = REF_SHARES[tier];
+  const gap = target - start;
+  return { start, gap, rate: Math.log1p(-(NEXT_SHARES[tier] - start) / gap) };
+});
+
+/** 某等级下基础卡包的 N/R/SR/SSR/UR 权重 */
+export function levelWeights(level: number): number[] {
+  const lv = Math.max(1, Math.floor(level));
+  const w = originalLevelWeights(lv);
+  const extra = lv - LEVEL_REFERENCE;
+  if (extra <= 0) return w;
+  const rare = shares(w)[1];
+  const high = HIGH_CURVES.map(({ start, gap, rate }) => start - gap * Math.expm1(rate * extra));
+  return [1 - rare - high.reduce((s, p) => s + p, 0), rare, ...high];
+}
+
+type PackRule =
+  | { kind: 'tiers'; weights: (level: number) => number[]; filter?: DrawFilter }
+  | { kind: 'famous'; tiers: number[]; urChance: number };
+
+const PACK_RULES: Record<PackId, PackRule> = {
+  standard: { kind: 'tiers', weights: levelWeights },
+  rare: { kind: 'tiers', weights: () => [0, 500, 100, 10, 1] },
+  prehistoric: { kind: 'tiers', weights: levelWeights, filter: { eras: ['prehistoric', 'xia_shang_zhou'] } },
+  famous: { kind: 'famous', tiers: [1, 2, 3], urChance: 0.01 },
+  gold: { kind: 'famous', tiers: [3], urChance: 0.05 }
+};
+
+/** 各稀有度概率（百分比） */
+export function getRarityOdds(level: number, packId: PackId = 'standard'): Record<Rarity, number> {
+  const rule = PACK_RULES[packId] ?? PACK_RULES.standard;
+  let p: number[];
+  if (rule.kind === 'tiers') {
+    p = shares(rule.weights(level));
+  } else {
+    const mass = [0, 0, 0, 0, 0];
+    for (const s of famousStageList()) if (rule.tiers.includes(s.tier)) mass[s.tier] += s.span;
+    const m = shares(mass.map((x) => x || 0).map((x, i) => (rule.tiers.includes(i) ? x : 0)));
+    p = m.map((x) => x * (1 - rule.urChance));
+    p[4] += rule.urChance;
+  }
+  return Object.fromEntries(RARITY_ORDER.map((r, i) => [r, Number((p[i] * 100).toFixed(4))])) as Record<Rarity, number>;
+}
+
+function rollTier(weights: number[]): number {
+  let v = Math.random() * weights.reduce((s, w) => s + w, 0);
+  for (let t = 0; t < weights.length; t++) if ((v -= weights[t]) < 0) return t;
+  return 0;
+}
+
+// ==================== 抽卡 ====================
+
+/** 抽一张卡。owned：已收录的 key，完全相同的人+月龄不会再出现（同一人不同年龄可以） */
+export function drawCard(packId: PackId, level: number, owned: Set<string>): PersonCard {
+  const rule = PACK_RULES[packId] ?? PACK_RULES.standard;
+  let snap: Snapshot | null = null;
+  if (rule.kind === 'famous') {
+    snap = Math.random() < rule.urChance ? drawFamousOfTiers([4], owned) : null;
+    snap ??= drawFamousOfTiers(rule.tiers, owned);
+  }
+  snap ??= drawSnapshotOfTier(rollTier(rule.kind === 'tiers' ? rule.weights(level) : [1, 1, 1, 1, 0]), owned, rule.kind === 'tiers' ? rule.filter : undefined);
+  return { ...buildCard(snap), packId, drawnAt: Date.now() };
+}
+
+/** 开发调试用：直接抽指定稀有度的一张卡 */
+export function drawCardOfTier(rarity: Rarity, owned: Set<string>): PersonCard {
+  return { ...buildCard(drawSnapshotOfTier(RARITY_ORDER.indexOf(rarity), owned)), packId: 'standard', drawnAt: Date.now() };
+}
+
+const cardCache = new Map<string, PersonCard>();
+/** 由 key 还原卡片（确定性，同一 key 永远是同一张卡） */
+export function loadCard(key: string): PersonCard | null {
+  const hit = cardCache.get(key);
+  if (hit) return hit;
+  const parsed = parseKey(key);
+  if (!parsed) return null;
+  const card = buildCard(snapshot(parsed.id, parsed.age));
+  if (cardCache.size > 8000) cardCache.delete(cardCache.keys().next().value as string);
+  cardCache.set(key, card);
+  return card;
+}
+
+// ==================== 文案格式 ====================
+
+export function formatYearText(year: number): string {
+  if (year <= -10000) return `约 ${Math.round(Math.abs(year) / 10000)} 万年前`;
+  if (year < 0) return `公元前 ${Math.abs(year)} 年`; // 与数据约定一致：-2070 即公元前 2070 年
+  return `公元 ${year} 年`;
+}
+
+export function formatMonthsAge(months: number): string {
+  if (months <= 0) return '刚出生';
+  if (months < 12) return `${months} 个月`;
+  if (months < 24) {
+    const rem = months % 12;
+    return rem >= 2 ? `1 岁 ${rem} 个月` : '1 岁';
+  }
+  return `${Math.floor(months / 12)} 岁`;
+}
+
+export function formatRemainingDuration(months: number | null): string {
+  if (months === null) return '未知';
+  if (months <= 0) return '不到 1 个月';
+  if (months < 12) return `${months} 个月`;
+  const years = Math.floor(months / 12);
+  const rem = months % 12;
+  if (years < 3 && rem >= 2) return `${years} 年 ${rem} 个月`;
+  return `${years} 年`;
+}
+
+export const formatRank = (rank: number) => rank.toLocaleString('zh-CN');
+
+// ==================== 组装卡片 ====================
+
+const NORTH: RegionId[] = ['zhongyuan', 'guanzhong', 'yanzhao', 'qilu', 'dongbei', 'xibei'];
+/** 按出生年份（和南北）给出更具体的朝代 */
+const SUB_ERAS: Partial<Record<EraId, Array<[number, string]>>> = {
+  xia_shang_zhou: [[-2070, '夏朝'], [-1600, '商朝'], [-1046, '西周']],
+  chunqiu_zhanguo: [[-770, '春秋'], [-475, '战国']],
+  qin_han: [[-221, '秦朝'], [-206, '西汉'], [25, '东汉']],
+  weijin: [[220, '三国'], [266, '西晋'], [317, '东晋']],
+  sui_tang: [[581, '隋朝'], [618, '盛唐'], [756, '中晚唐']],
+  wudai: [[907, '后梁'], [923, '后唐'], [936, '后晋'], [947, '后汉'], [951, '后周']],
+  song_yuan: [[960, '北宋'], [1127, '南宋'], [1271, '元朝']],
+  ming: [[1368, '明初'], [1450, '明中期'], [1573, '晚明']],
+  qing: [[1644, '清初'], [1662, '康乾时期'], [1796, '嘉道年间'], [1851, '晚清']],
+  republic: [[1912, '民国初年'], [1927, '黄金十年'], [1937, '抗战岁月'], [1945, '解放战争时期']],
+  modern_early: [[1949, '建国初期'], [1958, '火红年代'], [1978, '改革开放']],
+  contemporary: [[2000, '千禧年代'], [2010, '移动互联时代'], [2020, '当代']]
+};
+
+function eraLabelFor(era: EraDef, birthYear: number, regionId: RegionId, id: number): string {
+  if (era.id === 'prehistoric') {
+    if (birthYear < -200000) return '旧石器早中期·直立人';
+    if (birthYear < -10000) return '旧石器晚期·智人';
+    // 新石器文化按地区与年代对应
+    const early = birthYear < -3500;
+    const byRegion: Record<RegionId, string> = {
+      zhongyuan: early ? '仰韶文化' : '龙山文化',
+      guanzhong: early ? '仰韶文化·半坡' : '龙山文化',
+      jiangnan: early ? '河姆渡文化' : '良渚文化',
+      qilu: early ? '北辛文化' : '大汶口文化',
+      yanzhao: early ? '磁山文化' : '龙山文化',
+      dongbei: '红山文化',
+      jingchu: early ? '大溪文化' : '屈家岭文化',
+      bashu: early ? '巴蜀新石器先民' : '宝墩文化',
+      lingnan: early ? '岭南贝丘先民' : '石峡文化',
+      xibei: early ? '大地湾文化' : '马家窑文化',
+      yungui: '滇池新石器先民',
+      gangaotai: '大坌坑文化'
+    };
+    return birthYear >= -2600 && randomFor(id, 0x2a)() < 0.3 ? '五帝部落' : byRegion[regionId];
+  }
+  const north = NORTH.includes(regionId);
+  if (era.id === 'weijin' && birthYear >= 317) {
+    if (birthYear >= 420) return north ? '北朝' : '南朝';
+    return north ? '十六国' : '东晋';
+  }
+  if (era.id === 'wudai' && !north) {
+    const southern: Partial<Record<RegionId, string>> = { jiangnan: birthYear >= 937 ? '南唐' : '吴越', bashu: '前后蜀', lingnan: '南汉', jingchu: '马楚', yungui: '大理国' };
+    if (southern[regionId]) return southern[regionId]!;
+  }
+  if (era.id === 'song_yuan' && north && birthYear >= 1127 && birthYear < 1271)
+    return birthYear < 1234 ? '金国治下' : '蒙古治下';
+  let label = era.subDynasties[0];
+  for (const [start, name] of SUB_ERAS[era.id] ?? []) if (birthYear >= start) label = name;
+  return label;
+}
+
+function placeFor(region: RegionDef, era: EraDef, year: number, rng: () => number): string {
+  if (era.id === 'prehistoric') return pickOne(region.ancientPlaces, rng);
+  if (year < 1912) return pickOne(region.imperialPlaces, rng);
+  return pickOne(region.modernPlaces, rng);
+}
+
+function matchesWish(entry: WishEntry, snap: Snapshot, stage: AgeStage): boolean {
+  const { identity, age, year, occupation } = snap;
+  if (entry.stages && !entry.stages.includes(stage)) return false;
+  if (entry.minMonths !== undefined && age < entry.minMonths) return false;
+  if (entry.maxMonths !== undefined && age > entry.maxMonths) return false;
+  if (entry.minYear !== undefined && year < entry.minYear) return false;
+  if (entry.maxYear !== undefined && year > entry.maxYear) return false;
+  if (entry.eras && !entry.eras.includes(identity.era.id)) return false;
+  if (entry.regions && !entry.regions.includes(identity.regionId)) return false;
+  if (entry.occupationKeywords && !entry.occupationKeywords.some((kw) => occupation.includes(kw))) return false;
+  return true;
+}
+
+function pickWish(pool: WishEntry[], snap: Snapshot, stage: AgeStage, rng: () => number): string | null {
+  const matched = pool.filter((e) => matchesWish(e, snap, stage));
+  return matched.length > 0 ? pickOne(matched, rng).text : null;
+}
+
+function ordinaryWish(snap: Snapshot): string {
+  const { identity, age } = snap;
+  const { era } = identity;
+  const stage = ageStageOf(age);
+  const rng = randomFor(identity.id, 0x51d729a3 ^ Math.imul(age + 1, 0x9e3779b9));
+  const alive = identity.birthMonth + identity.life > PRESENT_MONTH;
+  const remaining = identity.life - age;
+
+  if (stage === 'infant') {
+    if (remaining <= 6 && !alive) {
+      return pickWish(INFANT_FRAGILE_WISHES, snap, stage, rng) ?? INFANT_FRAGILE_WISHES[0].text;
+    }
+    return pickWish(INFANT_WISHES, snap, stage, rng) ?? INFANT_WISHES[0].text;
+  }
+
+  if (stage === 'child' || stage === 'teen') {
+    return pickWish(YOUTH_WISHES, snap, stage, rng) ?? pickOne(era.wishes, rng);
+  }
+
+  const roll = rng();
+
+  if (stage === 'elder') {
+    if (roll < 0.72) {
+      const elderText = pickWish(ELDER_WISHES, snap, stage, rng);
+      if (elderText) return elderText;
+    }
+    const regionalText = pickWish(REGIONAL_WISHES, snap, stage, rng);
+    if (regionalText) return regionalText;
+    return pickWish(ERA_ADULT_WISHES, snap, stage, rng) ?? pickOne(era.wishes, rng);
+  }
+
+  // adult: 约 32% 地域轻口音梗 + 约 23% 职业口语 + 其余按时代/精准年代口语池
+  if (roll < 0.32) {
+    const regionalText = pickWish(REGIONAL_WISHES, snap, stage, rng);
+    if (regionalText) return regionalText;
+  } else if (roll < 0.55) {
+    const occText = pickWish(OCCUPATION_WISHES, snap, stage, rng);
+    if (occText) return occText;
+  }
+
+  return pickWish(ERA_ADULT_WISHES, snap, stage, rng) ?? pickOne(era.wishes, rng);
+}
+
+function famousTexts(snap: Snapshot): { occupation: string; wish: string } {
+  const def = snap.identity.famous!;
+  const ageYears = snap.age / 12;
+  const lifeYears = snap.identity.life / 12;
+  const stageWish = (def.stageWishes ?? [])
+    .filter((w) => w.ageYears <= ageYears + 0.5)
+    .sort((a, b) => b.ageYears - a.ageYears)[0];
+  if (ageYears < 14 && (!stageWish || stageWish.ageYears >= 14)) {
+    return {
+      occupation:
+        def.eraId === 'prehistoric'
+          ? `幼年 · ${def.name.split('（')[0]}`
+          : `幼年 · 未来将成「${def.occupation.split('·')[0]}」`,
+      wish:
+        stageWish?.wish ??
+        (def.eraId === 'prehistoric'
+          ? '正跟着长辈在山林河谷边学着辨认石头与火堆。'
+          : '此刻年纪还小，刚学会认字或跟着大人四处走动，对未来的名字还一无所知。')
+    };
+  }
+  const label = stageWish?.stageLabel;
+  let occupation = def.occupation;
+  if (label) occupation = `${label} · ${def.occupation}`;
+  else if (ageYears < 26) occupation = `青年时期 · ${def.occupation}`;
+  else if (ageYears >= lifeYears * 0.82) occupation = `晚年 · ${def.occupation}`;
+  return { occupation, wish: stageWish?.wish ?? def.wish };
+}
+
+export function buildCard(snap: Snapshot): PersonCard {
+  const { identity, age } = snap;
+  const { id, era, famous } = identity;
+  const region = REGION_MAP[identity.regionId];
+  const tier = snap.tier;
+  const life = identity.life;
+  const isAlive = !famous && identity.birthMonth + life > PRESENT_MONTH;
+  const remaining = Math.max(0, life - age);
+
+  const attributes = {} as Attributes;
+  const attributeRanks = {} as Attributes;
+  const attributeRarity = {} as Record<AttributeKey, Rarity>;
+  ATTR_KEYS.forEach((k, i) => {
+    attributes[k] = snap.attrs[i].score;
+    attributeRanks[k] = snap.attrs[i].rank;
+    attributeRarity[k] = TIER_KEYS[snap.attrs[i].tier];
+  });
+
+  const talents: PersonTalent[] = snap.tags.map((t) => {
+    const def = TALENTS[t.i];
+    return { id: def.id, name: def.name, rarity: TIER_KEYS[t.tier], rank: t.rank, desc: def.desc, domain: def.domain };
+  });
+
+  const texts = famous ? famousTexts(snap) : { occupation: snap.occupation, wish: ordinaryWish(snap) };
+
+  return {
+    id: personKey(id, age),
+    personId: id,
+    serial: `NO. ${String(id).padStart(11, '0')}`,
+    seed: ((id % 4294967296) ^ Math.imul(age + 1, 2654435761)) >>> 0,
+    name: identity.name,
+    gender: identity.gender,
+    rarity: TIER_KEYS[tier],
+    score: snap.score,
+    rankText: RARITY_META[TIER_KEYS[tier]].cnTitle,
+    rankNumber: rankForX(snap.x),
+    eraId: famous ? famous.eraId : era.id,
+    eraLabel: famous ? famous.eraLabel : eraLabelFor(era, identity.birthYear, identity.regionId, id),
+    year: identity.birthYear,
+    yearText: famous ? famous.yearText : formatYearText(identity.birthYear),
+    birthMonth: identity.month + 1,
+    currentYear: snap.year,
+    ageMonths: age,
+    lifespanMonths: life,
+    remainingMonths: remaining,
+    ageText: formatMonthsAge(age),
+    remainingText: formatRemainingDuration(remaining),
+    totalLifeText: formatMonthsAge(life),
+    lifespan: Math.floor(life / 12),
+    isAlive,
+    ageStage: ageStageOf(age),
+    eraNote: famous
+      ? famous.rarity === 'UR' ? '世界知名大名人' : '历史名人档案'
+      : detectHistoricalEvent(era.id, snap.year, identity.regionId).note,
+    lifeRank: lifeRank(life),
+    lifeRarity: TIER_KEYS[lifespanTier(life)],
+    regionId: identity.regionId,
+    birthplace: famous ? famous.birthplace : placeFor(region, era, identity.birthYear, randomFor(id, 0x9a1c)),
+    occupation: texts.occupation,
+    attributes,
+    attributeRanks,
+    attributeRarity,
+    talents,
+    wish: texts.wish,
+    isFamous: Boolean(famous),
+    famousId: famous?.id,
+    bio: famous?.bio,
+    quote: famous?.quote
+  };
+}
+
+// ==================== 分享码 ====================
+// 只编码“编号 + 月龄”，带 20 位校验；卡片内容全部由宇宙重新推出，无法自制属性。
+
+const CODE_ALPHA = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const CODE_SALT = 'hx100yi';
+
+function codeChecksum(value: bigint): number {
+  return hashString(CODE_SALT + value.toString(36)) & 0xfffff;
+}
+
+export function encodeCardCode(card: Pick<PersonCard, 'personId' | 'ageMonths'>): string {
+  const value = BigInt(card.personId) * 2048n + BigInt(card.ageMonths);
+  let all = (value << 20n) | BigInt(codeChecksum(value));
+  let out = '';
+  for (let i = 0; i < 13; i++) {
+    out = CODE_ALPHA[Number(all & 31n)] + out;
+    all >>= 5n;
+  }
+  return out.replace(/(.{5})(?=.)/g, '$1-');
+}
+
+/** 返回卡片 key，无效则返回 null。容错：大小写、空格、O/0、I/1 混淆 */
+export function decodeCardCode(text: string): string | null {
+  const clean = text
+    .toUpperCase()
+    .replace(/O/g, '0')
+    .replace(/[^0-9A-Z]/g, '')
+    .replace(/0/g, 'Q')
+    .replace(/[1I]/g, 'J');
+  if (clean.length !== 13) return null;
+  let all = 0n;
+  for (const ch of clean) {
+    const k = CODE_ALPHA.indexOf(ch);
+    if (k < 0) return null;
+    all = (all << 5n) | BigInt(k);
+  }
+  const value = all >> 20n;
+  if (Number(all & 0xfffffn) !== codeChecksum(value)) return null;
+  const key = personKey(Number(value / 2048n), Number(value % 2048n));
+  return parseKey(key) ? key : null;
+}
