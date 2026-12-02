@@ -1862,20 +1862,19 @@ button {
 .binder-fav-btn {
   width: 28px;
   height: 28px;
+  padding: 0;
   flex-shrink: 0;
-  border-radius: 50%;
-  border: 1.5px solid rgba(29, 25, 23, 0.25);
-  background: #ffffff;
+  border: none;
+  background: transparent;
   color: var(--ink-dim);
-  display: grid;
-  place-items: center;
-  transition: transform 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.12s ease;
 }
 
 .binder-fav-btn.active {
   color: var(--coral);
-  border-color: var(--coral);
-  background: #fff0f3;
 }
 
 .trophy-grid {
@@ -2819,13 +2818,10 @@ button.card-score { cursor: pointer; line-height: inherit; }
 .binder-card-sub {
   font-size: 10px;
 }
-.binder-fav-btn {
-  width: 24px;
-  height: 24px;
-}
 .binder-fav-btn svg {
-  width: 13px;
-  height: 13px;
+  display: block;
+  width: 18px;
+  height: 18px;
 }
 
 /* 画布与卡片同比例，画框四角不被裁掉 */

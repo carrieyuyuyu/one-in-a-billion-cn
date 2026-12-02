@@ -7,6 +7,8 @@ import { PersonCardView } from './PersonCardView';
 import { PixelPortrait } from './PixelPortrait';
 
 interface BinderViewProps {
+  inspectCard: PersonCard | null;
+  onInspectCardChange: (card: PersonCard | null) => void;
   cards: PersonCard[];
   favorites: string[];
   homeRegion: RegionId | null;
@@ -25,6 +27,8 @@ type BinderTab = 'all' | 'fav' | 'fuse';
 const STAGE_LABEL = ['幼年', '青年', '巅峰'] as const;
 
 export const BinderView: React.FC<BinderViewProps> = ({
+  inspectCard,
+  onInspectCardChange: setInspectCard,
   cards,
   favorites,
   homeRegion,
@@ -40,7 +44,6 @@ export const BinderView: React.FC<BinderViewProps> = ({
   const [rarityFilter, setRarityFilter] = useState<Rarity | 'ALL'>('ALL');
   const [onlyHometown, setOnlyHometown] = useState(false);
   const [page, setPage] = useState(1);
-  const [inspectCard, setInspectCard] = useState<PersonCard | null>(null);
 
   const favSet = useMemo(() => new Set(favorites), [favorites]);
 
@@ -415,7 +418,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
       )}
 
       {inspectCard && (
-        <div className="modal-backdrop" onClick={() => setInspectCard(null)}>
+        <div className="modal-backdrop">
           <div
             style={{ width: '100%', maxWidth: 390, position: 'relative' }}
             onClick={(e) => e.stopPropagation()}

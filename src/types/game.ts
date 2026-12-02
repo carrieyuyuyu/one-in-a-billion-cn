@@ -60,6 +60,25 @@ export interface PersonTalent {
 
 export type AgeStage = 'infant' | 'child' | 'teen' | 'adult' | 'elder';
 
+export interface HappinessFactors {
+  needs: number;
+  safety: number;
+  bonds: number;
+  purpose: number;
+  comfort: number;
+}
+
+export interface HappinessState {
+  /** 满足程度，与人口百分位分开；value 保留小数供排名估算。 */
+  score: number;
+  value: number;
+  factors: HappinessFactors;
+  temperament: number;
+  recent: number;
+  label: string;
+  summary: string;
+}
+
 /**
  * 一张卡 = 某个固定的人（personId）在一生中某个月龄（ageMonths）的切片。
  * 卡片的所有内容都由 personId + ageMonths 确定性推出，id 形如 "1234567890:318"。
@@ -97,6 +116,7 @@ export interface PersonCard {
   birthplace: string;
   occupation: string;
   attributes: Attributes;               // 属性分，可超过 100（前 1% 之后每提高一个数量级 +10）
+  happiness?: HappinessState;            // 幸福单独采用 0~100 的当下满足指数
   attributeRanks: Attributes;           // 属性在 100 亿人中的名次
   attributeRarity: Record<AttributeKey, Rarity>;
   talents: PersonTalent[];
@@ -158,6 +178,8 @@ export interface FamousStageWish {
   ageYears: number;
   stageLabel?: string;
   wish: string;
+  happiness?: number;
+  moodNote?: string;
 }
 
 export interface FamousPersonDef {
@@ -231,10 +253,13 @@ export interface CardMeta {
   packId: PackId;
   drawnAt: number;
   gifted?: boolean;
+  /** 保留获得时的综合评级；处境模型更新不收回已获得的稀有度。 */
+  rating?: Pick<PersonCard, 'rarity' | 'score' | 'rankNumber'>;
 }
 
 export interface SaveState {
   version: number;
+  happinessModelVersion?: number;
   xp: number;
   level: number;
   draws: number;

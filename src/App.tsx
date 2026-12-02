@@ -33,7 +33,7 @@ import {
   drawCardOfTier,
   fuseFamousToStage,
   fuseToRarity,
-  loadCard,
+  restoreCollectedCard,
   tierIndex,
   xpForLevel
 } from './engine/generator';
@@ -55,8 +55,8 @@ const DEV_FORCE_TIER: Rarity | null = import.meta.env.DEV
 function cardsOfKeys(keys: string[], cardMeta: Record<string, CardMeta>): PersonCard[] {
   const out: PersonCard[] = [];
   for (const key of keys) {
-    const card = loadCard(key);
-    if (card) out.push({ ...card, ...cardMeta[key] });
+    const card = restoreCollectedCard(key, cardMeta[key]);
+    if (card) out.push(card);
   }
   return out;
 }
@@ -69,6 +69,7 @@ export function App() {
   });
 
   const [tab, setTab] = useState<Tab>('home');
+  const [binderInspectCard, setBinderInspectCard] = useState<PersonCard | null>(null);
   // 存档只保存 key，卡片内容由宇宙确定性还原（带缓存）
   const cards = useMemo(() => cardsOfKeys(save.keys, save.cardMeta), [save.keys, save.cardMeta]);
   const allEverKeys = useMemo(
@@ -190,7 +191,10 @@ export function App() {
         chests += 1;
       }
       addedKeys.push(card.id);
-      nextMeta[card.id] = meta;
+      nextMeta[card.id] = {
+        ...meta,
+        rating: prev.cardMeta[card.id]?.rating ?? { rarity: card.rarity, score: card.score, rankNumber: card.rankNumber }
+      };
     }
 
     const addedSet = new Set(addedKeys);
@@ -786,6 +790,8 @@ export function App() {
 
           {tab === 'binder' && (
             <BinderView
+              inspectCard={binderInspectCard}
+              onInspectCardChange={setBinderInspectCard}
               cards={cards}
               favorites={save.favorites}
               homeRegion={save.homeRegion ?? null}
@@ -817,7 +823,7 @@ export function App() {
         </main>
       </div>
 
-      {!isResultPage && (
+      {!isResultPage && !binderInspectCard && (
         <div className="bottom-bar-shell">
           <nav className="bottom-dock" aria-label="主导航">
             <button

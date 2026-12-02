@@ -7,7 +7,6 @@ import { TALENTS } from '../data/talents';
 import {
   ELDER_WISHES,
   ERA_ADULT_WISHES,
-  INFANT_FRAGILE_WISHES,
   INFANT_WISHES,
   OCCUPATION_WISHES,
   REGIONAL_WISHES,
@@ -27,6 +26,7 @@ import {
   AgeStage,
   AttributeKey,
   Attributes,
+  CardMeta,
   EraDef,
   EraId,
   PackId,
@@ -52,6 +52,7 @@ import {
   famousStageIndex,
   famousStageList,
   lifeRank,
+  legacySnapshot,
   lifespanTier,
   parseKey,
   personKey,
@@ -59,6 +60,7 @@ import {
   rankForX,
   snapshot
 } from './universe';
+import { circumstanceWish, wishFitsHappiness } from '../data/happinessWishes';
 
 export { TOTAL as TOTAL_POPULATION } from './universe';
 
@@ -199,6 +201,20 @@ export function loadCard(key: string): PersonCard | null {
   return card;
 }
 
+export function legacyCardRating(key: string): CardMeta['rating'] {
+  const parsed = parseKey(key);
+  if (!parsed) return undefined;
+  const snap = legacySnapshot(parsed.id, parsed.age);
+  return { rarity: TIER_KEYS[snap.tier], score: snap.score, rankNumber: rankForX(snap.x, true) };
+}
+
+export function restoreCollectedCard(key: string, meta?: CardMeta): PersonCard | null {
+  const card = loadCard(key);
+  if (!card) return null;
+  const rating = meta?.rating;
+  return { ...card, ...meta, ...rating, rankText: RARITY_META[rating?.rarity ?? card.rarity].cnTitle };
+}
+
 // ==================== 文案格式 ====================
 
 export function formatYearText(year: number): string {
@@ -304,6 +320,7 @@ function matchesWish(entry: WishEntry, snap: Snapshot, stage: AgeStage, birthpla
   if (entry.birthplaceInclude && !entry.birthplaceInclude.some((kw) => birthplace.includes(kw))) return false;
   if (entry.birthplaceExclude && entry.birthplaceExclude.some((kw) => birthplace.includes(kw))) return false;
   if (entry.occupationKeywords && !entry.occupationKeywords.some((kw) => occupation.includes(kw))) return false;
+  if (snap.happiness && !wishFitsHappiness(entry.text, snap.happiness)) return false;
   return true;
 }
 
@@ -313,17 +330,25 @@ function pickWish(pool: WishEntry[], snap: Snapshot, stage: AgeStage, birthplace
 }
 
 function ordinaryWish(snap: Snapshot, birthplace: string): string {
+  const { happiness, identity, age } = snap;
+  const stage = ageStageOf(age);
+  const rng = randomFor(identity.id, 0x1b7c8529 ^ Math.floor(age / 12));
+  if (happiness) {
+    const f = happiness.factors;
+    if (f.needs < 30 || f.safety < 30 || f.comfort < 25 || f.bonds < 35 || f.purpose < 25) {
+      return circumstanceWish(happiness, stage, rng);
+    }
+  }
+  const wish = ordinaryWishFromPool(snap, birthplace);
+  return happiness && !wishFitsHappiness(wish, happiness) ? circumstanceWish(happiness, stage, rng) : wish;
+}
+
+function ordinaryWishFromPool(snap: Snapshot, birthplace: string): string {
   const { identity, age } = snap;
   const { era } = identity;
   const stage = ageStageOf(age);
   const rng = randomFor(identity.id, 0x51d729a3 ^ Math.imul(age + 1, 0x9e3779b9));
-  const alive = identity.birthMonth + identity.life > PRESENT_MONTH;
-  const remaining = identity.life - age;
-
   if (stage === 'infant') {
-    if (remaining <= 6 && !alive) {
-      return pickWish(INFANT_FRAGILE_WISHES, snap, stage, birthplace, rng) ?? INFANT_FRAGILE_WISHES[0].text;
-    }
     return pickWish(INFANT_WISHES, snap, stage, birthplace, rng) ?? INFANT_WISHES[0].text;
   }
 
@@ -452,6 +477,7 @@ export function buildCard(snap: Snapshot): PersonCard {
     birthplace,
     occupation: texts.occupation,
     attributes,
+    happiness: snap.happiness,
     attributeRanks,
     attributeRarity,
     talents,

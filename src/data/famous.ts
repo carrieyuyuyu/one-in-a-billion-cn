@@ -1441,10 +1441,10 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     talentNames: ['出口成章', '品茗识香', '音律通神'],
     wish: '仰天大笑出门去，长风破浪会有时，直挂云帆济沧海。',
     stageWishes: [
-      { ageYears: 7, stageLabel: '蜀中幼童', wish: '想翻过江油北边的高山看看，山外面的长安到底有多热闹。' },
-      { ageYears: 25, stageLabel: '仗剑出蜀', wish: '坐船沿着长江一路往下走，把沿途看到的月亮和瀑布全写进诗里。' },
-      { ageYears: 43, stageLabel: '翰林供奉', wish: '希望在皇宫里写诗时，也能照着自己的性子来，不被拘束。' },
-      { ageYears: 59, stageLabel: '晚年流放遇赦', wish: '还能趁着顺流而下，再找当年的老朋友痛快喝一顿酒。' }
+      { ageYears: 7, happiness: 72, moodNote: '少年对外界充满好奇，此阶段以探索和期待为主。', stageLabel: '蜀中幼童', wish: '想翻过江油北边的高山看看，山外面的长安到底有多热闹。' },
+      { ageYears: 25, happiness: 84, moodNote: '游历与诗歌创作带来较强的自由感和期待。', stageLabel: '仗剑出蜀', wish: '坐船沿着长江一路往下走，把沿途看到的月亮和瀑布全写进诗里。' },
+      { ageYears: 43, happiness: 66, moodNote: '创作得到认可，同时也在意是否能按自己的性子生活。', stageLabel: '翰林供奉', wish: '希望在皇宫里写诗时，也能照着自己的性子来，不被拘束。' },
+      { ageYears: 59, happiness: 72, moodNote: '此阶段的设定兼顾经历波折后的宽慰与重逢期待。', stageLabel: '晚年流放遇赦', wish: '还能趁着顺流而下，再找当年的老朋友痛快喝一顿酒。' }
     ],
     bio: '盛唐气象的最高峰，以绣口一吐半个盛唐的豪情写下无数千古名篇，诗意流淌在每个中国人的血脉中。',
     quote: '天生我材必有用，千金散尽还复来。'
@@ -1466,10 +1466,10 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     talentNames: ['出口成章', '察言观色', '笔走龙蛇'],
     wish: '安得广厦千万间，大庇天下寒士俱欢颜，风雨不动安如山！',
     stageWishes: [
-      { ageYears: 7, stageLabel: '洛阳神童', wish: '听说写出来的句子大人们都夸好，想把看到的凤凰和花朵写得更像。' },
-      { ageYears: 26, stageLabel: '漫游齐赵', wish: '想爬到泰山最顶上看看，到底有多高的视野。' },
-      { ageYears: 46, stageLabel: '乱世行路人', wish: '只希望乱兵别再进村子，老婆孩子能安安稳稳吃上饱饭。' },
-      { ageYears: 54, stageLabel: '成都草堂', wish: '希望秋风别再掀翻草堂的茅草屋顶，让天下穷人都住得上结实房子。' }
+      { ageYears: 7, happiness: 72, moodNote: '幼年以好奇与创作乐趣为主，不套用后来的人生困境。', stageLabel: '洛阳神童', wish: '听说写出来的句子大人们都夸好，想把看到的凤凰和花朵写得更像。' },
+      { ageYears: 26, happiness: 78, moodNote: '漫游与登高的期待，为青年阶段带来较高满足感。', stageLabel: '漫游齐赵', wish: '想爬到泰山最顶上看看，到底有多高的视野。' },
+      { ageYears: 46, happiness: 28, moodNote: '此时最在意家人的安定与温饱，生活压力较重。', stageLabel: '乱世行路人', wish: '只希望乱兵别再进村子，老婆孩子能安安稳稳吃上饱饭。' },
+      { ageYears: 54, happiness: 48, moodNote: '生活仍有压力，也有栖居、创作与关怀他人的寄托。', stageLabel: '成都草堂', wish: '希望秋风别再掀翻草堂的茅草屋顶，让天下穷人都住得上结实房子。' }
     ],
     bio: '一生颠沛仍心系苍生疾苦，其诗沉郁顿挫、忠实记录唐朝由盛转衰的“诗史”，被后世尊为“诗圣”。'
   },
@@ -1852,10 +1852,10 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     talentNames: ['出口成章', '五味调和', '笔走龙蛇'],
     wish: '一蓑烟雨任平生，无论贬到黄州、惠州还是儋州，都能把苦日子过出东坡肉的香气。',
     stageWishes: [
-      { ageYears: 8, stageLabel: '眉山少年', wish: '跟着弟弟和父亲一起读书写字，还想顺手掏一掏屋后的鸟窝。' },
-      { ageYears: 22, stageLabel: '新科进士', wish: '文章受到主考官欧阳修赏识，想在京城大展一番抱负。' },
-      { ageYears: 45, stageLabel: '黄州东坡', wish: '自己动手开荒种地，研究怎么把便宜的猪肉炖得又软又香。' },
-      { ageYears: 62, stageLabel: '儋州晚年', wish: '哪怕被贬到海南岛，也想教当地的孩子读读书、建起学堂。' }
+      { ageYears: 8, happiness: 76, moodNote: '读书与家人相伴构成少年阶段的满足来源。', stageLabel: '眉山少年', wish: '跟着弟弟和父亲一起读书写字，还想顺手掏一掏屋后的鸟窝。' },
+      { ageYears: 22, happiness: 86, moodNote: '文章受到认可，对未来施展抱负有所期待。', stageLabel: '新科进士', wish: '文章受到主考官欧阳修赏识，想在京城大展一番抱负。' },
+      { ageYears: 45, happiness: 72, moodNote: '处境有波折，耕作、烹饪与创作仍带来生活寄托。', stageLabel: '黄州东坡', wish: '自己动手开荒种地，研究怎么把便宜的猪肉炖得又软又香。' },
+      { ageYears: 62, happiness: 65, moodNote: '生活虽有不易，仍从教学与创作中寻找意义。', stageLabel: '儋州晚年', wish: '哪怕被贬到海南岛，也想教当地的孩子读读书、建起学堂。' }
     ],
     bio: '宋代文化集大成者，诗词书画皆绝顶一流，修苏堤、兴学堂、创东坡菜，是无数中国人心中最豁达可爱的灵魂。',
     quote: '莫听穿林打叶声，何妨吟啸且徐行。'

@@ -1,6 +1,7 @@
 import { PACK_MAP } from '../data/packs';
 import { CardMeta, MarketOffer, PackId, SaveState } from '../types/game';
-import { xpForLevel } from './generator';
+import { RARITY_ORDER, legacyCardRating, xpForLevel } from './generator';
+import { HAPPINESS_MODEL_VERSION } from './happiness';
 import { mulberry32, pickOne, randomSeed } from './rng';
 import { parseKey } from './universe';
 
@@ -45,6 +46,7 @@ export function createInitialSave(): SaveState {
   const marketSeed = randomSeed();
   return {
     version: 5,
+    happinessModelVersion: HAPPINESS_MODEL_VERSION,
     xp: 0,
     level: 1,
     draws: 0,
@@ -93,10 +95,26 @@ export function loadSave(): SaveState {
     const keys = Array.isArray(parsed.keys)
       ? [...new Set(parsed.keys.filter((k): k is string => typeof k === 'string' && parseKey(k) !== null))]
       : [];
+    const everOwnedKeys = Array.isArray(parsed.everOwnedKeys)
+      ? [...new Set([...keys, ...parsed.everOwnedKeys.filter((k): k is string => typeof k === 'string' && parseKey(k) !== null)])]
+      : [...keys];
     const present = new Set(keys);
+    const historical = new Set(everOwnedKeys);
     const cardMeta: Record<string, CardMeta> = {};
     for (const [k, m] of Object.entries(parsed.cardMeta ?? {})) {
-      if (present.has(k) && m && PACK_MAP[m.packId]) cardMeta[k] = { packId: m.packId, drawnAt: Number(m.drawnAt) || 0, gifted: m.gifted === true || undefined };
+      if (historical.has(k) && m && PACK_MAP[m.packId]) {
+        const rating = m.rating && RARITY_ORDER.includes(m.rating.rarity)
+          && Number.isFinite(m.rating.score) && m.rating.score >= 0
+          && Number.isSafeInteger(m.rating.rankNumber) && m.rating.rankNumber >= 1 && m.rating.rankNumber <= 10_000_000_000
+          ? m.rating : undefined;
+        cardMeta[k] = { packId: m.packId, drawnAt: Number(m.drawnAt) || 0, gifted: m.gifted === true || undefined, rating };
+      }
+    }
+    if (parsed.happinessModelVersion !== HAPPINESS_MODEL_VERSION) {
+      for (const key of everOwnedKeys) {
+        const meta = cardMeta[key] ?? { packId: 'standard' as const, drawnAt: 0 };
+        cardMeta[key] = { ...meta, rating: meta.rating ?? legacyCardRating(key) };
+      }
     }
     const inv = readInventory(parsed.packInventory);
     const selectedPack: PackId =
@@ -104,13 +122,11 @@ export function loadSave(): SaveState {
         ? parsed.selectedPack
         : 'standard';
     const level = Number.isSafeInteger(parsed.level) && (parsed.level as number) >= 1 ? (parsed.level as number) : 1;
-    const everOwnedKeys = Array.isArray(parsed.everOwnedKeys)
-      ? [...new Set([...keys, ...parsed.everOwnedKeys.filter((k): k is string => typeof k === 'string' && parseKey(k) !== null)])]
-      : [...keys];
     const merged: SaveState = {
       ...fresh,
       ...parsed,
       version: 5,
+      happinessModelVersion: HAPPINESS_MODEL_VERSION,
       level,
       xp: Number.isFinite(parsed.xp) ? Math.max(0, Math.min(xpForLevel(level) - 1, Number(parsed.xp))) : 0,
       keys,

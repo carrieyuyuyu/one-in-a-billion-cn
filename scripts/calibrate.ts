@@ -3,14 +3,16 @@
  * 运行：node scripts/run-calibrate.mjs  → 改写 src/engine/calibration.ts
  */
 import { giftTierOf, identityOf, snapshot, TOTAL } from '../src/engine/universe';
+import { mulberry32 } from '../src/engine/rng';
 
 const N = Number(process.argv[2] ?? 200000);
 const xs: number[] = [];
 const t0 = Date.now();
+const rng = mulberry32(0x20261203);
 for (let n = 0; n < N; n++) {
-  const id = 1 + Math.floor(Math.random() * TOTAL);
+  const id = 1 + Math.floor(rng() * TOTAL);
   if (giftTierOf(id)) continue;
-  const age = Math.floor(Math.random() * (identityOf(id).maxAge + 1));
+  const age = Math.floor(rng() * (identityOf(id).maxAge + 1));
   xs.push(snapshot(id, age).x);
 }
 const ms = Date.now() - t0;

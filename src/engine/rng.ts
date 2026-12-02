@@ -44,3 +44,25 @@ export function pickWeighted<T>(items: readonly T[], getWeight: (item: T) => num
   }
   return items[items.length - 1];
 }
+
+/** 与编号绑定的确定性随机流（编号可超过 2^32） */
+export function randomFor(id: number, salt = 0): () => number {
+  const mix = (seed: number) => {
+    let x = Math.imul(seed ^ (seed >>> 16), 0x21f0aaad);
+    x = Math.imul(x ^ (x >>> 15), 0x735a2d97);
+    return x ^ (x >>> 15);
+  };
+  const high = Math.floor(id / 4294967296);
+  let a = mix((id | 0) ^ salt);
+  let b = mix(high ^ salt ^ 0x85ebca6b);
+  let c = mix((id | 0) ^ 0x9e3779b9);
+  let d = mix(high ^ 0x6d2b79f5);
+  return () => {
+    const value = (a + b + d) | 0;
+    d = (d + 1) | 0;
+    a = b ^ (b >>> 9);
+    b = (c + (c << 3)) | 0;
+    c = (((c << 21) | (c >>> 11)) + value) | 0;
+    return (value >>> 0) / 4294967296;
+  };
+}

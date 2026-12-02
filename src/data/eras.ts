@@ -1,5 +1,7 @@
 import { EraDef, EraId } from '../types/game';
+import { EXTRA_OCCUPATIONS } from './occupations';
 
+// 普通角色的职业池由男女共用，职业名称使用中性称谓。
 export const ERAS: EraDef[] = [
   {
     id: 'prehistoric',
@@ -94,7 +96,7 @@ export const ERAS: EraDef[] = [
     subDynasties: ['秦朝', '西汉', '东汉'],
     occupations: [
       '乡里亭长', '造纸作坊工', '丝路驼队伙计', '太学生', '铁官冶炼工',
-      '织锦女工', '郡县文书', '采药郎中', '关中佃农', '楼船水手'
+      '织锦工', '郡县文书', '采药郎中', '关中佃农', '楼船水手'
     ],
     wishes: [
       '听说西域的葡萄特别甜，真想跟着商队走一趟看看。',
@@ -169,7 +171,7 @@ export const ERAS: EraDef[] = [
     subDynasties: ['后梁', '后唐', '后晋', '后汉', '后周', '南唐', '吴越'],
     occupations: [
       '江南圩田农夫', '吴越海塘筑堤工', '藩镇小兵', '画院学徒', '蜀道挑夫',
-      '盐铁作坊工', '抄经书生', '茶行伙计', '南唐织坊女工', '渡口船夫'
+      '盐铁作坊工', '抄经书生', '茶行伙计', '南唐织坊工', '渡口船夫'
     ],
     wishes: [
       '皇帝换了又换，只盼着别再拉壮丁，让庄稼安稳收进仓。',
@@ -219,7 +221,7 @@ export const ERAS: EraDef[] = [
     subDynasties: ['明初', '明中期', '晚明'],
     occupations: [
       '青花瓷画师', '徽州行商', '监生', '紫砂壶匠人', '江南织工',
-      '远洋水手', '书坊刻书匠', '驿道脚夫', '边镇工匠', '采茶女'
+      '远洋水手', '书坊刻书匠', '驿道脚夫', '边镇工匠', '采茶工'
     ],
     wishes: [
       '想在景德镇画出最正宗的一笔苏麻离青，烧出漂亮青花大盘。',
@@ -269,7 +271,7 @@ export const ERAS: EraDef[] = [
     subDynasties: ['民国初年', '黄金十年', '抗战岁月'],
     occupations: [
       '印书馆排版员', '百货店柜员', '小学教员', '人力车夫', '报社校对',
-      '纺织厂女工', '大学生', '照相馆学徒', '中药房掌柜', '铁路机务员'
+      '纺织厂织工', '大学生', '照相馆学徒', '中药房掌柜', '铁路机务员'
     ],
     wishes: [
       '盼着彻底停战太平下来，大街上再也不响起防空警报。',
@@ -329,6 +331,11 @@ export const ERAS: EraDef[] = [
     ]
   }
 ];
+
+// 保留原有行当，并让扩展项进入正常抽卡使用的同一职业池。
+for (const era of ERAS) {
+  era.occupations.push(...EXTRA_OCCUPATIONS[era.id].map((job) => job.name));
+}
 
 export const ERA_MAP: Record<EraId, EraDef> = Object.fromEntries(
   ERAS.map((e) => [e.id, e])

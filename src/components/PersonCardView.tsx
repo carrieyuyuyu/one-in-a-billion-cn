@@ -280,6 +280,7 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
                 ranks={card.attributeRanks}
                 tiers={card.attributeRarity}
                 rarity={card.rarity}
+                happiness={card.happiness}
               />
 
               {/* 6. 底部单行天赋标签 */}

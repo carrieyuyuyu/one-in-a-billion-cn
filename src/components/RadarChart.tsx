@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { formatRank } from '../engine/generator';
 import { exceededPercent } from '../engine/universe';
-import { AttributeKey, Attributes, Rarity } from '../types/game';
+import { AttributeKey, Attributes, HappinessState, Rarity } from '../types/game';
 
 interface RadarChartProps {
   attributes: Attributes;
   ranks: Attributes;
   tiers: Record<AttributeKey, Rarity>;
   rarity: Rarity;
+  happiness?: HappinessState;
 }
 
 const AXES: Array<{ key: AttributeKey; label: string; angle: number }> = [
@@ -40,7 +41,7 @@ const RADAR_STYLE: Record<Rarity, { fill: string; stroke: string; dot: string }>
 
 const FULL = 0.74;
 
-export const RadarChart: React.FC<RadarChartProps> = ({ attributes, ranks, tiers, rarity }) => {
+export const RadarChart: React.FC<RadarChartProps> = ({ attributes, ranks, tiers, rarity, happiness }) => {
   const [selectedKey, setSelectedKey] = useState<AttributeKey | null>(null);
   const style = RADAR_STYLE[rarity] ?? RADAR_STYLE.R;
   // 统一标尺：100 分外框固定在 FULL 半径处，超出 100 分向外刺破外框至 178
@@ -122,7 +123,11 @@ export const RadarChart: React.FC<RadarChartProps> = ({ attributes, ranks, tiers
           <strong>
             {selectedAxis.label} {attributes[selectedAxis.key]} 分
           </strong>
-          ：第 {formatRank(ranks[selectedAxis.key])} 名 / 100 亿人，超越了 {exceededPercent(ranks[selectedAxis.key])}% 的人类
+          {selectedKey === 'joy' && happiness ? (
+            <> / 100 · {happiness.label}。{happiness.summary} 按全史人生切片估算，满足感超过约 {exceededPercent(ranks.joy)}% 的样本；指数不等于百分位。</>
+          ) : (
+            <>：第 {formatRank(ranks[selectedAxis.key])} 名 / 100 亿人，超越了 {exceededPercent(ranks[selectedAxis.key])}% 的人类</>
+          )}
         </div>
       )}
     </div>

@@ -9,6 +9,7 @@
  * X 越小越稀有。N <100 分，R ≥100（前 1%），SR ≥120，SSR ≥140，UR ≥160。
  */
 import { ERAS } from '../data/eras';
+import { canRetireOccupation, occupationFits } from '../data/occupations';
 import { FAMOUS_PEOPLE } from '../data/famous';
 import { generateChineseName } from '../data/names';
 import { REGIONS, REGION_MAP } from '../data/regions';
@@ -19,11 +20,15 @@ import {
   EraDef,
   EraId,
   FamousPersonDef,
+  HappinessState,
   Rarity,
   RegionId
 } from '../types/game';
 import { N_SCORE_X, SCORE_A } from './calibration';
-import { hashString, pickOne } from './rng';
+import { LEGACY_N_SCORE_X, LEGACY_SCORE_A } from './legacyCalibration';
+import { famousHappiness, generateHappiness, happinessRank } from './happiness';
+import { hashString, pickOne, randomFor } from './rng';
+export { randomFor } from './rng';
 
 // ==================== 基本常量 ====================
 
@@ -49,27 +54,6 @@ export const ATTR_NAMES: Record<AttributeKey, string> = {
 
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-/** 与编号绑定的确定性随机流（编号可超过 2^32） */
-export function randomFor(id: number, salt = 0): () => number {
-  const mix = (seed: number) => {
-    let x = Math.imul(seed ^ (seed >>> 16), 0x21f0aaad);
-    x = Math.imul(x ^ (x >>> 15), 0x735a2d97);
-    return x ^ (x >>> 15);
-  };
-  const high = Math.floor(id / 4294967296);
-  let a = mix((id | 0) ^ salt);
-  let b = mix(high ^ salt ^ 0x85ebca6b);
-  let c = mix((id | 0) ^ 0x9e3779b9);
-  let d = mix(high ^ 0x6d2b79f5);
-  return () => {
-    const value = (a + b + d) | 0;
-    d = (d + 1) | 0;
-    a = b ^ (b >>> 9);
-    b = (c + (c << 3)) | 0;
-    c = (((c << 21) | (c >>> 11)) + value) | 0;
-    return (value >>> 0) / 4294967296;
-  };
-}
 
 function weighted<T>(items: Array<[number, T]>, rng: () => number): T {
   let v = rng() * items.reduce((s, [w]) => s + w, 0);
@@ -101,20 +85,24 @@ export function rankForScore(score: number): number {
 
 const SCORE_Q = 0.632747328071192;
 export const TIER_X = [Infinity, SCORE_A, SCORE_A * SCORE_Q ** 2, SCORE_A * SCORE_Q ** 4, SCORE_A * SCORE_Q ** 6];
+const LEGACY_TIER_X = [Infinity, LEGACY_SCORE_A, LEGACY_SCORE_A * SCORE_Q ** 2, LEGACY_SCORE_A * SCORE_Q ** 4, LEGACY_SCORE_A * SCORE_Q ** 6];
 
-export function scoreForX(x: number): number {
-  if (x <= SCORE_A) return Math.floor(100 + (10 * Math.log(x / SCORE_A)) / Math.log(SCORE_Q) + 1e-9);
+export function scoreForX(x: number, legacy = false): number {
+  const a = legacy ? LEGACY_SCORE_A : SCORE_A;
+  const table = legacy ? LEGACY_N_SCORE_X : N_SCORE_X;
+  if (x <= a) return Math.floor(100 + (10 * Math.log(x / a)) / Math.log(SCORE_Q) + 1e-9);
   let score = 0;
-  while (score < 98 && score < N_SCORE_X.length && x < N_SCORE_X[score]) score++;
+  while (score < 98 && score < table.length && x < table[score]) score++;
   return score;
 }
 /** 卡片在 100 亿人中的名次（由连续的 X 算出，而非取整后的分数） */
-export function rankForX(x: number): number {
-  if (x <= SCORE_A) {
-    const s = 100 + (10 * Math.log(x / SCORE_A)) / Math.log(SCORE_Q);
+export function rankForX(x: number, legacy = false): number {
+  const a = legacy ? LEGACY_SCORE_A : SCORE_A;
+  if (x <= a) {
+    const s = 100 + (10 * Math.log(x / a)) / Math.log(SCORE_Q);
     return Math.max(1, Math.floor(R_CUT * 10 ** ((100 - s) / 10)));
   }
-  const table = N_SCORE_X;
+  const table = legacy ? LEGACY_N_SCORE_X : N_SCORE_X;
   let above: number; // 有多大比例的人 X 比它更大（更差）
   if (!table.length) above = 0.5;
   else if (x >= table[0]) above = 0.01 * clamp(Math.log(TOTAL / x) / Math.log(TOTAL / table[0]), 0, 1);
@@ -122,7 +110,7 @@ export function rankForX(x: number): number {
     let k = 0;
     while (k < table.length - 1 && x < table[k + 1]) k++;
     const hi = table[k];
-    const lo = table[k + 1] ?? SCORE_A;
+    const lo = table[k + 1] ?? a;
     const frac = clamp(Math.log(hi / x) / Math.log(hi / lo), 0, 1);
     above = (k + 1 + frac) / 100;
   }
@@ -535,7 +523,8 @@ function rawRanksOf(identity: Identity): RawRanks {
       const build = giftBuild(tier, attempt, identity.id, natural);
       last = build;
       for (const f of [0.2, 0.45, 0.7, 0.92]) {
-        const t = core(identity, minA + Math.floor(span * f), build).tier;
+        // 固定天赋底色沿用旧模型选取，幸福升级不改变另外五项属性。
+        const t = core(identity, minA + Math.floor(span * f), build, true).tier;
         if (t === tier) {
           found = build;
           break;
@@ -559,20 +548,6 @@ export function ageStageOf(months: number): AgeStage {
   return 'elder';
 }
 
-/** 只在特定年份存在的行当：[关键词, 起始年, 结束年] */
-const JOB_YEARS: Array<[string, number, number]> = [
-  ['电报', 1871, 9999], ['闯关东', 1860, 1950], ['广州行商', 1757, 1842], ['票号', 1823, 1920],
-  ['铁路', 1881, 9999], ['照相', 1846, 9999], ['印书馆', 1897, 9999], ['报社', 1872, 9999],
-  ['人力车', 1874, 1960], ['百货', 1900, 9999], ['大学生', 1898, 9999],
-  ['恢复高考', 1977, 1990], ['个体户', 1979, 9999], ['乡镇企业', 1984, 9999], ['录像厅', 1982, 2002],
-  ['赤脚医生', 1965, 1985], ['拖拉机', 1958, 9999], ['棉纺厂', 1950, 9999], ['供销社', 1954, 1995],
-  ['软件', 1985, 9999], ['高铁', 2008, 9999], ['外卖', 2014, 9999], ['新能源', 2005, 9999],
-  ['主播', 2016, 9999], ['航天', 1970, 9999], ['咖啡', 1990, 9999]
-];
-function jobFitsYear(job: string, year: number): boolean {
-  return JOB_YEARS.every(([kw, from, to]) => !job.includes(kw) || (year >= from && year <= to));
-}
-
 function occupationOf(identity: Identity, age: number, year: number): string {
   const { era } = identity;
   const stage = ageStageOf(age);
@@ -580,24 +555,29 @@ function occupationOf(identity: Identity, age: number, year: number): string {
   if (stage === 'infant') return era.id === 'prehistoric' ? '部落幼婴' : year >= 2000 ? '新生宝宝' : '襁褓婴儿';
   if (stage === 'child') {
     if (era.id === 'prehistoric') return '部落小孩';
-    return year >= 1980
-      ? pickOne(['小学生', '幼儿园小朋友', '爱到处跑的乡下小孩'], rng)
-      : pickOne(['村口放牛娃', '私塾小童', '帮家里拾柴火的孩子'], rng);
+    if (year >= 1912) {
+      return age < 6 * 12
+        ? pickOne(['幼儿园小朋友', '居家成长的孩子'], rng)
+        : pickOne(['小学生', '乡间学童'], rng);
+    }
+    return pickOne(['村口放牛娃', '私塾小童', '帮家里拾柴火的孩子'], rng);
   }
   if (stage === 'teen') {
     if (era.id === 'prehistoric') return '部落少年';
-    return year >= 1980
-      ? pickOne(['中学生', '职校学徒', '高中生'], rng)
-      : pickOne(['铺子学徒', '书院少年', '帮家里干农活的少年'], rng);
+    if (year >= 1912) {
+      return age < 16 * 12
+        ? pickOne(['中学生', '铺子学徒'], rng)
+        : pickOne(['高中生', '职校学徒', '青年学徒'], rng);
+    }
+    return pickOne(['铺子学徒', '书院少年', '帮家里干农活的少年'], rng);
   }
   const jobRng = randomFor(identity.id, 0x5279d8ef);
-  // 职业取“正在工作的那一年”所属时代，并排除当年还不存在 / 已消失的行当
+  // 按当前年份和实际年龄筛选；远古也使用完整职业池，不再覆盖成四种固定身份。
   const workEra = ERAS[eraIndexOfYear(year)];
-  const pool = workEra.occupations.filter((job) => jobFitsYear(job, year));
-  let job = pickOne(pool.length ? pool : workEra.occupations, jobRng);
-  if (era.id === 'prehistoric' && identity.birthYear < -200000)
-    job = pickOne(['直立人石器手', '洞穴守火人', '旷野采集猎手', '河谷觅食成员'], jobRng);
-  if (stage === 'elder' && year >= 1980 && !job.includes('退休')) job = `退休${job}`;
+  const pool = workEra.occupations.filter((job) => occupationFits(job, year, age));
+  if (!pool.length) return '暂无固定营生';
+  let job = pickOne(pool, jobRng);
+  if (stage === 'elder' && year >= 1980 && canRetireOccupation(job) && !job.includes('退休')) job = `退休${job}`;
   return job;
 }
 
@@ -621,6 +601,7 @@ export interface Core {
   x: number;
   score: number;
   tier: number;
+  happiness?: HappinessState;
 }
 
 const toAttr = (rank: number): AttrValue => ({ rank, score: scoreForRank(rank), tier: tierForRank(rank) });
@@ -687,7 +668,7 @@ function fameExposure(year: number, age: number, fameClass: FameClass, rawPct: n
 
 const FAMOUS_FAME_SLOTS = 1000; // 名人占据名气榜最前面的位置
 
-function ordinaryAttrs(identity: Identity, age: number, year: number, occupation: string, raw: RawRanks, tags: TagValue[]): AttrValue[] {
+function ordinaryAttrs(identity: Identity, age: number, year: number, occupation: string, raw: RawRanks, tags: TagValue[], happiness?: HappinessState): AttrValue[] {
   const r = raw.attrs;
   const p = r.map(percentileOfRank);
   const stage = ageStageOf(age);
@@ -805,7 +786,23 @@ function ordinaryAttrs(identity: Identity, age: number, year: number, occupation
     keep(4, looksPct),
     keep(5, luckPct)
   ].map(spread);
-  return ranks.map(toAttr);
+  const attrs = ranks.map(toAttr);
+  if (happiness) {
+    const rank = happinessRank(happiness.value);
+    attrs[2] = { score: happiness.score, rank, tier: tierForRank(rank) };
+  }
+  return attrs;
+}
+
+/** 一年的历史暴露逐步传导，不在跨年或灾乱标签切换时突然扣固定分。 */
+export function happinessForPerson(identity: Identity, age: number, occupation: string): HappinessState {
+  if (identity.famous) return famousHappiness(identity.id, age, identity.famous);
+  let crisis = 0;
+  for (let offset = 0; offset < 12; offset++) {
+    const year = identity.birthYear + Math.floor((identity.month + Math.max(0, age - offset)) / 12);
+    if (detectHistoricalEvent(identity.era.id, year, identity.regionId).crisis) crisis += 1 / 12;
+  }
+  return generateHappiness({ personId: identity.id, ageMonths: age, occupation, crisis });
 }
 
 function cardX(attrs: AttrValue[], tags: TagValue[], life: number | null): number {
@@ -828,8 +825,8 @@ function cardX(attrs: AttrValue[], tags: TagValue[], life: number | null): numbe
   return Math.exp(sum / count);
 }
 
-function core(identity: Identity, age: number, raw?: RawRanks): Core {
-  if (identity.famous) return famousCore(identity, age);
+function core(identity: Identity, age: number, raw?: RawRanks, legacy = false): Core {
+  if (identity.famous) return famousCore(identity, age, legacy);
   const ranks = raw ?? rawRanksOf(identity);
   const year = identity.birthYear + Math.floor((identity.month + age) / 12);
   const occupation = occupationOf(identity, age, year);
@@ -841,9 +838,13 @@ function core(identity: Identity, age: number, raw?: RawRanks): Core {
     tags.push({ i, rank, tier: tierForRank(rank) });
   });
   tags.sort((a, b) => a.rank - b.rank);
-  const attrs = ordinaryAttrs(identity, age, year, occupation, ranks, tags);
+  const happiness = legacy ? undefined : happinessForPerson(identity, age, occupation);
+  const attrs = ordinaryAttrs(identity, age, year, occupation, ranks, tags, happiness);
   const x = cardX(attrs, tags, identity.life);
-  return { year, occupation, attrs, tags, x, score: scoreForX(x), tier: tierForX(x) };
+  const thresholds = legacy ? LEGACY_TIER_X : TIER_X;
+  let tier = 0;
+  for (let t = 4; t >= 0; t--) if (x <= thresholds[t]) { tier = t; break; }
+  return { year, occupation, attrs, tags, x, score: scoreForX(x, legacy), tier, happiness };
 }
 
 // ==================== 名人：稀有度随人生阶段变化 ====================
@@ -871,7 +872,7 @@ function famousStageTier(identity: Identity, age: number): number {
   return target;
 }
 
-function famousCore(identity: Identity, age: number): Core {
+function famousCore(identity: Identity, age: number, legacy = false): Core {
   const def = identity.famous!;
   const tier = famousStageTier(identity, age);
   const target = famousTarget(def);
@@ -891,6 +892,11 @@ function famousCore(identity: Identity, age: number): Core {
     }
     return toAttr(rankForScore(score));
   });
+  const happiness = legacy ? undefined : famousHappiness(identity.id, age, def);
+  if (happiness) {
+    const rank = happinessRank(happiness.value);
+    attrs[2] = { score: happiness.score, rank, tier: tierForRank(rank) };
+  }
   const shownTier = Math.max(1, tier);
   const tags: TagValue[] = def.talentNames.flatMap((name, k) => {
     const i = TALENTS.findIndex((t) => t.id === TALENT_BY_NAME[name]?.id);
@@ -899,8 +905,9 @@ function famousCore(identity: Identity, age: number): Core {
     return [{ i, rank, tier: tierForRank(rank) }];
   });
   const u = randomFor(identity.id, 0x3c6ef372 + tier)();
-  const x = tier >= 1 ? TIER_X[tier] * (0.35 + 0.5 * u) : SCORE_A * (1.3 + u);
-  return { year, occupation: def.occupation, attrs, tags, x, score: scoreForX(x), tier };
+  const thresholds = legacy ? LEGACY_TIER_X : TIER_X;
+  const x = tier >= 1 ? thresholds[tier] * (0.35 + 0.5 * u) : (legacy ? LEGACY_SCORE_A : SCORE_A) * (1.3 + u);
+  return { year, occupation: def.occupation, attrs, tags, x, score: scoreForX(x, legacy), tier, happiness };
 }
 
 export interface FamousStage {
@@ -935,6 +942,13 @@ export function snapshot(id: number, age: number): Snapshot {
   const identity = identityOf(id);
   const a = clamp(Math.floor(age), 0, identity.maxAge);
   return { ...core(identity, a), identity, age: a };
+}
+
+/** 只在升级存档时恢复已获得的旧评级，不参与新卡抽取。 */
+export function legacySnapshot(id: number, age: number): Snapshot {
+  const identity = identityOf(id);
+  const a = clamp(Math.floor(age), 0, identity.maxAge);
+  return { ...core(identity, a, undefined, true), identity, age: a };
 }
 
 export const personKey = (id: number, age: number) => `${id}:${age}`;
