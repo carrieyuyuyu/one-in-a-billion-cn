@@ -132,8 +132,18 @@ export function loadSave(): SaveState {
     }
     for (const key of everOwnedKeys) {
       const meta = cardMeta[key];
-      const name = personNames[String(parseKey(key)!.id)];
-      if (meta?.snapshot) meta.snapshot = { ...meta.snapshot, name: name.name, nameKind: name.kind, nameVersion: name.version };
+      const id = parseKey(key)!.id;
+      const name = personNames[String(id)];
+      if (meta?.snapshot) {
+        const latestFamousWish = identityOf(id).famous ? loadCard(key)?.wish : undefined;
+        meta.snapshot = {
+          ...meta.snapshot,
+          name: name.name,
+          nameKind: name.kind,
+          nameVersion: name.version,
+          ...(latestFamousWish ? { wish: latestFamousWish } : {})
+        };
+      }
     }
     if (parsed.careerModelVersion !== CAREER_MODEL_VERSION) {
       try {

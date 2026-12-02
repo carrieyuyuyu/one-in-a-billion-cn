@@ -211,7 +211,14 @@ export function restoreCollectedCard(key: string, meta?: CardMeta): PersonCard |
   const card = loadCard(key);
   if (!card) return null;
   const frozen = validatedCardSnapshot(meta?.snapshot, key);
-  const restored = { ...card, ...frozen, packId: meta?.packId ?? card.packId, drawnAt: meta?.drawnAt ?? card.drawnAt, gifted: meta?.gifted ?? card.gifted };
+  const restored = {
+    ...card,
+    ...frozen,
+    wish: card.isFamous ? card.wish : (frozen?.wish ?? card.wish),
+    packId: meta?.packId ?? card.packId,
+    drawnAt: meta?.drawnAt ?? card.drawnAt,
+    gifted: meta?.gifted ?? card.gifted
+  };
   return { ...restored, rankText: RARITY_META[restored.rarity].cnTitle };
 }
 
