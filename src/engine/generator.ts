@@ -27,6 +27,7 @@ import {
   AttributeKey,
   Attributes,
   CardMeta,
+  CardSnapshot,
   EraDef,
   EraId,
   PackId,
@@ -52,7 +53,6 @@ import {
   famousStageIndex,
   famousStageList,
   lifeRank,
-  legacySnapshot,
   lifespanTier,
   parseKey,
   personKey,
@@ -60,6 +60,7 @@ import {
   rankForX,
   snapshot
 } from './universe';
+import { careerContext, getCareerProfile } from '../data/occupationModel';
 import { circumstanceWish, wishFitsHappiness } from '../data/happinessWishes';
 
 export { TOTAL as TOTAL_POPULATION } from './universe';
@@ -201,18 +202,66 @@ export function loadCard(key: string): PersonCard | null {
   return card;
 }
 
-export function legacyCardRating(key: string): CardMeta['rating'] {
-  const parsed = parseKey(key);
-  if (!parsed) return undefined;
-  const snap = legacySnapshot(parsed.id, parsed.age);
-  return { rarity: TIER_KEYS[snap.tier], score: snap.score, rankNumber: rankForX(snap.x, true) };
-}
-
 export function restoreCollectedCard(key: string, meta?: CardMeta): PersonCard | null {
   const card = loadCard(key);
   if (!card) return null;
-  const rating = meta?.rating;
-  return { ...card, ...meta, ...rating, rankText: RARITY_META[rating?.rarity ?? card.rarity].cnTitle };
+  const frozen = validatedCardSnapshot(meta?.snapshot, key);
+  const restored = { ...card, ...frozen, packId: meta?.packId ?? card.packId, drawnAt: meta?.drawnAt ?? card.drawnAt, gifted: meta?.gifted ?? card.gifted };
+  return { ...restored, rankText: RARITY_META[restored.rarity].cnTitle };
+}
+
+export function snapshotCard(card: PersonCard): CardSnapshot {
+  const { id, occupation, occupationCategory, careerContext, attributes, attributeRanks, attributeRarity, talents, wish, happiness, rarity, score, rankNumber, isFoil } = card;
+  return { id, occupation, occupationCategory, careerContext, attributes, attributeRanks, attributeRarity, talents, wish, happiness, rarity, score, rankNumber, isFoil };
+}
+
+export function collectedCardMeta(card: PersonCard, meta: CardMeta): CardMeta {
+  return { ...meta, snapshot: snapshotCard(card), rating: { rarity: card.rarity, score: card.score, rankNumber: card.rankNumber } };
+}
+
+/** 本地存档压缩：重复的属性名、天赋文案不逐卡保存。解码后仍是完整职业快照。 */
+export function packCardSnapshot(s: CardSnapshot): unknown[] {
+  const ctx = s.careerContext;
+  const h = s.happiness;
+  return ['cs2', s.id, s.occupation, s.occupationCategory,
+    ctx ? [ctx.family, ctx.education, ctx.apprenticeship, ctx.hasCapital, ctx.familyLabel, ctx.educationLabel] : null,
+    ATTR_KEYS.map(k => [s.attributes[k], s.attributeRanks[k], RARITY_ORDER.indexOf(s.attributeRarity[k])]),
+    s.talents.map(t => [t.id, RARITY_ORDER.indexOf(t.rarity), t.rank]), s.wish,
+    h ? [h.score, h.value, [h.factors.needs, h.factors.safety, h.factors.bonds, h.factors.purpose, h.factors.comfort], h.temperament, h.recent, h.label, h.summary] : null,
+    RARITY_ORDER.indexOf(s.rarity), s.score, s.rankNumber, s.isFoil];
+}
+
+function unpackCardSnapshot(raw: unknown): unknown {
+  if (!Array.isArray(raw)) return raw;
+  if (raw[0] !== 'cs2' || raw.length !== 13) return undefined;
+  try {
+    const [, id, occupation, occupationCategory, ctx, a, t, wish, h, rarity, score, rankNumber, isFoil] = raw;
+    const attributes = {} as Attributes;
+    const attributeRanks = {} as Attributes;
+    const attributeRarity = {} as Record<AttributeKey, Rarity>;
+    ATTR_KEYS.forEach((key, i) => { attributes[key] = a[i][0]; attributeRanks[key] = a[i][1]; attributeRarity[key] = RARITY_ORDER[a[i][2]]; });
+    const talents: PersonTalent[] = t.map(([id, rarity, rank]: [string, number, number]) => {
+      const def = TALENTS.find(d => d.id === id);
+      if (!def) throw new Error('未知天赋');
+      return { id, rarity: RARITY_ORDER[rarity], rank, name: def.name, desc: def.desc, domain: def.domain };
+    });
+    return { id, occupation, occupationCategory: occupationCategory ?? undefined,
+      careerContext: ctx ? { family: ctx[0], education: ctx[1], apprenticeship: ctx[2], hasCapital: ctx[3], familyLabel: ctx[4], educationLabel: ctx[5] } : undefined,
+      attributes, attributeRanks, attributeRarity, talents, wish,
+      happiness: h ? { score: h[0], value: h[1], factors: { needs: h[2][0], safety: h[2][1], bonds: h[2][2], purpose: h[2][3], comfort: h[2][4] }, temperament: h[3], recent: h[4], label: h[5], summary: h[6] } : undefined,
+      rarity: RARITY_ORDER[rarity], score, rankNumber, isFoil };
+  } catch { return undefined; }
+}
+
+export function validatedCardSnapshot(value: unknown, key: string): CardSnapshot | undefined {
+  value = unpackCardSnapshot(value);
+  if (!value || typeof value !== 'object') return undefined;
+  const s = value as CardSnapshot;
+  if (s.id !== key || typeof s.occupation !== 'string' || typeof s.wish !== 'string' || !RARITY_ORDER.includes(s.rarity)) return undefined;
+  if (!Number.isFinite(s.score) || !Number.isSafeInteger(s.rankNumber) || s.rankNumber < 1 || s.rankNumber > 10_000_000_000) return undefined;
+  if (!ATTR_KEYS.every((axis) => Number.isFinite(s.attributes?.[axis]) && Number.isSafeInteger(s.attributeRanks?.[axis]) && s.attributeRanks[axis] >= 1 && s.attributeRanks[axis] <= 10_000_000_000 && RARITY_ORDER.includes(s.attributeRarity?.[axis]))) return undefined;
+  if (!Array.isArray(s.talents) || !s.talents.every((t) => TALENTS.some((def) => def.id === t.id) && RARITY_ORDER.includes(t.rarity) && Number.isSafeInteger(t.rank) && t.rank > 0)) return undefined;
+  return s;
 }
 
 // ==================== 文案格式 ====================
@@ -338,6 +387,13 @@ function ordinaryWish(snap: Snapshot, birthplace: string): string {
     if (f.needs < 30 || f.safety < 30 || f.comfort < 25 || f.bonds < 35 || f.purpose < 25) {
       return circumstanceWish(happiness, stage, rng);
     }
+  }
+  const career = getCareerProfile(snap.occupation);
+  if (career && (stage === 'adult' || stage === 'elder')) {
+    const wish = snap.occupation.startsWith('退休')
+      ? pickOne(['这些年忙过不少事，如今想把身体照顾好，也留些时间给家人和自己的爱好。', '想把过去积累的经验慢慢整理出来，往后过得安稳自在些。'], rng)
+      : pickOne(career.wishes, rng);
+    return happiness && !wishFitsHappiness(wish, happiness) ? circumstanceWish(happiness, stage, rng) : wish;
   }
   const wish = ordinaryWishFromPool(snap, birthplace);
   return happiness && !wishFitsHappiness(wish, happiness) ? circumstanceWish(happiness, stage, rng) : wish;
@@ -476,6 +532,8 @@ export function buildCard(snap: Snapshot): PersonCard {
     regionId: identity.regionId,
     birthplace,
     occupation: texts.occupation,
+    occupationCategory: famous ? undefined : getCareerProfile(texts.occupation)?.category,
+    careerContext: famous ? undefined : careerContext(identity, age, snap.year),
     attributes,
     happiness: snap.happiness,
     attributeRanks,

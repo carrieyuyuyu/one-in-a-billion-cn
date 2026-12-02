@@ -34,6 +34,7 @@ import {
   fuseFamousToStage,
   fuseToRarity,
   restoreCollectedCard,
+  collectedCardMeta,
   tierIndex,
   xpForLevel
 } from './engine/generator';
@@ -191,10 +192,7 @@ export function App() {
         chests += 1;
       }
       addedKeys.push(card.id);
-      nextMeta[card.id] = {
-        ...meta,
-        rating: prev.cardMeta[card.id]?.rating ?? { rarity: card.rarity, score: card.score, rankNumber: card.rankNumber }
-      };
+      nextMeta[card.id] = collectedCardMeta(card, meta);
     }
 
     const addedSet = new Set(addedKeys);

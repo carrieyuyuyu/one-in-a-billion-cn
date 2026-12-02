@@ -1,6 +1,7 @@
 import { PACK_MAP } from '../data/packs';
 import { CardMeta, MarketOffer, PackId, SaveState } from '../types/game';
-import { RARITY_ORDER, legacyCardRating, xpForLevel } from './generator';
+import { RARITY_ORDER, collectedCardMeta, loadCard, packCardSnapshot, validatedCardSnapshot, xpForLevel } from './generator';
+import { CAREER_MODEL_VERSION } from '../data/occupationModel';
 import { HAPPINESS_MODEL_VERSION } from './happiness';
 import { mulberry32, pickOne, randomSeed } from './rng';
 import { parseKey } from './universe';
@@ -47,6 +48,7 @@ export function createInitialSave(): SaveState {
   return {
     version: 5,
     happinessModelVersion: HAPPINESS_MODEL_VERSION,
+    careerModelVersion: CAREER_MODEL_VERSION,
     xp: 0,
     level: 1,
     draws: 0,
@@ -107,13 +109,21 @@ export function loadSave(): SaveState {
           && Number.isFinite(m.rating.score) && m.rating.score >= 0
           && Number.isSafeInteger(m.rating.rankNumber) && m.rating.rankNumber >= 1 && m.rating.rankNumber <= 10_000_000_000
           ? m.rating : undefined;
-        cardMeta[k] = { packId: m.packId, drawnAt: Number(m.drawnAt) || 0, gifted: m.gifted === true || undefined, rating };
+        cardMeta[k] = { packId: m.packId, drawnAt: Number(m.drawnAt) || 0, gifted: m.gifted === true || undefined, rating, snapshot: validatedCardSnapshot(m.snapshot, k) };
       }
     }
-    if (parsed.happinessModelVersion !== HAPPINESS_MODEL_VERSION) {
-      for (const key of everOwnedKeys) {
-        const meta = cardMeta[key] ?? { packId: 'standard' as const, drawnAt: 0 };
-        cardMeta[key] = { ...meta, rating: meta.rating ?? legacyCardRating(key) };
+    if (parsed.careerModelVersion !== CAREER_MODEL_VERSION) {
+      try {
+        const backupKey = `${STORAGE_KEY}_before_career_v2`;
+        if (!localStorage.getItem(backupKey)) localStorage.setItem(backupKey, raw);
+      } catch { /* 备份失败不影响读取原存档。 */ }
+    }
+    // 按用户选择一次性重算旧卡，后续加职业不再改写已收集卡。
+    for (const key of everOwnedKeys) {
+      const meta = cardMeta[key] ?? { packId: 'standard' as const, drawnAt: 0 };
+      if (parsed.careerModelVersion !== CAREER_MODEL_VERSION || !meta.snapshot) {
+        const card = loadCard(key);
+        if (card) cardMeta[key] = collectedCardMeta(card, meta);
       }
     }
     const inv = readInventory(parsed.packInventory);
@@ -127,6 +137,7 @@ export function loadSave(): SaveState {
       ...parsed,
       version: 5,
       happinessModelVersion: HAPPINESS_MODEL_VERSION,
+      careerModelVersion: CAREER_MODEL_VERSION,
       level,
       xp: Number.isFinite(parsed.xp) ? Math.max(0, Math.min(xpForLevel(level) - 1, Number(parsed.xp))) : 0,
       keys,
@@ -149,9 +160,9 @@ export function loadSave(): SaveState {
 export function saveGame(state: SaveState): void {
   if (resetting) return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state, (key, value) => key === 'snapshot' && value ? packCardSnapshot(value) : value));
   } catch {
-    // 只存 key，体积很小；写入失败（隐私模式等）时忽略
+    // 保存 key 与职业快照；写入失败（隐私模式等）时忽略
   }
 }
 

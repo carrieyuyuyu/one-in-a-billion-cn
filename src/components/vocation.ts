@@ -2,6 +2,7 @@
  * 职业特征：把职业归成十几类，每类给出服色、身上的特征（铠甲、围裙）和人物身后的场景道具。
  */
 import { AgeStage, PersonCard } from '../types/game';
+import { CareerSetting, careerAppearance, getCareerProfile } from '../data/occupationModel';
 
 export type Vocation =
   | 'royal'
@@ -24,7 +25,7 @@ export type Vocation =
 const RULES: Array<[Vocation, RegExp]> = [
   ['military', /将|军|兵|戍卒|统帅|御手|武生|霸王|校尉|围猎|猎手/],
   ['royal', /皇|帝|天可汗|共主|王后|女皇/],
-  ['religious', /僧|巫|祝|占卜|道家|经|禅|尼|法师|宗庙/],
+  ['religious', /僧|巫|祝|占卜|道家|抄经|藏经|禅|法师|宗庙/],
   ['doctor', /医|药|郎中/],
   ['traveler', /挑夫|脚夫|驿|驼队|骑手|传信|车夫|外卖|投递|旅行|探险|丝绸之路/],
   ['water', /渔|船|水手|舟|漕运|海商|渡口|海塘|堤|水利|治水/],
@@ -46,6 +47,8 @@ export function classifyVocation(card: PersonCard): Vocation {
     return 'child';
   }
   const job = card.occupation || '';
+  const career = !card.isFamous && getCareerProfile(job, card.occupationCategory);
+  if (career) return career.vocation;
   for (const [v, re] of RULES) if (re.test(job)) return v;
   return 'none';
 }
@@ -108,6 +111,8 @@ export interface BackdropPalette {
 }
 
 export interface BackdropArgs {
+  setting?: CareerSetting;
+  year?: number;
   ink: string;
   pal: BackdropPalette;
   voc: Vocation;
@@ -118,7 +123,7 @@ export interface BackdropArgs {
   /** 侧边道具的 x */
   sx: number;
   t: number;
-  /** 是否近现代（1950+） */
+  /** 是否使用近现代家具（1912+） */
   isModern?: boolean;
   /** 是否 2~5 岁幼童 */
   isToddler?: boolean;
@@ -874,6 +879,70 @@ function kite(ctx: CanvasRenderingContext2D, a: BackdropArgs) {
   }
 }
 
+function workbench(ctx: CanvasRenderingContext2D, a: BackdropArgs) {
+  const x = a.sx;
+  rect(ctx, x - 38, GROUND - 29, 76, 7, '#a86e3c');
+  for (const dx of [-31, 26]) rect(ctx, x + dx, GROUND - 22, 5, 22, '#6e4526');
+  rect(ctx, x - 22, GROUND - 44, 22, 15, '#d9b482');
+  rect(ctx, x + 14, GROUND - 51, 4, 22, '#6e4526');
+  rect(ctx, x + 7, GROUND - 54, 19, 8, '#8fa3b8');
+}
+
+function drawIndoorVocation(ctx: CanvasRenderingContext2D, a: BackdropArgs) {
+  const x = a.sx;
+  switch (a.setting) {
+    case 'home': break; // 家具由室内背景绘制，保留家居空间，不混入工作场景。
+    case 'study':
+      if (a.isModern) schoolBoard(ctx, a);
+      else { bookshelf(ctx, a); studyDesk(ctx, a); }
+      break;
+    case 'office': case 'studio':
+      if (a.isModern) desk(ctx, a);
+      else studyDesk(ctx, a);
+      break;
+    case 'workshop':
+      if (careerAppearance(a.job, Boolean(a.isModern))?.scene === 'loom') loom(ctx, a);
+      else if (careerAppearance(a.job, Boolean(a.isModern))?.scene === 'kiln') kiln(ctx, a);
+      else workbench(ctx, a);
+      break;
+    case 'clinic':
+      if (!a.isModern) cabinet(ctx, a);
+      else {
+        rect(ctx, x - 38, 111, 76, 10, '#f1f4ee');
+        for (const dx of [-29, 25]) rect(ctx, x + dx, 121, 4, 39, '#8fa3a5');
+        rect(ctx, x - 31, 99, 18, 12, '#d6e3dc');
+      }
+      break;
+    case 'shop': case 'kitchen':
+      rect(ctx, x - 39, 123, 78, 37, '#ab835e');
+      rect(ctx, x - 43, 117, 86, 8, '#d5bc91');
+      if (a.setting === 'kitchen') {
+        rect(ctx, x - 17, 102, 34, 15, '#71818a');
+        ctx.beginPath(); ctx.ellipse(x, 102, 18, 4, 0, 0, Math.PI * 2); fillStroke(ctx, a.isModern ? '#c1c8bf' : '#ad7550');
+      } else {
+        for (const dx of [-25, 0, 25]) rect(ctx, x + dx - 7, 102, 14, 15, '#c5aa80');
+      }
+      break;
+    case 'stage': drum(ctx, a); break;
+    case 'temple': incense(ctx, a); break;
+    case 'factory':
+      rect(ctx, x - 37, 101, 74, 59, '#91a29a');
+      rect(ctx, x - 29, 109, 23, 20, '#dfe5d8');
+      ctx.beginPath(); ctx.arc(x + 20, 129, 15, 0, Math.PI * 2); fillStroke(ctx, '#aebcba');
+      for (const dx of [-23, -11, 1]) { ctx.beginPath(); ctx.arc(x + dx, 144, 3, 0, Math.PI * 2); fillStroke(ctx, '#b65d57'); }
+      break;
+    case 'mine':
+      if (!a.isModern) {
+        rect(ctx, x - 19, 135, 38, 25, '#b29367');
+        for (const dx of [-12, 0, 12]) { ctx.beginPath(); ctx.arc(x + dx, 134, 8, 0, Math.PI * 2); fillStroke(ctx, '#93968b'); }
+        break;
+      }
+      rect(ctx, x - 27, 131, 54, 25, '#777a75');
+      for (const dx of [-17, 17]) { ctx.beginPath(); ctx.arc(x + dx, 159, 6, 0, Math.PI * 2); fillStroke(ctx, '#494f4d'); }
+      break;
+  }
+}
+
 /** 职业场景：画在远景之后、人物之前 */
 export function drawVocationBackdrop(ctx: CanvasRenderingContext2D, a: BackdropArgs) {
   ctx.save();
@@ -881,6 +950,20 @@ export function drawVocationBackdrop(ctx: CanvasRenderingContext2D, a: BackdropA
   ctx.lineWidth = 2;
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
+  if (a.year !== undefined && a.year < -10000) {
+    // 早期石器角色不出现后世作坊的桌、织机或窑炉。
+    if (a.voc === 'craft' || a.voc === 'industry') {
+      for (const [dx, dy] of [[-15, -4], [0, -10], [14, -3]]) {
+        ctx.beginPath(); ctx.ellipse(a.sx + dx, GROUND + dy, 11, 7, 0, 0, Math.PI * 2); fillStroke(ctx, '#9b9b8c');
+      }
+    }
+    ctx.restore(); return;
+  }
+  if (a.setting && a.setting !== 'outdoor') {
+    drawIndoorVocation(ctx, a);
+    ctx.restore();
+    return;
+  }
   switch (a.voc) {
     case 'royal':
       parasol(ctx, a);
@@ -921,21 +1004,27 @@ export function drawVocationBackdrop(ctx: CanvasRenderingContext2D, a: BackdropA
       boat(ctx, a);
       break;
     case 'craft':
-      if (/织|锦|纺|缝|裁/.test(a.job)) loom(ctx, a);
-      else kiln(ctx, a);
+      if (careerAppearance(a.job, Boolean(a.isModern))?.scene === 'loom') loom(ctx, a);
+      else if (careerAppearance(a.job, Boolean(a.isModern))?.scene === 'kiln') kiln(ctx, a);
+      else workbench(ctx, a);
       break;
     case 'merchant':
       shop(ctx, a);
       break;
     case 'artist':
-      if (/画/.test(a.job) || /书/.test(a.job)) scroll(ctx, a);
+      if (careerAppearance(a.job, Boolean(a.isModern))?.scene === 'kiln') kiln(ctx, a);
+      else if (getCareerProfile(a.job)?.category === 'art') {
+        if (a.isModern) desk(ctx, a);
+        else scroll(ctx, a);
+      } else if (/画/.test(a.job) || /书/.test(a.job)) scroll(ctx, a);
       else drum(ctx, a);
       break;
     case 'traveler':
       signpost(ctx, a);
       break;
     case 'industry':
-      factory(ctx, a);
+      if (a.isModern) factory(ctx, a);
+      else workbench(ctx, a);
       break;
     case 'office':
       desk(ctx, a);

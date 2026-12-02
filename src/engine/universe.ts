@@ -9,7 +9,8 @@
  * X 越小越稀有。N <100 分，R ≥100（前 1%），SR ≥120，SSR ≥140，UR ≥160。
  */
 import { ERAS } from '../data/eras';
-import { canRetireOccupation, occupationFits } from '../data/occupations';
+import { canRetireOccupation } from '../data/occupations';
+import { careerContext, chooseOccupation, getCareerProfile } from '../data/occupationModel';
 import { FAMOUS_PEOPLE } from '../data/famous';
 import { generateChineseName } from '../data/names';
 import { REGIONS, REGION_MAP } from '../data/regions';
@@ -523,7 +524,7 @@ function rawRanksOf(identity: Identity): RawRanks {
       const build = giftBuild(tier, attempt, identity.id, natural);
       last = build;
       for (const f of [0.2, 0.45, 0.7, 0.92]) {
-        // 固定天赋底色沿用旧模型选取，幸福升级不改变另外五项属性。
+        // 天赋底色的选取独立于当下幸福处境，职业训练仍参与属性结构。
         const t = core(identity, minA + Math.floor(span * f), build, true).tier;
         if (t === tier) {
           found = build;
@@ -553,30 +554,28 @@ function occupationOf(identity: Identity, age: number, year: number): string {
   const stage = ageStageOf(age);
   const rng = randomFor(identity.id, 0xc3194a51 + stage.length);
   if (stage === 'infant') return era.id === 'prehistoric' ? '部落幼婴' : year >= 2000 ? '新生宝宝' : '襁褓婴儿';
+  const context = careerContext(identity, age, year);
   if (stage === 'child') {
     if (era.id === 'prehistoric') return '部落小孩';
+    if (age < 3 * 12) return '居家成长的孩子';
     if (year >= 1912) {
-      return age < 6 * 12
-        ? pickOne(['幼儿园小朋友', '居家成长的孩子'], rng)
-        : pickOne(['小学生', '乡间学童'], rng);
+      if (age < 6 * 12) return pickOne(['幼儿园小朋友', '居家成长的孩子'], rng);
+      return context.education >= 1 ? pickOne(['小学生', '乡间学童'], rng) : '帮家里做事的孩子';
     }
-    return pickOne(['村口放牛娃', '私塾小童', '帮家里拾柴火的孩子'], rng);
+    if (age >= 6 * 12 && context.education >= 1) return '家塾学童';
+    return age < 6 * 12 ? '家中幼童' : pickOne(['村口放牛娃', '帮家里拾柴火的孩子'], rng);
   }
   if (stage === 'teen') {
     if (era.id === 'prehistoric') return '部落少年';
-    if (year >= 1912) {
-      return age < 16 * 12
-        ? pickOne(['中学生', '铺子学徒'], rng)
-        : pickOne(['高中生', '职校学徒', '青年学徒'], rng);
+    if (year >= 1912 && context.education >= 1) {
+      return age < 16 * 12 ? '中学生' : context.education >= 2 ? pickOne(['高中生', '职校学徒'], rng) : '青年学徒';
     }
-    return pickOne(['铺子学徒', '书院少年', '帮家里干农活的少年'], rng);
+    if (year < 1912 && context.education >= 1) return identity.gender === '女' ? '家中读书的少年' : '书院少年';
+    return context.apprenticeship ? '铺子学徒' : '帮家里干农活的少年';
   }
-  const jobRng = randomFor(identity.id, 0x5279d8ef);
   // 按当前年份和实际年龄筛选；远古也使用完整职业池，不再覆盖成四种固定身份。
   const workEra = ERAS[eraIndexOfYear(year)];
-  const pool = workEra.occupations.filter((job) => occupationFits(job, year, age));
-  if (!pool.length) return '暂无固定营生';
-  let job = pickOne(pool, jobRng);
+  let job = chooseOccupation(workEra.occupations, identity, age, year);
   if (stage === 'elder' && year >= 1980 && canRetireOccupation(job) && !job.includes('退休')) job = `退休${job}`;
   return job;
 }
@@ -627,6 +626,8 @@ function occupationProfile(occupation: string, _eraId: EraId, stage: AgeStage): 
   if (stage !== 'adult' && stage !== 'elder') {
     return { delta: [0, 0, 0, 0, 0, 0], fameClass: 'obscure' };
   }
+  const career = getCareerProfile(occupation);
+  if (career) return { delta: career.delta, fameClass: career.fameClass };
   if (/乐师|乐坊|琵琶|说书|戏园|主播/.test(occupation)) {
     const bodyDelta = occupation.includes('武生') ? 16 : -6;
     return { delta: [bodyDelta, 4, 4, 0, 18, 2], fameClass: 'public' };
@@ -703,6 +704,11 @@ function ordinaryAttrs(identity: Identity, age: number, year: number, occupation
     base(1) + quirk[1] + profile.delta[1] + (identity.era.id === 'prehistoric' ? -10 : 0),
     traitFloor(tags, 'mind', r[1])
   );
+  const career = getCareerProfile(occupation);
+  if (stage === 'adult' || stage === 'elder') {
+    mindPct = Math.max(mindPct, career?.mindFloor ?? 0);
+    bodyPct = Math.max(bodyPct, career?.bodyFloor ?? 0);
+  }
   let luckPct = base(5) + quirk[5] + profile.delta[5] + clamp(relLife * 0.35, -14, 14) + (crisis ? -10 : 0);
   let looksPct = base(4) + quirk[4] + profile.delta[4] - clamp((ageYears - 62) * 0.25, 0, 10);
   let joyPct =

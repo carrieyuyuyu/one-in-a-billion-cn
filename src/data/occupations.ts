@@ -323,7 +323,7 @@ const NAME_LIMITS: Record<string, OccupationLimits> = {
   '骨针缝衣人': { minYear: -15000 },
   '象牙刻纹手': { minYear: -15000 },
   '部落巫祝': { minYear: -15000 },
-  '早期种稻农夫': { minYear: -5000 },
+  '早期种稻农人': { minYear: -5000 },
   '玉器打磨工': { minYear: -5000 },
   '独木舟划手': { minYear: -8000 },
   '彩陶画匠': { minYear: -5000 },

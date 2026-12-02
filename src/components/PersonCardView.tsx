@@ -193,7 +193,7 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
                 {card.yearText}
                 {card.year > -10000 ? ` ${card.birthMonth} 月` : ''}出生 · {cleanBirthplace}
                 <br />
-                {card.eraLabel} · {card.gender} · <strong>{card.occupation}</strong>
+                {card.eraLabel} · {card.gender} · <strong title={card.careerContext ? `${card.careerContext.familyLabel} · ${card.careerContext.educationLabel}${card.careerContext.apprenticeship ? " · 习艺经历" : ""}` : undefined}>{card.occupation}</strong>
               </p>
 
               {rankTip && (

@@ -1,3 +1,6 @@
+import type { CareerContext } from '../data/occupationModel';
+import type { OccupationCategory } from '../data/occupationCategories';
+
 /** N 常见 / R 前1% / SR 前万分之一 / SSR 前百万分之一 / UR 前亿分之一 */
 export type Rarity = 'N' | 'R' | 'SR' | 'SSR' | 'UR';
 
@@ -115,6 +118,8 @@ export interface PersonCard {
   regionId: RegionId;
   birthplace: string;
   occupation: string;
+  occupationCategory?: OccupationCategory;
+  careerContext?: CareerContext;
   attributes: Attributes;               // 属性分，可超过 100（前 1% 之后每提高一个数量级 +10）
   happiness?: HappinessState;            // 幸福单独采用 0~100 的当下满足指数
   attributeRanks: Attributes;           // 属性在 100 亿人中的名次
@@ -249,17 +254,22 @@ export interface MarketOffer {
   tag: string;
 }
 
+export type CardSnapshot = Pick<PersonCard, 'id' | 'occupation' | 'occupationCategory' | 'careerContext' | 'attributes' | 'attributeRanks' | 'attributeRarity' | 'talents' | 'wish' | 'happiness' | 'rarity' | 'score' | 'rankNumber' | 'isFoil'>;
+
 export interface CardMeta {
   packId: PackId;
   drawnAt: number;
   gifted?: boolean;
-  /** 保留获得时的综合评级；处境模型更新不收回已获得的稀有度。 */
+  /** 与完整职业快照一致的评级；模型迁移时整卡统一重算。 */
   rating?: Pick<PersonCard, 'rarity' | 'score' | 'rankNumber'>;
+  /** 职业、数值、心愿整体冻结，避免扩展职业清单时重新生成已收集卡。 */
+  snapshot?: CardSnapshot;
 }
 
 export interface SaveState {
   version: number;
   happinessModelVersion?: number;
+  careerModelVersion?: number;
   xp: number;
   level: number;
   draws: number;

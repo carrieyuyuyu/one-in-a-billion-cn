@@ -10,6 +10,8 @@ import {
   drawTexture,
   styleForEra
 } from './portraitStyle';
+import { CareerSetting, careerAppearance, careerSetting, getCareerProfile } from '../data/occupationModel';
+import { drawInteriorBackground } from './portraitInterior';
 import { Vocation, VOCATION_GARMENTS, classifyVocation, drawVocationBackdrop, drawVocationBody } from './vocation';
 
 interface PixelPortraitProps {
@@ -97,7 +99,15 @@ type PropKind =
   | 'basket'
   | 'firewood'
   | 'flute'
-  | 'cane';
+  | 'cane'
+  | 'hammer'
+  | 'brush'
+  | 'medical_bag'
+  | 'thread'
+  | 'bowl'
+  | 'headphones'
+  | 'jewel'
+  | 'watch';
 
 interface WoodcutPalette {
   sky: string;
@@ -269,6 +279,20 @@ function pickHeadgearAndProp(card: PersonCard, biome: Biome, eraCloth: EraCloth,
   const occ = card.occupation || '';
   const stage = card.ageStage || 'adult';
   const isToddler = card.ageMonths < 72; // 2~5 岁幼童
+
+  const career = !card.isFamous && stage !== 'child' && stage !== 'infant'
+    ? careerAppearance(occ, eraCloth === 'modern_early' || eraCloth === 'contemporary' || eraCloth === 'republic', card.occupationCategory) : null;
+  if (career) {
+    const modern = eraCloth === 'modern_early' || eraCloth === 'contemporary' || eraCloth === 'republic';
+    let headgear: Headgear = modern ? (isFemale ? 'bob_hair' : 'short_hair') : (isFemale ? 'high_bun_pin' : 'scholar_cap');
+    if (eraCloth === 'prehistoric') headgear = 'bone_pin';
+    else if (['craft', 'industry', 'farmer', 'water', 'traveler'].includes(career.vocation)) headgear = modern ? 'worker_cap' : isFemale ? 'cloth_scarf' : 'headband';
+    else if (career.vocation === 'military') headgear = modern ? 'worker_cap' : 'helmet';
+    else if (career.vocation === 'official' && !modern) headgear = 'official_hat';
+    else if (career.vocation === 'religious' && !modern) headgear = /僧|佛|经/.test(occ) ? 'monk' : 'taoist_crown';
+    if (/外卖|骑手/.test(occ)) headgear = 'delivery_helmet';
+    return { headgear, prop: career.prop, hasGlasses: modern && ['scholar', 'doctor', 'office'].includes(career.vocation) && rng() < 0.6 };
+  }
 
   if (eraCloth === 'prehistoric') {
     return {
@@ -502,6 +526,7 @@ function pickHeadgearAndProp(card: PersonCard, biome: Biome, eraCloth: EraCloth,
 }
 
 interface ScenePlan {
+  setting: CareerSetting;
   style: PortraitStyle;
   effectiveEraId: EraId;
   effectiveYear: number;
@@ -537,10 +562,11 @@ interface ScenePlan {
   tigerCap: boolean;
 }
 
-function buildScenePlan(card: PersonCard): ScenePlan {
+export function buildScenePlan(card: PersonCard): ScenePlan {
   const rng = mulberry32(card.seed ^ 0x9e3779b9);
   const { eraId: effectiveEraId, year: effectiveYear } = effectiveEraOf(card);
   const biome = detectBiome(card, effectiveEraId, effectiveYear);
+  const setting = careerSetting(card.occupation, effectiveYear, card.isFamous ? undefined : card.occupationCategory);
   const eraCloth = detectEraCloth(effectiveEraId);
   const style = styleForEra(effectiveEraId);
   let pal = pickPaletteForBiome(biome, card, rng);
@@ -562,7 +588,7 @@ function buildScenePlan(card: PersonCard): ScenePlan {
     !isModern &&
     !isPrehistoric &&
     !isToddler &&
-    (isBoyLabor || /农|耕|佃|垦|樵|牧|渔|船|水手|挑夫|脚夫|匠|窑|铸|石器|拾柴|放牛/.test(occ));
+    (isBoyLabor || ['craft', 'industry', 'farmer', 'water', 'traveler'].includes(getCareerProfile(occ)?.vocation ?? '') || /拾柴|放牛/.test(occ));
 
   const discX = 64 + rng() * 292;
   const discY = 40 + rng() * 34;
@@ -656,13 +682,14 @@ function buildScenePlan(card: PersonCard): ScenePlan {
 
   return {
     style,
+    setting,
     effectiveEraId,
     effectiveYear,
     isShortTunic,
     flip,
     figX,
     figScale,
-    fg,
+    fg: setting === 'outdoor' ? fg : [],
     vocation,
     sideX,
     biome,
@@ -1165,6 +1192,7 @@ function drawBiomeTerrainAndLandmarks(
 }
 
 function drawScenery(ctx: CanvasRenderingContext2D, plan: ScenePlan, t: number) {
+  if (plan.setting !== 'outdoor') { drawInteriorBackground(ctx, plan, INK); return; }
   const { biome, pal, discX, discY, isCrescent, stars, clouds, motes } = plan;
 
   const { style } = plan;
@@ -1339,6 +1367,46 @@ function drawForeground(
 }
 
 function drawProp(ctx: CanvasRenderingContext2D, prop: PropKind, pal: WoodcutPalette, t: number) {
+  if (['thread', 'bowl', 'headphones', 'jewel', 'watch'].includes(prop)) {
+    ctx.save(); ctx.lineWidth = 1.8; ctx.strokeStyle = INK;
+    if (prop === 'thread') {
+      ctx.fillStyle = '#e8d6b0'; ctx.beginPath(); ctx.ellipse(27, -26, 13, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#b8325a'; ctx.beginPath(); ctx.moveTo(20, -33); ctx.lineTo(33, -20); ctx.moveTo(20, -20); ctx.lineTo(33, -33); ctx.stroke();
+      ctx.strokeStyle = '#768a94'; ctx.beginPath(); ctx.moveTo(24, -23); ctx.lineTo(39, -43); ctx.stroke();
+    } else if (prop === 'bowl') {
+      ctx.fillStyle = '#a96d49'; ctx.beginPath(); ctx.moveTo(11, -30); ctx.quadraticCurveTo(16, -9, 28, -11); ctx.quadraticCurveTo(40, -10, 44, -30); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(27, -30, 16, 4, 0, 0, Math.PI * 2); ctx.fillStyle = '#e2bc8b'; ctx.fill(); ctx.stroke();
+    } else if (prop === 'headphones') {
+      ctx.strokeStyle = '#354351'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(28, -27, 13, Math.PI, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#354351'; ctx.fillRect(12, -29, 8, 15); ctx.fillRect(36, -29, 8, 15);
+    } else if (prop === 'jewel') {
+      ctx.fillStyle = '#5c9d88'; ctx.beginPath(); ctx.moveTo(27, -39); ctx.lineTo(40, -25); ctx.lineTo(27, -11); ctx.lineTo(14, -25); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#ead8b0'; ctx.beginPath(); ctx.arc(27, -26, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(27, -34); ctx.lineTo(27, -26); ctx.lineTo(34, -22); ctx.stroke();
+    }
+    ctx.restore(); return;
+  }
+  if (prop === 'hammer' || prop === 'brush' || prop === 'medical_bag') {
+    ctx.save();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.8;
+    if (prop === 'medical_bag') {
+      ctx.fillStyle = '#f4f1ea';
+      ctx.beginPath(); ctx.roundRect(12, -34, 29, 23, 4); ctx.fill(); ctx.stroke();
+      ctx.strokeRect(20, -40, 13, 6);
+      ctx.fillStyle = '#c8452e'; ctx.fillRect(24, -30, 5, 15); ctx.fillRect(19, -25, 15, 5);
+    } else if (prop === 'hammer') {
+      ctx.fillStyle = '#a86e3c'; ctx.fillRect(21, -47, 5, 35); ctx.strokeRect(21, -47, 5, 35);
+      ctx.fillStyle = '#8fa3b8'; ctx.fillRect(12, -53, 25, 10); ctx.strokeRect(12, -53, 25, 10);
+    } else {
+      ctx.fillStyle = '#8a5a3a'; ctx.fillRect(22, -53, 4, 41);
+      ctx.fillStyle = '#252122'; ctx.beginPath(); ctx.moveTo(20, -53); ctx.lineTo(24, -64); ctx.lineTo(28, -53); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    return;
+  }
+
   if (prop === 'none') return;
   ctx.save();
   ctx.strokeStyle = INK;
@@ -2578,6 +2646,8 @@ export const PixelPortrait: React.FC<PixelPortraitProps> = ({
       ctx.restore();
       drawVocationBackdrop(ctx, {
         ink: INK,
+        setting: plan.setting,
+        year: plan.effectiveYear,
         pal: plan.pal,
         voc: plan.vocation,
         job: card.occupation,
@@ -2585,7 +2655,7 @@ export const PixelPortrait: React.FC<PixelPortraitProps> = ({
         fs: plan.figScale,
         sx: plan.sideX,
         t,
-        isModern: plan.eraCloth === 'modern_early' || plan.eraCloth === 'contemporary',
+        isModern: plan.effectiveYear >= 1912,
         isToddler: plan.isToddler
       });
       ctx.save();

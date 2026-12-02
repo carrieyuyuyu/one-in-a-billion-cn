@@ -1,6 +1,7 @@
 import { FamousPersonDef, HappinessFactors, HappinessState } from '../types/game';
 import { HAPPINESS_QUANTILES } from './happinessCalibration';
 import { randomFor } from './rng';
+import { getCareerProfile } from '../data/occupationModel';
 
 const limit = (x: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, x));
 const smooth = (t: number) => (t = limit(t, 0, 1), t * t * (3 - 2 * t));
@@ -91,8 +92,7 @@ export function generateHappiness(context: HappinessContext): HappinessState {
 
   // 动荡只改变处境分布，不直接给幸福扣分；职业也只小幅影响生活保障。
   const work = smooth((age / 12 - 16) / 8);
-  const occupationBias = /老板|掌柜|厂长|商|亭长/.test(occupation) ? 0.04
-    : /农|挑夫|脚夫|采集|戍卒/.test(occupation) ? -0.025 : 0;
+  const occupationBias = getCareerProfile(occupation)?.economicBias ?? 0;
   let u = limit(percentile(id, 0x61c88647, age) + work * occupationBias, 0.000001, 0.999999);
   const probabilities = [mix(0.15, 0.30, crisis), mix(0.35, 0.40, crisis), mix(0.40, 0.25, crisis), mix(0.10, 0.05, crisis)];
   // 分段取值连续，避免跨越处境档位时每月幸福突然跳变。
