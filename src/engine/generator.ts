@@ -443,6 +443,29 @@ function ordinaryWishFromPool(snap: Snapshot, birthplace: string): string {
   return pickWish(ALL_ADULT_WISHES, snap, stage, birthplace, rng) ?? pickOne(era.wishes, rng);
 }
 
+const FAMOUS_CHILD_WISHES_PREHISTORIC = [
+  '想捡一块最圆最顺手的石头，打水漂能比谁都漂得远。',
+  '盼着今晚火堆上的烤肉多给我留一块带油星的。',
+  '明天还想去浅水边摸几只小螃蟹，偷偷烤来吃。',
+  '好想快点长高，就能跟着大人一起去更远的山坡转转。'
+];
+
+const FAMOUS_CHILD_WISHES_ANCIENT = [
+  '盼着先生今天别点我背书，早点放学好去河边抓鱼。',
+  '真想快点过年，能穿上新布鞋，还能吃上热乎饺子。',
+  '院门口那棵树上的果子再晒两天应该就能甜了吧。',
+  '谁把我的小木剑藏哪儿了？等会儿还得和巷口小孩比划呢。',
+  '今天不想练字了，想在院子里多踢会儿毽子。'
+];
+
+const FAMOUS_CHILD_WISHES_MODERN = [
+  '但愿今天作业少一点，放学能和同学在操场多疯一会儿。',
+  '攒了这么久零花钱，总算快够买自己想要的那样小玩意了。',
+  '真希望快点放假，不用每天天没亮就背着书包出门。',
+  '什么时候能长高一点，大人就再也没法管着我了。',
+  '好想赶紧长大，去看看书里画的那些远方到底长什么样。'
+];
+
 function famousTexts(snap: Snapshot): { occupation: string; wish: string } {
   const def = snap.identity.famous!;
   const ageYears = snap.age / 12;
@@ -451,16 +474,18 @@ function famousTexts(snap: Snapshot): { occupation: string; wish: string } {
     .filter((w) => w.ageYears <= ageYears + 0.5)
     .sort((a, b) => b.ageYears - a.ageYears)[0];
   if (ageYears < 14 && (!stageWish || stageWish.ageYears >= 14)) {
+    const childPool =
+      def.eraId === 'prehistoric'
+        ? FAMOUS_CHILD_WISHES_PREHISTORIC
+        : def.year >= 1912
+          ? FAMOUS_CHILD_WISHES_MODERN
+          : FAMOUS_CHILD_WISHES_ANCIENT;
     return {
       occupation:
         def.eraId === 'prehistoric'
           ? `幼年 · ${def.name.split('（')[0]}`
           : `幼年 · 未来将成「${def.occupation.split('·')[0]}」`,
-      wish:
-        stageWish?.wish ??
-        (def.eraId === 'prehistoric'
-          ? '正跟着长辈在山林河谷边学着辨认石头与火堆。'
-          : '此刻年纪还小，刚学会认字或跟着大人四处走动，对未来的名字还一无所知。')
+      wish: stageWish?.wish ?? pickOne(childPool, randomFor(snap.identity.id, 0x51a7))
     };
   }
   const label = stageWish?.stageLabel;

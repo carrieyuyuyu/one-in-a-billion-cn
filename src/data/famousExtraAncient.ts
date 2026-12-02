@@ -17,11 +17,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'UR',
     attributes: { body: 88, mind: 100, joy: 76, fame: 100, charm: 90, luck: 86 },
     talentNames: ['观星测历', '手巧心灵', '音律通神'],
-    wish: '仰观天象、俯察地理，结绳为网教民渔猎，画成先天八卦开启华夏文明慧光。',
+    wish: '摸透天象四时，结张好网，叫大伙往后都有鱼吃、有日子过。',
     stageWishes: [
-      { ageYears: 14, stageLabel: '成纪少年', wish: '蹲在渭水岸边看蛛网捕虫、看龟甲纹路，琢磨着能不能用细绳编一张大渔网。' },
-      { ageYears: 36, stageLabel: '画卦台前', wish: '以一画开天地、阴阳定乾坤，创制八卦记录四季物候与万物变化规律。' },
-      { ageYears: 64, stageLabel: '华夏共主', wish: '制琴瑟、定姓氏、正嫁娶，让部落百姓从茹毛饮血迈入礼乐有序的人间烟火。' }
+      { ageYears: 14, stageLabel: '成纪少年', wish: '蜘蛛结网能粘虫，我搓麻绳织张大网，明儿去渭水捞一兜肥鱼！' },
+      { ageYears: 36, stageLabel: '画卦台前', wish: '一长画一短画，试着把风晴雨雪和山川草木全记进这两道杠里。' },
+      { ageYears: 64, stageLabel: '华夏共主', wish: '谁家娃叫啥名、嫁娶怎么走礼，总得立个规矩，别再乱糟糟的了。' }
     ],
     bio: '中国上古传说中的人文始祖，“三皇”之首，相传出生于陇西成纪（今甘肃天水）。传说中伏羲画八卦、结网罟以教渔猎、驯养六畜、制嫁娶礼制并作琴瑟乐器，象征中华先民迈向农耕与礼制文明的开端。',
     quote: '仰则观象于天，俯则观法于地。'
@@ -41,11 +41,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'UR',
     attributes: { body: 90, mind: 98, joy: 80, fame: 100, charm: 98, luck: 88 },
     talentNames: ['观火辨窑', '手巧心灵', '百折不挠'],
-    wish: '抟土造人传续生机，炼五色石补苍天、斩鳌足撑四极，守护九州百姓平安渡过洪荒灾厄。',
+    wish: '盼着人间烟火一年比一年旺，别再闹天塌地陷的灾了。',
     stageWishes: [
-      { ageYears: 14, stageLabel: '中原少女', wish: '在黄河边捏泥人、试烧彩陶，盼着部落里家家户户都能添丁兴旺。' },
-      { ageYears: 38, stageLabel: '造笙定媒', wish: '造出十三管葫芦笙和乐声，让远近部落的青年男女相聚成家、守望相助。' },
-      { ageYears: 62, stageLabel: '炼石补天', wish: '天倾地裂洪水泛滥之时，哪怕力竭也要架起烈火炼就五彩神石护佑苍生！' }
+      { ageYears: 14, stageLabel: '中原少女', wish: '黄河泥巴软乎乎的，捏几个小泥娃娃晒干，摆一排看着真热闹。' },
+      { ageYears: 38, stageLabel: '造笙定媒', wish: '吹响这支芦笙，叫远近山坡上的年轻人都过来对个歌、成个家。' },
+      { ageYears: 62, stageLabel: '炼石补天', wish: '天漏水也漫了，再添一把火！哪怕烧红了手，也要把那道口子堵上。' }
     ],
     bio: '中国上古神话与创世传说中的核心女神，相传与伏羲同为华夏人文始祖。传说女娲抟黄土造人、置媒妁以繁衍人丁、制笙簧以通乐理，并在天柱折断、洪水肆虐之际炼五色石以补苍天，凝聚了先民改造自然、守护家园的伟大精神。',
     quote: '炼五色石以补苍天，立四极而安九州。'
@@ -65,11 +65,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 88, mind: 94, joy: 82, fame: 98, charm: 84, luck: 84 },
     talentNames: ['辨草识药', '行远耐劳', '耐性绵长'],
-    wish: '从小爱种麻豆瓜果，长成农师遍教天下百姓相地耕种百谷，再无饥馑之忧。',
+    wish: '把庄稼地伺候明白，让家家户户灶台边都囤满新谷子，不再饿肚子。',
     stageWishes: [
-      { ageYears: 10, stageLabel: '邰地种豆童', wish: '别的孩子玩石子打闹，我只喜欢把野麻和野生谷穗一粒粒种进松软黄土里。' },
-      { ageYears: 32, stageLabel: '尧帝农师', wish: '试遍黍稷稻麦播种节气，教四方部族开垦荒坡、积肥保墒。' },
-      { ageYears: 68, stageLabel: '教民稼穑', wish: '看见关中平原金黄谷浪连天，老幼再不用靠采野果充饥，这辈子值了！' }
+      { ageYears: 10, stageLabel: '邰地种豆童', wish: '别拿石子打鸟了，这几粒野豆子埋进湿土里，过几日就能冒绿芽！' },
+      { ageYears: 32, stageLabel: '尧帝农师', wish: '这块坡地偏旱宜种粟，河湾那块湿润，明春全改种稻谷试试。' },
+      { ageYears: 68, stageLabel: '教民稼穑', wish: '风吹过去，满坡谷穗沉甸甸低着头，这可比啥金玉都好看！' }
     ],
     bio: '姬姓，名弃，传说为周朝始祖，尧舜时期担任掌管农业的“农师”（后稷）。自幼酷爱耕种选种，长大后教导百姓辨别土宜、播种五谷，开启了关中及中原旱作农业大发展，被后世奉为中华农耕始祖。',
     quote: '诞降嘉种，维秬维秠，实好实坚。'
@@ -89,11 +89,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 68, mind: 94, joy: 88, fame: 94, charm: 82, luck: 76 },
     talentNames: ['耳辨宫商', '音律通神', '手巧心灵'],
-    wish: '远赴西山取均厚竹管截成十二律吕，效凤凰鸣叫校定黄钟大吕，立华夏音乐法度。',
+    wish: '削一排长短合度的竹管，把风声鸟鸣里最悦耳的调子全留下来。',
     stageWishes: [
-      { ageYears: 13, stageLabel: '听风少年', wish: '总爱躺在河边听风吹苇叶、鸟叫溪流，想知道为什么不同长短的竹管能吹出高低不同的声音。' },
-      { ageYears: 34, stageLabel: '截竹制律', wish: '把昆仑嶰谷的竹子一节节削齐吹奏，比对出最清亮醇厚的黄钟正音！' },
-      { ageYears: 60, stageLabel: '谐和十二律', wish: '合六律六吕成《咸池》大乐，让华夏礼乐有了千年不变的准绳。' }
+      { ageYears: 13, stageLabel: '听风少年', wish: '奇怪，风吹过芦苇和山洞，怎么能响出不一样的高低声儿？' },
+      { ageYears: 34, stageLabel: '截竹制律', wish: '这根竹节再削短半指试试，哎，刚那声真像凤凰在山谷里叫！' },
+      { ageYears: 60, stageLabel: '谐和十二律', wish: '十二根竹管摆齐了，今后大伙击鼓唱歌，总算有个准调子可依。' }
     ],
     bio: '上古传说中黄帝时期乐官，中华音律学始祖。相传奉黄帝之命赴昆仑山北嶰谷取材截竹，听凤凰和鸣而制出十二律（六律六吕），以黄钟为标准音定出中国古代乐律与度量衡基础。',
     quote: '竹管长短有度，天地清浊自谐。'
@@ -113,11 +113,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 84, mind: 88, joy: 62, fame: 96, charm: 74, luck: 78 },
     talentNames: ['一呼百应', '审势布局', '踏歌有节'],
-    wish: '承父大禹余烈平定有扈氏之乱，钧台大享诸侯建立夏朝，开启“家天下”王朝纪年。',
+    wish: '父亲一辈子打下的江山，到了我手里，决不能再松松垮垮散了。',
     stageWishes: [
-      { ageYears: 14, stageLabel: '涂山之子', wish: '父亲大禹十三年治水三过家门而不入，母亲涂山氏抱着我在河岸等着父亲平安归来。' },
-      { ageYears: 35, stageLabel: '钧台享诸侯', wish: '讨平不服王化的有扈氏，在阳翟钧台大会九州首领共襄新朝礼乐。' },
-      { ageYears: 52, stageLabel: '定鼎夏室', wish: '设官职、铸刑法、稳固中原各邦，使夏朝基业稳稳传承下去。' }
+      { ageYears: 14, stageLabel: '涂山之子', wish: '父亲治水又路过家门了吧？娘抱着我等了这么久，真想喊住他。' },
+      { ageYears: 35, stageLabel: '钧台享诸侯', wish: '有扈氏不肯服气？那就在战场上讲理！赢了再请九州首领上钧台喝酒。' },
+      { ageYears: 52, stageLabel: '定鼎夏室', wish: '光靠我一人管不过来，得定下官位和刑条，各邦才能稳稳当当听招呼。' }
     ],
     bio: '姒姓，名启，大禹之子。大禹死后各部族首领拥戴启继位，打破禅让旧例确立“父死子继”的世袭制，平定有扈氏后正式建立中国历史上第一个世袭制王朝夏朝，史称“公天下变为家天下”。',
     quote: '用命，赏于祖；不用命，戮于社！'
@@ -137,11 +137,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 82, mind: 94, joy: 64, fame: 94, charm: 78, luck: 76 },
     talentNames: ['耐性绵长', '审势布局', '百折不挠'],
-    wish: '国破出生在墙洞之中，隐忍牧正、庖正数十年以一成之地五百人复国，开创“少康中兴”！',
+    wish: '只要还有一口气、几百个信得过的弟兄，大夏这盏灯就吹不灭。',
     stageWishes: [
-      { ageYears: 12, stageLabel: '逃亡牧童', wish: '寒浞灭了大夏又派人追杀，哪怕隐姓埋名当牧正小官，也要牢记祖先名字。' },
-      { ageYears: 32, stageLabel: '聚兵纶邑', wish: '只有方圆十里之地和五百名部众，却要广施德政收拢夏朝遗民重整旗鼓！' },
-      { ageYears: 45, stageLabel: '少康复夏', wish: '联合诸夏旧部斩杀寒浞与浇，光复阳夏故都，让夏朝香火重振百年！' }
+      { ageYears: 12, stageLabel: '逃亡牧童', wish: '放羊放牛我都认，可娘交代的那个真姓氏，我半夜背十遍也不敢忘。' },
+      { ageYears: 32, stageLabel: '聚兵纶邑', wish: '方圆十里地加五百号人确实寒碜，可大伙心齐，先耕田练兵再说！' },
+      { ageYears: 45, stageLabel: '少康复夏', wish: '憋了半辈子，今天总算带人杀回阳夏，替列祖列宗把香火重新点上！' }
     ],
     bio: '姒姓，夏后相遗腹子。寒浞篡夏灭相后，少康在母亲逃亡途中出生，历任有仍氏牧正、有虞氏庖正，隐忍积蓄力量并联络夏朝旧臣靡，终一举灭寒浞复国，史称“少康中兴”，是中国历史上最早的复国传奇。',
     quote: '有田一成，有众一旅，终能光复旧物！'
@@ -161,11 +161,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 78, mind: 94, joy: 62, fame: 95, charm: 76, luck: 80 },
     talentNames: ['审势布局', '舌灿莲花', '百折不挠'],
-    wish: '顶住王室贵族激烈反对毅然迁都于殷，使商朝结束数百年水患动荡，稳固此后二百七十年国祚。',
+    wish: '挪窝搬家是折腾，可老守着被河水泡烂的旧都，大商迟早要完。',
     stageWishes: [
-      { ageYears: 16, stageLabel: '殷商王子', wish: '眼见黄河屡屡泛滥冲毁旧都、贵族骄奢内耗，心里暗暗盘算非彻底另寻新都不可。' },
-      { ageYears: 38, stageLabel: '三诰迁殷', wish: '连续发表《盘庚》三篇苦口婆心劝服臣民，哪怕权贵抱怨也要渡河北迁至殷！' },
-      { ageYears: 58, stageLabel: '定都安阳', wish: '看着洹水两岸新筑宫室与青铜作坊烟火鼎盛，大商终于站稳了脚跟。' }
+      { ageYears: 16, stageLabel: '殷商王子', wish: '河水又涨进宫墙了，贵人们却只顾着争权享受，这旧都怕是待不长。' },
+      { ageYears: 38, stageLabel: '三诰迁殷', wish: '怕搬家丢老宅？再不走全城都喂了鱼！哪怕吵翻天，今儿也得过河！' },
+      { ageYears: 58, stageLabel: '定都安阳', wish: '洹水岸边新屋连片、炉火不熄，这趟咬牙搬家总算赌对了。' }
     ],
     bio: '子姓，商朝第20位君主。针对商代前期“五迁其都”与王室腐化危机，力排旧贵族阻挠率领军民迁都至殷（今河南安阳殷墟），迁殷后行汤之政、整肃吏治，使商朝此后二百七十余年不再迁都，奠定殷商鼎盛格局。',
     quote: '无傲从康，相时憸民，共保殷邦新邑！'
@@ -185,11 +185,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 68, mind: 90, joy: 54, fame: 94, charm: 84, luck: 72 },
     talentNames: ['察言观色', '耐性绵长', '逢凶化吉'],
-    wish: '屡谏纣王不听而抱祭器去商存祀，周初受封于商丘建立宋国，为孔子先祖延续殷商礼乐血脉。',
+    wish: '大势若真不可挽，总得有人活下来守住宗庙礼器，别断了先祖香火。',
     stageWishes: [
-      { ageYears: 18, stageLabel: '商王庶兄', wish: '素知弟弟帝辛聪敏过人却日益刚愎，只盼王室上下尚能敬天爱民。' },
-      { ageYears: 48, stageLabel: '抱器归周', wish: '与比干箕子痛哭商亡在即，忍痛携宗庙祭器离都避祸，绝不让成汤祀火彻底断绝。' },
-      { ageYears: 68, stageLabel: '立国于宋', wish: '受封宋公奉守殷商旧礼，安抚商民在淮水之滨休养生息。' }
+      { ageYears: 18, stageLabel: '商王庶兄', wish: '弟弟聪明归聪明，可越来越听不进劝了，只盼他早点回心转意。' },
+      { ageYears: 48, stageLabel: '抱器归周', wish: '眼看宫殿保不住，我把宗庙礼器裹进包袱悄声出城，绝不当亡国奴。' },
+      { ageYears: 68, stageLabel: '立国于宋', wish: '在这商丘故土照着殷商老礼过日子，能保全多少族人就保全多少吧。' }
     ],
     bio: '子姓，名启，商帝乙长子、商纣王庶兄。因劝谏纣王无果，采纳箕子意见携带宗庙礼器离去以存商祀；周公东征平定武庚之乱后，封微子启于商丘建立宋国，孔子与墨子皆受其后世宋国文化滋养，被孔子赞为“殷有三仁”之一。',
     quote: '商其沦丧，我罔为臣仆；抱器存祀，以待天命。'
@@ -209,11 +209,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 88, mind: 88, joy: 80, fame: 94, charm: 82, luck: 78 },
     talentNames: ['行远耐劳', '识途老马', '审势布局'],
-    wish: '驾八匹神骏由造父御车万里西巡昆仑、会西王母于瑶池，又命吕侯作《吕刑》规范天下法度。',
+    wish: '有八匹快马却困在宫里算什么天子？我想去昆仑西边瞧瞧尽头！',
     stageWishes: [
-      { ageYears: 20, stageLabel: '周王世子', wish: '父王南征汉水未归而继位，总想乘车驾骏马去看看周疆万里之外的西域山川。' },
-      { ageYears: 55, stageLabel: '八骏西征', wish: '让造父赶着赤骥、盗骊日行千里巡游西北，见昆仑瑶池后再疾驰平定徐偃王之乱！' },
-      { ageYears: 76, stageLabel: '制礼作刑', wish: '年老仍念天下治道，命司寇吕侯修定《吕刑》，以“敬忌折狱”慎用刑罚。' }
+      { ageYears: 20, stageLabel: '周王世子', wish: '刚接下这副王位担子，好想驾着车马去看看大周疆土最西边长啥样。' },
+      { ageYears: 55, stageLabel: '八骏西征', wish: '造父快鞭！瞧过昆仑山雪，再掉头日行千里赶回去收拾东边乱子！' },
+      { ageYears: 76, stageLabel: '制礼作刑', wish: '年纪大了跑不动喽，把断案用刑的章程细细写清楚，省得官吏乱砍人。' }
     ],
     bio: '姬姓，名满，西周第五代君主，在位约55年。相传其好远游，曾乘造父驾驭的八骏车西行万里抵达昆仑与西王母瑶池相会，促进了中原与西北民族交通；在位期间亦颁行《吕刑》，是中国古代早期成文法重要文献。',
     quote: '白云在天，山陵自出；道里悠远，山川间之。'
@@ -233,11 +233,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 74, mind: 96, joy: 76, fame: 95, charm: 88, luck: 86 },
     talentNames: ['明察秋毫', '娓娓道来', '耐性绵长'],
-    wish: '与周公旦“分陕而治”，常在甘棠树下听断民间诉讼不扰百姓，留下千古佳话《甘棠》。',
+    wish: '断案本为百姓排忧，找棵树荫坐下就好，何必进村摆官架子扰民？',
     stageWishes: [
-      { ageYears: 20, stageLabel: '周室宗臣', wish: '辅佐武王克商定鼎，只愿周朝立国不学商朝严刑酷政，要多听民声。' },
-      { ageYears: 50, stageLabel: '甘棠听政', wish: '巡行南国舍弃官舍，就坐在乡野一棵甘棠树下给老百姓断案排忧！' },
-      { ageYears: 80, stageLabel: '三朝元老', wish: '长子就封北燕镇守幽燕边疆，自己则以八十余岁老臣之身力劝后人“防民之口，甚于防川”。' }
+      { ageYears: 20, stageLabel: '周室宗臣', wish: '刚定下天下，千万别学商朝苛政，多听听乡下老百姓怎么说才是正理。' },
+      { ageYears: 50, stageLabel: '甘棠听政', wish: '今儿就在这棵甘棠树下听状子吧，凉快又自在，别去村里劳烦大伙了。' },
+      { ageYears: 80, stageLabel: '三朝元老', wish: '防住老百姓的嘴比堵决堤的河水还危险，趁我还能开口，再劝两句吧。' }
     ],
     bio: '姬姓，名奭，西周宗室重臣、太保，燕国始祖。辅佐武王灭商，成王时与周公“分陕而治”，主理陕以西政务。相传召公常在甘棠树下巡行断狱而不扰民，身后百姓作《诗经·甘棠》歌颂，开创“甘棠遗爱”廉政典故。',
     quote: '蔽芾甘棠，勿剪勿伐，召伯所茇。'
@@ -258,11 +258,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 82, mind: 90, joy: 68, fame: 98, charm: 82, luck: 74 },
     talentNames: ['察言观色', '一呼百应', '审势布局'],
-    wish: '不计一箭之仇拜管仲为仲父，九合诸侯、一匡天下，成就春秋首位霸主伟业。',
+    wish: '只要能稳住中原，谁有真本事我都敢重用，哪怕他曾射过我一箭！',
     stageWishes: [
-      { ageYears: 25, stageLabel: '莒地流亡', wish: '在莒国躲避齐国内乱时暗中结交鲍叔牙，日夜等待重返临淄继承君位的时机。' },
-      { ageYears: 40, stageLabel: '九合诸侯', wish: '放下被管仲射中带钩的旧怨委以国政，葵丘会盟号令天下尊王攘夷、救邢存卫！' },
-      { ageYears: 70, stageLabel: '临淄暮年', wish: '管仲与鲍叔牙相继辞世后误信竖刁易牙，后悔当初没听仲父临终忠告。' }
+      { ageYears: 25, stageLabel: '莒地流亡', wish: '躲在莒国吃苦算什么，只要能活着赶回临淄，国君位子迟早是我的。' },
+      { ageYears: 40, stageLabel: '九合诸侯', wish: '一箭之仇早翻篇了！有仲父替我掌舵，这就请诸侯们齐聚会盟讲规矩！' },
+      { ageYears: 70, stageLabel: '临淄暮年', wish: '仲父和鲍叔都不在了，身边这几个只会哄我开心的近侍，真能托付吗？' }
     ],
     bio: '姜姓，吕氏，名小白，春秋时期齐国国君，“春秋五霸”之首。继位后听鲍叔牙荐举不计前嫌重用管仲推行改革，国富兵强后打出“尊王攘夷”旗号九合诸侯、一匡天下，开启春秋霸政时代。',
     quote: '九合诸侯，一匡天下，仲父之力也！'
@@ -282,11 +282,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 86, mind: 94, joy: 58, fame: 97, charm: 86, luck: 76 },
     talentNames: ['耐性绵长', '审势布局', '百折不挠'],
-    wish: '在外流亡十九载受尽冷眼，六十二岁归国复位，“退避三舍”践诺在城濮大败楚军称霸中原！',
+    wish: '在外漂泊了半辈子受够白眼，既回了晋国，这口气无论如何得争回来！',
     stageWishes: [
-      { ageYears: 43, stageLabel: '流亡公子重耳', wish: '骊姬之乱后被迫带着狐偃、赵衰逃出晋国，十九年间踏遍狄、卫、齐、楚、秦八国。' },
-      { ageYears: 62, stageLabel: '返晋即位', wish: '六十余岁终得秦穆公护送返晋登位，立刻清查旧政、通商宽农、重用贤能！' },
-      { ageYears: 65, stageLabel: '城濮退舍', wish: '谨记当年楚成王款待之恩下令晋军退避三舍，随即挥师大破楚军定鼎中原霸业！' }
+      { ageYears: 43, stageLabel: '流亡公子重耳', wish: '又得收拾包袱换个国家讨饭了，这躲躲藏藏的日子啥时候才是个头啊。' },
+      { ageYears: 62, stageLabel: '返晋即位', wish: '胡子都白了才坐回晋宫，岁月不饶人，减税整军一件事也耽搁不得！' },
+      { ageYears: 65, stageLabel: '城濮退舍', wish: '当年受过楚王恩惠，我先退兵九十里还礼；退完再迎上去打，绝不手软！' }
     ],
     bio: '姬姓，名重耳，春秋时期晋国杰出君主，“春秋五霸”之一。因骊姬之乱流亡列国十九年，62岁返晋即位后励精图治，城濮之战履行“退避三舍”诺言大败楚军，践土会盟确立晋国近百年中原霸权。',
     quote: '楚君之惠，未敢忘也，退三舍以避之。'
@@ -306,11 +306,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 86, mind: 95, joy: 68, fame: 97, charm: 88, luck: 74 },
     talentNames: ['审势布局', '明察秋毫', '一呼百应'],
-    wish: '即位三年不鸣不飞以识忠奸，一旦发力亲任孙叔敖兴修芍陂、邲之战饮马黄河问鼎中原！',
+    wish: '先装傻把朝堂人心看个通透，等我看准了再动手，管叫天下吃一惊！',
     stageWishes: [
-      { ageYears: 18, stageLabel: '三年隐忍', wish: '外有强晋环伺、内有权臣斗越椒虎视，姑且装作沉迷声色把朝中忠奸看个透彻！' },
-      { ageYears: 24, stageLabel: '一鸣惊人', wish: '接过伍举、苏从死谏后骤然亲政，“三年不飞，飞将冲天；三年不鸣，鸣将惊人”！' },
-      { ageYears: 34, stageLabel: '邲地饮马', wish: '任用孙叔敖富国强兵，挥师北上大败晋军问鼎洛邑，让荆楚雄风响彻华夏！' }
+      { ageYears: 18, stageLabel: '三年隐忍', wish: '天天喝酒听曲装糊涂真憋闷，可不装傻，怎看得清朝堂上谁忠谁奸？' },
+      { ageYears: 24, stageLabel: '一鸣惊人', wish: '居然真有不怕掉脑袋来劝我的忠臣，好！戏演够了，今儿就掀桌子！' },
+      { ageYears: 34, stageLabel: '邲地饮马', wish: '大军都饮马黄河了，打听打听周室那九口鼎到底多重，不算过分吧？' }
     ],
     bio: '芈姓，熊氏，名旅，春秋时期楚国国君，“春秋五霸”之一。初即位三年佯装荒怠以考察群臣，后一举平定内乱、任用孙叔敖推行改革，在邲之战大破晋军成为中原霸主，留下“一鸣惊人”“问鼎中原”“绝缨之宴”等典故。',
     quote: '三年不飞，飞将冲天；三年不鸣，鸣将惊人！'
@@ -330,11 +330,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 84, mind: 94, joy: 68, fame: 96, charm: 88, luck: 80 },
     talentNames: ['察言观色', '审势布局', '百折不挠'],
-    wish: '五张羊皮赎得百里奚、接纳蹇叔由余，崤之战败而不馁，终“益国十二，开地千里，遂霸西戎”！',
+    wish: '不管奴隶还是外乡人，只要真有才干，我都舍得掏心窝子请来当官！',
     stageWishes: [
-      { ageYears: 24, stageLabel: '雍城初政', wish: '用五张黑公羊皮换回逃奴百里奚，拜为大夫求贤若渴不问出身。' },
-      { ageYears: 53, stageLabel: '崤山败归', wish: '不听蹇叔劝阻导致崤之战全军覆没，身着素服哭迎败军自责过失，绝不迁怒将士。' },
-      { ageYears: 57, stageLabel: '称霸西戎', wish: '采纳由余妙计吞并西戎十二国开辟千里沃土，为秦国日后横扫东出奠定大后方！' }
+      { ageYears: 24, stageLabel: '雍城初政', wish: '拿五张黑羊皮去赎百里奚，可得装作无所谓，别叫楚人看出他是块宝！' },
+      { ageYears: 53, stageLabel: '崤山败归', wish: '都怪我不听蹇叔劝才害死这么多儿郎，败了认栽，绝不拿将士出气！' },
+      { ageYears: 57, stageLabel: '称霸西戎', wish: '东出函谷关暂时受阻，那就先往西打通千里草原，照样让大秦站起来！' }
     ],
     bio: '嬴姓，赵氏，名任好，春秋时期秦国国君，“春秋五霸”之一。胸怀宽广、极重贤才，任用百里奚、蹇叔、丕豹、由余等异国贤士，崤之战惨败后作《秦誓》自省，转而向西开拓称霸西戎，奠定秦国雄踞关中之基。',
     quote: '人之有技，若己有之；人之彦圣，其心好之。'
@@ -354,11 +354,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 68, mind: 98, joy: 64, fame: 96, charm: 88, luck: 72 },
     talentNames: ['审势布局', '明察秋毫', '娓娓道来'],
-    wish: '夹缝中执政郑国二十二年“铸刑书”开成文法先河，保护乡校言路，连孔子听闻其逝亦潸然泪下。',
+    wish: '夹在大国中间讨生活，理顺自家法度、挺直腰杆，百姓才能安稳过日子。',
     stageWishes: [
-      { ageYears: 22, stageLabel: '郑国宗卿', wish: '小国夹在晋楚两大国之间讨生活，既要外交有骨气，更要内政有章法。' },
-      { ageYears: 46, stageLabel: '铸刑鼎书', wish: '顶住叔向批评把成文法典铸在青铜鼎上公布于众，让贵族不再随意曲解刑律！' },
-      { ageYears: 56, stageLabel: '不毁乡校', wish: '有人劝我拆掉议论朝政的乡校，我说百姓议论正是我的老师，怎能堵塞言路？' }
+      { ageYears: 22, stageLabel: '郑国宗卿', wish: '小国怎么了？明天见了大国使臣，该争的体面和利益照样一寸不让！' },
+      { ageYears: 46, stageLabel: '铸刑鼎书', wish: '老贵族骂我坏规矩？把律条铸在鼎上晒给大伙看，省得他们随口定罪！' },
+      { ageYears: 56, stageLabel: '不毁乡校', wish: '乡校里大伙骂我夸我都在点子上，留着当面镜子不好吗，干嘛要拆！' }
     ],
     bio: '姬姓，公孙氏，名侨，字子产，春秋时期郑国著名政治家与思想家。执政期间实行“作封洫”“铸刑书”“不毁乡校”等一系列内政法治改革，外交上不卑不亢周旋于晋楚之间保郑国数十年太平，被孔子尊为“古之遗爱”。',
     quote: '其所善者，吾则行之；其所恶者，吾则改之，是吾师也，若之何毁之？'
@@ -378,11 +378,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 74, mind: 88, joy: 50, fame: 96, charm: 86, luck: 28 },
     talentNames: ['行远耐劳', '耐性绵长', '百折不挠'],
-    wish: '流亡途中割股奉君救重耳性命，功成返晋后却鄙夷邀功请赏，偕老母隐居绵山焚死不仕。',
+    wish: '讨生活求个心安，和那帮人挤在殿前抢功讨赏，这热闹我懒得凑。',
     stageWishes: [
-      { ageYears: 25, stageLabel: '随行义士', wish: '陪重耳公子流亡卫国断粮将饿晕时，不声不响割下自己腿肉煮汤救主。' },
-      { ageYears: 52, stageLabel: '辞禄归隐', wish: '返晋封赏之日看尽群臣“贪天之功以为己力”，背起老母亲头也不回走进绵山！' },
-      { ageYears: 54, stageLabel: '绵山抱木', wish: '大火烧山仍抱着大柳树不愿出山受封，留给人间每年春风里的寒食与清明。' }
+      { ageYears: 25, stageLabel: '随行义士', wish: '公子饿得眼发黑，林子里连草根都没了，割块腿肉煮汤先撑过今天。' },
+      { ageYears: 52, stageLabel: '辞禄归隐', wish: '看着殿上那群抢功的嘴脸真腻歪，背上老娘进绵山砍柴种地去也！' },
+      { ageYears: 54, stageLabel: '绵山抱木', wish: '山火逼上来了，娘别怕，咱抱紧这棵老柳树，死也不下山图他富贵！' }
     ],
     bio: '春秋时期晋国贤臣，随晋公子重耳流亡十九年，曾“割股奉君”。重耳返晋即位后，介子推厌恶群臣争功而携母隐居绵山，晋文公放火逼其出山反而致使母子抱柳焚死，后世遂设寒食节纪念其高风亮节。',
     quote: '窃人之财，犹谓之盗，况贪天之功以为己力乎？'
@@ -402,11 +402,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 88, mind: 96, joy: 70, fame: 95, charm: 84, luck: 72 },
     talentNames: ['耐性绵长', '审势布局', '识途老马'],
-    wish: '穷困半生七十余岁被秦穆公以五张羊皮赎归拜相，内修教化外联诸侯，助秦称霸西戎。',
+    wish: '七十岁才遇着肯信我的主公，做官更不敢偷懒摆谱，凡事亲脚走才踏实。',
     stageWishes: [
-      { ageYears: 30, stageLabel: '虞国贫士', wish: '与妻子诀别出外游仕，贫贱难耐却仍记得临别那曲凄楚动人的《屦履歌》。' },
-      { ageYears: 70, stageLabel: '五羖大夫', wish: '七十多岁在楚国放牛被秦穆公以五张黑羊皮赎入关中，彻夜畅谈三日终遇明主！' },
-      { ageYears: 90, stageLabel: '秦相暮年', wish: '执政秦国“劳不坐乘，暑不张盖”，辞世之时男女流涕、童子不歌谣。' }
+      { ageYears: 30, stageLabel: '虞国贫士', wish: '劈了门闩煮完最后顿饭，听着妻子的歌声出门，混不出人样绝不回头。' },
+      { ageYears: 70, stageLabel: '五羖大夫', wish: '本以为要老死在牛棚里了，没想到七十岁还能跟秦君聊上三天三夜！' },
+      { ageYears: 90, stageLabel: '秦相暮年', wish: '大热天不撑车盖晒点算啥？多走几步看看百姓田头水渠，比坐轿舒坦！' }
     ],
     bio: '春秋时期著名政治家，原为虞国大夫，亡国被俘后辗转入楚牧牛，七十余岁时被秦穆公以五张黑公羊皮赎出重用，故称“五羖大夫”。辅佐秦穆公内修农桑、外睦诸侯，七十余岁大器晚成、功勋卓著。',
     quote: '时运虽迟，终遇明主；居相位而不乘车盖，愿与民同甘苦。'
@@ -426,11 +426,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 74, mind: 95, joy: 68, fame: 95, charm: 78, luck: 78 },
     talentNames: ['明察秋毫', '审势布局', '胆大包天'],
-    wish: '不顾乡人“肉食者谋之”阻拦面见鲁庄公，长勺之战三鼓之后下令反攻大破齐军！',
+    wish: '大人物关起门能算出啥？心里不装着百姓，打起仗来谁替你卖命！',
     stageWishes: [
-      { ageYears: 18, stageLabel: '鲁国布衣', wish: '平日隐居乡里读兵书看世道，懂得治国打仗全看民心向背与将士锐气。' },
-      { ageYears: 26, stageLabel: '长勺论战', wish: '齐国大军压境之时主动请见鲁庄公，答明“小大之狱，虽不能察，必以情”方可一战！' },
-      { ageYears: 27, stageLabel: '一鼓作气', wish: '按住战鼓待齐军“一鼓作气，再而衰，三而竭”，再视辙乱旗靡下令追击大胜强齐！' }
+      { ageYears: 18, stageLabel: '鲁国布衣', wish: '当官的连百姓小案都懒得查清，真到兵临城下，拿啥指望大伙卖命？' },
+      { ageYears: 26, stageLabel: '长勺论战', wish: '齐军都要打到家门口了，管他大老爷高不高兴，我非进宫问鲁君几句！' },
+      { ageYears: 27, stageLabel: '一鼓作气', wish: '先按住鼓槌别慌！听齐军喊完三遍没劲儿了，瞧见车辙乱了再追！' }
     ],
     bio: '春秋时期鲁国谋士，以弱胜强经典战役“长勺之战”的实际指挥与谋划者。公元前684年齐鲁交兵时主动请缨，辅佐鲁庄公以“取信于民”为战前根本，战场上提出“一鼓作气，再而衰，三而竭”军事名论大败齐军。',
     quote: '夫战，勇气也。一鼓作气，再而衰，三而竭。'
@@ -450,11 +450,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 68, mind: 95, joy: 74, fame: 96, charm: 86, luck: 76 },
     talentNames: ['耐性绵长', '出口成章', '明察秋毫'],
-    wish: '坚守“吾日三省吾身”，编传《大学》《孝经》承继孔子“一以贯之”的忠恕之道，启迪孟子学脉。',
+    wish: '咱脑子不灵光不怕，凡事笨功夫天天自问几遍，一步步学着走总没错。',
     stageWishes: [
-      { ageYears: 16, stageLabel: '孔子高足', wish: '自认性子鲁钝不如子贡灵巧，偏偏最愿踏踏实实把老师每一句教诲做到日常里。' },
-      { ageYears: 38, stageLabel: '三省吾身', wish: '每日睡前自问“为人谋而不忠乎？与朋友交而不信乎？传不习乎？”，一刻不敢松懈。' },
-      { ageYears: 68, stageLabel: '易箦而终', wish: '临终得知所卧席子是大夫之物不合礼制，病重也要换下席子才肯安然合眼。' }
+      { ageYears: 16, stageLabel: '孔子高足', wish: '同门一个个机灵得很，我笨一点没关系，把老师教的道理做扎实就行。' },
+      { ageYears: 38, stageLabel: '三省吾身', wish: '今天替人办事尽心了没？跟朋友说的话算数吗？没想明白先别睡！' },
+      { ageYears: 68, stageLabel: '易箦而终', wish: '且慢，这领席子不合咱的身份吧？趁我还有口气，快扶我换下来！' }
     ],
     bio: '字子舆，鲁国南武城人，孔子晚年核心弟子，后世尊为“宗圣”。以“吾日三省吾身”修己、以孝悌忠恕传世，相传《大学》《孝经》为其或门人记录整理，上承孔子、下启子思与孟子一系儒学道统。',
     quote: '吾日三省吾身：为人谋而不忠乎？与朋友交而不信乎？传不习乎？'
@@ -474,11 +474,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 44, mind: 98, joy: 90, fame: 97, charm: 92, luck: 32 },
     talentNames: ['一学就会', '心无旁骛', '耐性绵长'],
-    wish: '“一箪食，一瓢饮，在陋巷，人不堪其忧，回也不改其乐”，闻一知十守道终身。',
+    wish: '破屋里喝口凉水吃口冷饭也挺香，只要心里的道理敞亮，啥也不愁！',
     stageWishes: [
-      { ageYears: 15, stageLabel: '陋巷少年', wish: '住在曲阜偏僻小巷里粗茶淡饭，只要能天天跟着孔夫子读书问学就无比欢喜。' },
-      { ageYears: 28, stageLabel: '不迁怒贰过', wish: '闻一知十从不炫耀，心中只求“不迁怒，不贰过”，把德行磨得如玉一般温润。' },
-      { ageYears: 39, stageLabel: '白发早凋', wish: '二十九岁头发全白仍随师周游列国、困厄陈蔡不移志，只惜天年太短先师而去。' }
+      { ageYears: 15, stageLabel: '陋巷少年', wish: '屋子破点没啥，饭菜冷点也香，只要早起能去听孔夫子讲书就够美了。' },
+      { ageYears: 28, stageLabel: '不迁怒贰过', wish: '刚才差点把闷气撒在别人身上，赶紧收住！跌过一回的坑可不能再踩。' },
+      { ageYears: 39, stageLabel: '白发早凋', wish: '才三十多头发就白透了，身子骨越来越沉，真想再多陪夫子走几年啊。' }
     ],
     bio: '字子渊，鲁国人，孔子七十二贤之首，后世尊称“复圣”。天资极高且极度好学，“闻一以知十”“不迁怒，不贰过”，清贫居于陋巷而泰然自得。公元前481年早逝，孔子痛哭“天丧予”。',
     quote: '一箪食，一瓢饮，在陋巷，人不堪其忧，回也不改其乐。'
@@ -498,11 +498,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 72, mind: 97, joy: 82, fame: 96, charm: 94, luck: 86 },
     talentNames: ['舌灿莲花', '筹算心计', '审势布局'],
-    wish: '以绝顶辩才出使齐吴越晋四方“存鲁、乱齐、破吴、强晋而霸越”，又经商致富护持孔门道统！',
+    wish: '钱要敞亮挣，话要得体说，绝不能让夫子的学问在咱这一辈断了响！',
     stageWishes: [
-      { ageYears: 18, stageLabel: '卫国才子', wish: '拜入孔子门下受教“如切如磋，如琢如磨”，又把老师做人之道带进商铺货栈。' },
-      { ageYears: 40, stageLabel: '游说五国', wish: '齐国伐鲁危在旦夕，单车出使一席巧言撬动五国格局，不费一兵保住父母之邦鲁国！' },
-      { ageYears: 52, stageLabel: '守墓六载', wish: '诸弟子守孝三年各自离去，我独在孔子墓旁搭屋多守三年，把老师的学问传扬天下。' }
+      { ageYears: 18, stageLabel: '卫国才子', wish: '做买卖算得再精，见了孔夫子才懂，人得像琢玉似的细细打磨才成器。' },
+      { ageYears: 40, stageLabel: '游说五国', wish: '齐军欺负鲁国？备车！不用动刀枪，我去齐吴越晋绕一圈就能摆平！' },
+      { ageYears: 52, stageLabel: '守墓六载', wish: '师兄弟都满三年各自走了，我还舍不得，再搭间小屋陪夫子住三年吧。' }
     ],
     bio: '复姓端木，名赐，字子贡，卫国人，孔子重要弟子、“孔门十哲”之言语科代表。既善经商成为巨富并资助孔子周游列国，又具杰出外交才干，曾一出使而改变齐吴越晋鲁五国局势，并极力推崇宣扬孔子学说，是儒商始祖。',
     quote: '君子之过也，如日月之食焉；过也，人皆见之；更也，人皆仰之。'
@@ -522,11 +522,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 66, mind: 96, joy: 92, fame: 94, charm: 82, luck: 78 },
     talentNames: ['奇思妙想', '娓娓道来', '身轻如燕'],
-    wish: '隐居郑圃四十年清贫自守、御风而行，用愚公移山、杞人忧天与高山流水寓言启迪千秋！',
+    wish: '别拿官帽粮食拴我，清静穷着挺好，风起时觉得自己轻得能飘起来！',
     stageWishes: [
-      { ageYears: 16, stageLabel: '郑圃学道', wish: '拜壶丘子林学静心虚无之道，三年不敢随便开口，先把杂念全都放空。' },
-      { ageYears: 38, stageLabel: '御风而行', wish: '辞谢郑相子阳送来的粟米厚礼，宁可在茅屋里一边织草鞋一边迎着清风自由思考。' },
-      { ageYears: 66, stageLabel: '寓言传世', wish: '写出愚公移山、夸父逐日、纪昌学射和伯牙子期，让寓言里住满无穷哲思。' }
+      { ageYears: 16, stageLabel: '郑圃学道', wish: '老实闭嘴静坐三年真不容易，可心静下来后，风吹草动听得一清二楚。' },
+      { ageYears: 38, stageLabel: '御风而行', wish: '郑相送粮食干嘛？退掉！无功受禄烫嘴，我宁可织草鞋吹风逍遥去！' },
+      { ageYears: 66, stageLabel: '寓言传世', wish: '编个老头移山、俩娃辩日头的故事，逗大伙茶余饭后嚼嚼理儿挺有趣！' }
     ],
     bio: '名御寇，郑国圃田人，战国前期道家学派重要代表人物。终生隐居不仕，清贫淡泊而精于哲思，“御风而行”成为其著名意象；其学派著作《列子》保存了“愚公移山”“夸父逐日”“杞人忧天”“高山流水”等大量经典寓言。',
     quote: '心凝形释，骨肉都融，冷然善也，旬有五日而后反。'
@@ -546,11 +546,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 60, mind: 99, joy: 74, fame: 94, charm: 84, luck: 62 },
     talentNames: ['舌灿莲花', '格物致知', '妙语解颐'],
-    wish: '历物十事探讨无限与有限，“泛爱万物，天地一体”，与庄子濠梁观鱼辩论传颂千载。',
+    wish: '天下奇奇怪怪的道理这么多，真想找个接得住话茬的人好好抬一场杠！',
     stageWishes: [
-      { ageYears: 18, stageLabel: '宋国好辩生', wish: '看书装满五辆大车，最爱揪着“至大无外、至小无内”和各种名实逻辑问到底。' },
-      { ageYears: 35, stageLabel: '魏相立宪', wish: '担任魏惠王相国推动“合纵”抗秦，与齐魏“徐州相王”并起草宽缓和平的魏国法令。' },
-      { ageYears: 54, stageLabel: '濠梁论鱼', wish: '站在濠水石桥上和老友庄周抬杠“子非鱼，安知鱼之乐”，只有他最懂我的孤独与思辨。' }
+      { ageYears: 18, stageLabel: '宋国好辩生', wish: '一尺长的木棍每天砍一半，一万年也砍不完，不信你拿出算筹试试看！' },
+      { ageYears: 35, stageLabel: '魏相立宪', wish: '天天打仗折腾谁受得了？定几条宽简法度，先让魏国百姓安生过几年！' },
+      { ageYears: 54, stageLabel: '濠梁论鱼', wish: '庄周又在桥上瞎掰鱼快不快乐，换旁人我懒得理，偏爱跟他拌这几句嘴！' }
     ],
     bio: '战国中期宋国人，名家学派主要创始人，亦曾任魏国国相多年，主张合纵抗秦、爱民休战。提出“历物十事”等深刻思辨命题探讨宇宙时空无限性，与庄子亦友亦辩，是“濠梁之辩”与“郢人斫垩”的知音原型。',
     quote: '泛爱万物，天地一体也。'
@@ -570,11 +570,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 88, mind: 98, joy: 38, fame: 97, charm: 72, luck: 36 },
     talentNames: ['审势布局', '行远耐劳', '百折不挠'],
-    wish: '与士卒同衣食、替伤兵吮脓血，创“魏武卒”大战七十六全胜六十四，入楚变法强国却遭旧贵射杀。',
+    wish: '穿三层铁甲跑得动、吃住跟小兵一样，这样的队伍拉出去谁敢不服！',
     stageWishes: [
-      { ageYears: 20, stageLabel: '卫地立誓', wish: '散尽家产求学曾子与兵法，咬破手臂在母亲面前立誓“不为卿相，不复入卫”。' },
-      { ageYears: 40, stageLabel: '练魏武卒', wish: '亲选穿三层重甲扛大弩半日跑百里的魏武卒，亲替士兵吸脓治疮，战无不胜！' },
-      { ageYears: 58, stageLabel: '楚国变法', wish: '相楚悼王大刀阔斧裁撤冗官、强宗三代收爵，就算伏尸楚王遗体旁也要留法箭惩杀乱臣！' }
+      { ageYears: 20, stageLabel: '卫地立誓', wish: '邻里笑我散尽家财？我咬破胳膊发誓：混不出卿相人样，绝不回卫国！' },
+      { ageYears: 40, stageLabel: '练魏武卒', wish: '小兵腿上的脓我都肯替他吸干净，只要队伍练成铁板，打谁都不发怵！' },
+      { ageYears: 58, stageLabel: '楚国变法', wish: '这群靠老祖宗白拿俸禄的贵族太贪了！今儿哪怕拼了命也得裁掉！' }
     ],
     bio: '战国初期著名军事家、政治改革家，与孙武并称“孙吴”，著《吴子兵法》。曾在鲁破齐、在魏创建精锐“魏武卒”守西河数十年无败绩；晚年入楚辅佐楚悼王推行彻底变法使楚国骤强，楚悼王逝世后遭旧贵族乱箭射杀。',
     quote: '将之所慎者五：一曰理，二曰备，三曰果，四曰戒，五曰约。'
@@ -594,11 +594,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 84, mind: 98, joy: 58, fame: 97, charm: 88, luck: 58 },
     talentNames: ['审势布局', '一呼百应', '娓娓道来'],
-    wish: '受燕昭王黄金台知遇之恩统五国联军攻破强齐七十二城，功败垂成后写下千古至情《报燕惠王书》。',
+    wish: '君王拿国士之心待我，只要大印在手，每仗就得替他打得体面干净。',
     stageWishes: [
-      { ageYears: 25, stageLabel: '黄金台遇主', wish: '受燕昭王礼贤下士拜为亚卿，只愿替这座弱小燕国雪洗当年齐军破国之耻！' },
-      { ageYears: 48, stageLabel: '济西破齐', wish: '佩五国相印统兵直捣临淄，半年之内接连收复齐国七十余城，只剩莒与即墨！' },
-      { ageYears: 56, stageLabel: '报燕惠王书', wish: '遭燕惠王中计猜忌迫走赵国，仍回信言“君子交绝，不出恶声；忠臣去国，不洁其名”。' }
+      { ageYears: 25, stageLabel: '黄金台遇主', wish: '燕王诚心搭台求贤，连家底难处都跟我交了心，这副重担我咬牙接下！' },
+      { ageYears: 48, stageLabel: '济西破齐', wish: '七十余城已破，剩这两座城咱先围住讲道理，硬屠城只会逼出死敌！' },
+      { ageYears: 56, stageLabel: '报燕惠王书', wish: '新王疑心我就走吧，写封信把委屈说清，好聚好散，绝不骂旧主一句。' }
     ],
     bio: '中山灵寿人，战国后期杰出军事统帅。受燕昭王重用为亚卿，公元前284年统率燕、秦、韩、赵、魏五国联军大破齐军并连克齐地七十余城，获封昌国君；后因燕惠王中田单反间计被夺兵权出奔赵国，诸葛亮常自比管仲、乐毅。',
     quote: '君子交绝，不出恶声；忠臣去国，不洁其名。'
@@ -618,11 +618,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 78, mind: 97, joy: 68, fame: 96, charm: 84, luck: 80 },
     talentNames: ['奇思妙想', '审势布局', '察言观色'],
-    wish: '以即墨孤城反间燕军换帅、巧设千头火牛阵夜袭大破燕师，奇迹般光复齐国七十余城！',
+    wish: '越到山穷水尽越得沉住气琢磨，没准儿敌军帐里正藏着咱翻盘的缺口！',
     stageWishes: [
-      { ageYears: 24, stageLabel: '铁轴锯端', wish: '躲乱逃离临淄前早早把自家车轴锯短包上铁皮，只有细节算在前头才能带着全族活命。' },
-      { ageYears: 41, stageLabel: '即墨火牛阵', wish: '牛角绑利刃、牛尾捆芦苇浇油点火，一千头疯牛破城而出踏碎燕军大营！' },
-      { ageYears: 48, stageLabel: '安平复齐', wish: '率军横扫收复齐地七十余城迎回齐襄王，亲手持锹与士卒同筑城防。' }
+      { ageYears: 24, stageLabel: '铁轴锯端', wish: '城外不太平了，快把咱家车轴锯短包上铁皮，真要抢路逃荒用得上！' },
+      { ageYears: 41, stageLabel: '即墨火牛阵', wish: '牛角绑利刃、牛尾浇满油点火！今夜借这一千头疯牛撞碎燕军大营！' },
+      { ageYears: 48, stageLabel: '安平复齐', wish: '光赢仗不够，我也脱下袍子拿铁锹跟大伙垒墙，先把自家城池修结实！' }
     ],
     bio: '战国时期齐国名将，原为临淄市掾。燕将乐毅破齐仅剩莒与即墨两城时，田单被推举守卫即墨，巧用反间计使燕王撤换乐毅，再于夜间祭出“火牛阵”大破燕军，收复齐国全部失地，受封安平君。',
     quote: '兵以奇胜，绝境之中亦能生出千军万马！'
@@ -642,11 +642,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 88, mind: 98, joy: 72, fame: 98, charm: 80, luck: 90 },
     talentNames: ['审势布局', '察言观色', '耐性绵长'],
-    wish: '非六十万大军不伐楚、出征前频求良田美宅以安嬴政猜忌之心，终灭楚建秦一统天下大功。',
+    wish: '打大仗一忌兵少、二怕君王疑心，老实多带兵、多讨点赏宅才最稳妥。',
     stageWishes: [
-      { ageYears: 24, stageLabel: '频阳将种', wish: '从小专研六国地形与军粮转运，坚信打大仗绝不贪功冒进。' },
-      { ageYears: 60, stageLabel: '灭赵破燕', wish: '用反间计逼赵自毁长城李牧，一举荡平赵燕北部屏障。' },
-      { ageYears: 64, stageLabel: '六十万伐楚', wish: '坚持带足六十万秦军，一边在营中陪士兵投石拔距养锐气，一边接连派人向秦王讨要田产宅院好让君王彻底放心！' }
+      { ageYears: 24, stageLabel: '频阳将种', wish: '别光想着一战成名，先把粮道怎么运、后路怎么保算清了再出兵。' },
+      { ageYears: 60, stageLabel: '灭赵破燕', wish: '硬啃赵军太费钱粮，不如送他朝中小人几车金子，让他们自断臂膀省事。' },
+      { ageYears: 64, stageLabel: '六十万伐楚', wish: '陪士兵投石养精蓄锐，顺手再向大王讨两亩好地，好教他彻底放心！' }
     ],
     bio: '战国末期秦国杰出军事家，与白起、廉颇、李牧并称“战国四大名将”。先后率军灭赵、破燕、并统兵六十万坚壁养锐灭楚，在秦统一六国战争中居功至伟，且深谙功臣自保之道得以善终。',
     quote: '大王必不得已而用臣，非六十万人不可！'
@@ -666,11 +666,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'UR',
     attributes: { body: 94, mind: 99, joy: 54, fame: 99, charm: 90, luck: 24 },
     talentNames: ['审势布局', '耐性绵长', '百折不挠'],
-    wish: '守雁门数载示弱养锐一战歼灭匈奴十万余骑，肥之战、番吾之战连败秦军，终冤死郭开谗言。',
+    wish: '只要我还在阵前站着，就绝不瞎拿弟兄的命去赌，谁爱骂缩头谁骂去！',
     stageWishes: [
-      { ageYears: 28, stageLabel: '代郡守将', wish: '收牛羊、设烽燧、军市租金全赏士卒，哪怕被人骂作怯懦也绝不轻率出塞交战。' },
-      { ageYears: 41, stageLabel: '大破匈奴', wish: '五年练兵一朝张网收口，诱敌深入斩杀十余万匈奴骑兵，使北方十余年不敢近赵边！' },
-      { ageYears: 54, stageLabel: '宜安拒秦', wish: '调回南线连败秦将桓齮与王翦，只要我李牧一日在，绝不让大秦铁骑踏破邯郸城！' }
+      { ageYears: 28, stageLabel: '代郡守将', wish: '照旧天天宰牛犒军、敌来关门！谁爱骂我怯战谁骂，咱偏不白白送命。' },
+      { ageYears: 41, stageLabel: '大破匈奴', wish: '憋了五年，弟兄们刀都磨热了！放出牛羊当饵，今天把胡骑一网全兜住！' },
+      { ageYears: 54, stageLabel: '宜安拒秦', wish: '秦军还在城外盯着，大王怎的偏信谗言来夺兵权？叫我如何交得出去！' }
     ],
     bio: '战国末期赵国名将，与白起、王翦、廉颇齐名。先长期驻守代郡雁门防御匈奴，一举歼灭匈奴十余万骑兵；后率军南下在肥之战、番吾之战屡破秦军受封武安君。公元前229年因赵王迁中秦国反间计与郭开诬陷被杀，赵国旋即亡于秦。',
     quote: '将在外，君命有所不受；匈奴虽众，终入吾彀中！'
@@ -690,11 +690,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 78, mind: 94, joy: 68, fame: 98, charm: 96, luck: 52 },
     talentNames: ['一呼百应', '察言观色', '胆大包天'],
-    wish: '亲替守门老者侯嬴驾车迎为上宾，窃符救赵破秦军、率五国合纵大败蒙骜于河外！',
+    wish: '交朋友看重一颗真心，人家肯拿性命帮咱，真到救急时我也不惜命！',
     stageWishes: [
-      { ageYears: 24, stageLabel: '大梁公子', wish: '门下食客三千不论贵贱，亲自驾车空出左座去夷门请老隐士侯嬴上车。' },
-      { ageYears: 48, stageLabel: '窃符救赵', wish: '秦军围困邯郸危在旦夕，听侯嬴计借如姬窃出魏王虎符、率精兵渡河解邯郸之围！' },
-      { ageYears: 58, stageLabel: '五国败秦', wish: '流寓赵国十年终返大梁挂帅，统五国合纵联军一路把秦军赶回函谷关！' }
+      { ageYears: 24, stageLabel: '大梁公子', wish: '驾车空出左座去请守门的侯老头，随城里那群少爷怎么嘀咕，我乐意！' },
+      { ageYears: 48, stageLabel: '窃符救赵', wish: '王兄怕秦不敢发兵？偷了虎符咱也得冲过去救邯郸，不能坐视不管！' },
+      { ageYears: 58, stageLabel: '五国败秦', wish: '五国弟兄刚把秦军逼回关去，大王瞧我的眼神怎的又冷了几分？' }
     ],
     bio: '魏无忌，战国时期魏国公子，“战国四公子”之首，号信陵君。礼贤下士、急公好义，曾“窃符救赵”大破秦军保全赵国，公元前247年率五国合纵联军在河外大败秦将蒙骜，威震天下，却晚年遭魏安釐王猜忌抑郁而终。',
     quote: '士固有不欺心、赴国难而无悔者！'
@@ -714,11 +714,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 68, mind: 90, joy: 72, fame: 96, charm: 90, luck: 74 },
     talentNames: ['察言观色', '妙语解颐', '逢凶化吉'],
-    wish: '广纳天下各色奇才食客三千，靠鸡鸣狗盗逃出函谷关、靠冯谖焚券市义赢得民心。',
+    wish: '管他什么鸡鸣狗盗之辈，有一技我都留着，多交个朋友总没坏处！',
     stageWishes: [
-      { ageYears: 18, stageLabel: '薛地少主', wish: '父命不可违却拼命招揽四方豪杰，不管有什么偏门本事一律同桌共食！' },
-      { ageYears: 36, stageLabel: '夜出函谷', wish: '被秦昭王扣留危及性命，多亏学狗偷白狐裘和学鸡叫骗开关门的两个小门客救命！' },
-      { ageYears: 44, stageLabel: '焚券市义', wish: '派冯谖去薛地烧掉所有穷百姓欠条换来民心，终于明白“狡兔三窟”才是安身根本。' }
+      { ageYears: 18, stageLabel: '薛地少主', wish: '爹嫌我养了太多吃白饭的？可各行各业都有神通，难保哪天就能救命！' },
+      { ageYears: 36, stageLabel: '夜出函谷', wish: '亏得学狗偷裘和学鸡叫的俩门客，不然今晚差点把小命卡在函谷关！' },
+      { ageYears: 44, stageLabel: '焚券市义', wish: '冯谖把咱家债条全给烧了？肉疼归肉疼，可看着百姓那笑脸，值了！' }
     ],
     bio: '姓田，名文，战国四公子之一，受封于薛地称孟尝君。曾任齐相、秦相与魏相，门下食客数千不论贤愚各展其长，留下“鸡鸣狗盗”“弹铗而歌”“狡兔三窟”“焚券市义”等众多历史成语。',
     quote: '君子不以一技轻人，千金散尽亦当留义于民。'
@@ -738,11 +738,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 64, mind: 98, joy: 46, fame: 96, charm: 78, luck: 66 },
     talentNames: ['审势布局', '舌灿莲花', '百折不挠'],
-    wish: '装死逃出魏国厕所改名张禄入秦拜相，提出影响秦统一进程的“远交近攻”国策，一饭之德必偿，睚眦之怨必报。',
+    wish: '一顿饭的恩情记一辈子，踩我进泥坑的仇恨也记一辈子，早晚讨回来！',
     stageWishes: [
-      { ageYears: 24, stageLabel: '草席死囚', wish: '在魏国遭魏齐拷打断肋折齿扔进厕所淋辱，装死趁夜被人裹在草席里抬出死里逃生！' },
-      { ageYears: 42, stageLabel: '远交近攻', wish: '化名张禄面见秦昭襄王提出“远交近攻”大计，助秦王收回太后穰侯大权、步步蚕食韩魏！' },
-      { ageYears: 52, stageLabel: '解相归田', wish: '见蔡泽一席话点醒“日中则移，月满则亏”，急流勇退让出秦相大印保全全身。' }
+      { ageYears: 24, stageLabel: '草席死囚', wish: '肋骨打断扔茅厕里？咬紧牙装死挺过今晚，只要爬出大梁我就能翻盘！' },
+      { ageYears: 42, stageLabel: '远交近攻', wish: '隔山打牛去攻齐国干啥？先把紧挨着的韩魏一点点咬进嘴里才实在！' },
+      { ageYears: 52, stageLabel: '解相归田', wish: '月亮圆透了就该亏了，趁现在体体面面把相印交出来，还能安生养老。' }
     ],
     bio: '字叔，魏国人，战国时期著名政治家、谋略家。早年在魏遭诬被打至半死，后潜逃入秦化名张禄受秦昭襄王重用拜相封应侯。其提出的“远交近攻”彻底改变了秦国对外扩张方略，奠定了长平之战与灭六国格局。',
     quote: '王不如远交而近攻，得寸则王之寸，得尺亦王之尺也！'
@@ -762,11 +762,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 68, mind: 98, joy: 76, fame: 94, charm: 84, luck: 78 },
     talentNames: ['观星测历', '奇思妙想', '舌灿莲花'],
-    wish: '在稷下学宫提出“赤县神州”之外尚有大九州八十一州，又创“五德终始说”深刻塑造中国古代宇宙观。',
+    wish: '别老盯着眼巴前这一亩三分地，四海之外的大世界想起来就令人神往！',
     stageWishes: [
-      { ageYears: 20, stageLabel: '稷下学子', wish: '观察春夏秋冬与星辰运转，觉得眼前的中国不过是辽阔世界里的一个小角落。' },
-      { ageYears: 42, stageLabel: '谈天衍论', wish: '提出“中国之外更有大九州”环海相隔，听得燕昭王、平原君等人拍案惊绝！' },
-      { ageYears: 65, stageLabel: '燕谷吹律', wish: '传言在燕国寒谷吹奏乐律竟引来春风五谷生发，以阴阳五行说解释王朝更替兴衰。' }
+      { ageYears: 20, stageLabel: '稷下学子', wish: '水克火、火克金轮流转，该不会朝代换姓也是跟着这五行规律在转？' },
+      { ageYears: 42, stageLabel: '谈天衍论', wish: '咱这中原只是世界八十一小块之一，外边大海绕着的大洲还大着呢！' },
+      { ageYears: 65, stageLabel: '燕谷吹律', wish: '这山谷冷得不长谷子？我试着顺地气吹段律调，兴许能把春风哄来呢！' }
     ],
     bio: '战国末期齐国人，稷下学宫名师、阴阳家学派代表人物，人称“谈天衍”。创立“五德终始说”（金木水火土相克相生）以阐释政权演替，并大胆提出中国仅为世界八十一分之一的大九州地理学说，被列国君王奉为上宾。',
     quote: '中国名曰赤县神州，于天下乃八十一分居其一分耳。'
@@ -787,11 +787,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 74, mind: 88, joy: 46, fame: 95, charm: 90, luck: 18 },
     talentNames: ['耐性绵长', '娓娓道来', '明察秋毫'],
-    wish: '敢冒龙颜直言反对坑杀儒生、北上监军蒙恬镇守边防，却因一封假诏含恨自尽于上郡。',
+    wish: '天下刚定下来，对百姓宽和一点总比杀来杀去强，可惜父皇听不进。',
     stageWishes: [
-      { ageYears: 15, stageLabel: '咸阳长公子', wish: '跟着儒师读《诗》《书》，总盼父皇一统天下后能用宽厚德政安抚六国百姓。' },
-      { ageYears: 28, stageLabel: '直谏北贬', wish: '看到父皇重刑苛法怒斥不忍，哪怕被贬到上郡筑长城监军也要替天下苍生说真话。' },
-      { ageYears: 31, stageLabel: '上郡泣别', wish: '蒙恬劝我再上书核查真伪，却只叹“父赐子死，尚安复请”，一剑饮恨边塞。' }
+      { ageYears: 15, stageLabel: '咸阳长公子', wish: '书里写的都是仁爱安民，怎么朝堂天天讲杀伐？真想跟父皇好好聊聊。' },
+      { ageYears: 28, stageLabel: '直谏北贬', wish: '为了讲句公道话被发配到上郡吹沙子我也认，只求别再随便杀士人！' },
+      { ageYears: 31, stageLabel: '上郡泣别', wish: '蒙将军劝我再核实一下，可父皇赐死的诏书在手，当儿子的怎敢不从。' }
     ],
     bio: '嬴姓，秦始皇长子。仁厚聪敏、深明民间疾苦，因多次直言劝谏焚书坑儒与酷刑而被派往上郡协助蒙恬修筑长城、抵御匈奴；公元前210年秦始皇病逝沙丘后，赵高李斯篡改遗诏赐死扶苏，其自杀直接加速了大秦崩塌。',
     quote: '天下初定，远方黔首未集，诸生皆诵法孔子，今上皆重法绳之，臣恐天下不安！'
@@ -811,11 +811,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 88, mind: 90, joy: 40, fame: 94, charm: 70, luck: 32 },
     talentNames: ['审势布局', '一呼百应', '爆发惊人'],
-    wish: '大秦倾覆之际领骊山几十万刑徒连破陈胜周章项梁，却终在巨鹿不敌项羽并因赵高迫害而降楚。',
+    wish: '屋梁眼看要塌总不能站着看，哪怕只剩囚徒充军，也得硬着头皮撑住！',
     stageWishes: [
-      { ageYears: 26, stageLabel: '咸阳少府', wish: '掌管宫廷工坊与国家库藏，从未想过有一天大秦王朝的生死会落到我肩上。' },
-      { ageYears: 42, stageLabel: '救秦破敌', wish: '赦免骊山筑陵几十万囚徒组成新军，一路东出连战连捷击破周文、陈胜与项梁！' },
-      { ageYears: 45, stageLabel: '巨鹿叹降', wish: '前方有破釜沉舟的项羽，后方有专权夺命的赵高，仰天长叹只能率军出降。' }
+      { ageYears: 26, stageLabel: '咸阳少府', wish: '天天管好宫廷仓库工坊就行，外头安稳太平，哪用得着咱们上战场。' },
+      { ageYears: 42, stageLabel: '救秦破敌', wish: '骊山几十万修墓囚徒全拉出来发兵器！活命立功在此一举，冲出去！' },
+      { ageYears: 45, stageLabel: '巨鹿叹降', wish: '前是拼命的项羽，后是索命的赵高，胜败都活不成，降了留条生路吧。' }
     ],
     bio: '秦朝末年著名将领，原任少府。陈胜吴广起义逼近关中时，章邯建议释放骊山修陵刑徒与奴产子组军抗敌，连破周章、田臧、邓说及定陶击杀项梁；后在巨鹿之战大败于项羽且遭赵高猜忌被迫降楚，受封雍王，终为韩信所败自刎。',
     quote: '赵高用事于中，下无可为者；战败固死，胜亦死，奈何！'
@@ -835,11 +835,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 94, mind: 80, joy: 50, fame: 94, charm: 74, luck: 42 },
     talentNames: ['天生神力', '胆大包天', '爆发惊人'],
-    wish: '年轻时受黥刑大笑“当刑而王”，随项羽破关为前锋、又归汉于垓下封淮南王，终因恐诛举兵败亡。',
+    wish: '脸上刺了字算啥！老子靠拳头硬闯出一条生路，凭啥低人一等受气！',
     stageWishes: [
-      { ageYears: 20, stageLabel: '黥面刑徒', wish: '被人算命说“当受刑而后封王”，脸上刺了字照样大笑领着骊山兄弟造反去也！' },
-      { ageYears: 36, stageLabel: '九江猛将', wish: '充当项羽大军头号先锋冲锋陷阵，封九江王却终被随何说服归附刘邦阵营。' },
-      { ageYears: 48, stageLabel: '淮南末路', wish: '眼见韩信彭越接连被杀心惊胆战，一咬牙聚众起兵终败于刘邦亲征！' }
+      { ageYears: 20, stageLabel: '黥面刑徒', wish: '脸上刚刺完字就听人夸我有王相？哈哈，那老子还蹲在这骊山修啥墓！' },
+      { ageYears: 36, stageLabel: '九江猛将', wish: '替项羽冲锋这么久没见多少甜头，听随何这一劝，换个门庭倒也划算！' },
+      { ageYears: 48, stageLabel: '淮南末路', wish: '韩信彭越都接连没了好下场，与其缩在淮南等死，不如拼一把反了！' }
     ],
     bio: '秦末汉初著名将领，安徽六安人，因受秦黥刑又称“黥布”。早年在番阳聚众起义并归附项羽，屡为楚军前锋封九江王；楚汉战争中倒向刘邦参与垓下之战，汉初封淮南王，公元前196年因恐遭猜忌起兵反汉兵败被杀。',
     quote: '人相我当刑而王，岂妄言乎！'
@@ -859,11 +859,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 88, mind: 92, joy: 52, fame: 95, charm: 74, luck: 32 },
     talentNames: ['审势布局', '行远耐劳', '身手敏捷'],
-    wish: '在巨野泽领渔民弟兄打游击屡断项羽粮道，“彭越游击战法”助汉定鼎，封梁王却惨遭族灭。',
+    wish: '正面打不过就专烧他后方粮草，跑得快、钻得深，照样把大块头拖垮！',
     stageWishes: [
-      { ageYears: 22, stageLabel: '巨野渔夫', wish: '在巨野大泽捕鱼为生，陈胜起事时乡里少年硬拉着我举旗，立下军规“迟到者斩”。' },
-      { ageYears: 38, stageLabel: '断楚粮道', wish: '敌进我退、敌疲我扰，在梁地神出鬼没把项羽后方粮草烧得干干净净，逼得楚军腹背受敌！' },
-      { ageYears: 46, stageLabel: '梁王冤狱', wish: '只因装病未能亲随高祖平叛竟被废为庶人，再遇吕雉挑唆，功臣终究难得善终。' }
+      { ageYears: 22, stageLabel: '巨野渔夫', wish: '拉我领头也行，丑话说前头：明早集合谁要是迟到，休怪刀下不留情！' },
+      { ageYears: 38, stageLabel: '断楚粮道', wish: '项羽追来就钻进芦苇荡，他一掉头咱们再去烧粮车，看谁先耗干力气！' },
+      { ageYears: 46, stageLabel: '梁王冤狱', wish: '不过推病没出征就给锁进囚车？早知今日，当初何必帮他打这天下！' }
     ],
     bio: '字仲，昌邑（今山东巨野）人，汉初“三大名将”（与韩信、英布并称）之一。楚汉战争中长期率军在梁地开展机动游击战，频频截断项羽粮草迫使楚军疲于奔命，并率军参加垓下决战，封梁王；后遭诬告谋反被刘邦吕后诛杀。',
     quote: '大军未动，粮道先行；断其饷馈，百万雄师亦必自溃！'
@@ -883,11 +883,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 66, mind: 99, joy: 70, fame: 97, charm: 90, luck: 86 },
     talentNames: ['奇思妙想', '察言观色', '审势布局'],
-    wish: '分肉如宰天下般公允，辅刘邦“六出奇计”离间范增、解白登之围，晚年又联手周勃安刘平诸吕！',
+    wish: '死局里总藏着活口，拿黄金撬不动的人心，拿猜忌两字轻轻一点就破！',
     stageWishes: [
-      { ageYears: 18, stageLabel: '阳武分肉郎', wish: '在乡里祭祀分肉又快又匀，笑着对乡亲说“若让我宰治天下，也必如此般公允！”' },
-      { ageYears: 44, stageLabel: '六出奇计', wish: '撒四万斤黄金离间项羽君臣逼走范增，又在白登山画美人图解了匈奴围困汉帝之危！' },
-      { ageYears: 68, stageLabel: '安刘稳汉', wish: '汉初诸吕专权之时忍辱周旋，终与周勃联手迎立文帝刘恒，功成让贤而善终。' }
+      { ageYears: 18, stageLabel: '阳武分肉郎', wish: '大伙夸我分肉匀称不偏心？哪天真叫我管这天下，保管切得比这还稳！' },
+      { ageYears: 44, stageLabel: '六出奇计', wish: '项羽那人性子最爱生疑，撒把黄金放几句谣言，不怕他不自己气走范增！' },
+      { ageYears: 68, stageLabel: '安刘稳汉', wish: '硬碰硬讨不到好，先低头顺着吕氏过日子，等把兵权接稳再一锅端！' }
     ],
     bio: '阳武户牖乡（今河南兰考）人，西汉开国功臣、杰出谋臣与丞相。楚汉战争中归刘邦后“六出奇计”，助汉离间项羽君臣、解白登之围；吕后逝世后又与太尉周勃合谋诛杀诸吕、迎立汉文帝，留下“宰天下亦如分肉”美谈。',
     quote: '使平得宰天下，亦如是肉矣！'
@@ -907,11 +907,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 90, mind: 86, joy: 62, fame: 95, charm: 76, luck: 80 },
     talentNames: ['天生神力', '百折不挠', '一呼百应'],
-    wish: '沛县吹鼓手追随刘邦百战封绛侯，刘邦临终断定“安刘氏者必勃也”，果入北军诛诸吕稳江山！',
+    wish: '咱大老粗玩不来弯弯绕，认准谁是自家兄弟就死扛到底，绝不含糊！',
     stageWishes: [
-      { ageYears: 24, stageLabel: '沛县吹鼓手', wish: '平日靠编蚕箔和替人吹丧鼓谋生，却拉得开硬弓跟着老乡刘季冲锋在前。' },
-      { ageYears: 62, stageLabel: '左袒安刘', wish: '手持太尉符节闯入北军大营高呼“为吕氏者右袒，为刘氏者左袒”，全军左袒一举定鼎汉室！' },
-      { ageYears: 68, stageLabel: '辞相封侯', wish: '被文帝问起一年收支答不上来满头大汗，干脆把丞相大印让给更能算账的陈平。' }
+      { ageYears: 24, stageLabel: '沛县吹鼓手', wish: '天天编草席吹丧鼓糊口真闷得慌，早晚跟着沛公出去拉弓砍几回！' },
+      { ageYears: 62, stageLabel: '左袒安刘', wish: '老弟兄们认我这块牌子！还向着老刘家的，现在就把左臂袖子褪下来！' },
+      { ageYears: 68, stageLabel: '辞相封侯', wish: '皇上问钱粮数我一脑门汗答不出，这相印实在烫手，快让陈平接着！' }
     ],
     bio: '沛县人，西汉开国功臣、名将。早年以编织蚕具、吹箫丧事为业，随刘邦起兵屡立战功封绛侯。刘邦生前预言“重厚少文，然安刘氏者必勃也”；前180年吕后死后周勃果然夺取北军兵权诛灭诸吕、迎立汉文帝。',
     quote: '为吕氏右袒，为刘氏左袒！'
@@ -931,11 +931,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 88, mind: 95, joy: 46, fame: 97, charm: 82, luck: 36 },
     talentNames: ['审势布局', '耐性绵长', '百折不挠'],
-    wish: '细柳营天子驾到亦“介胄之士不拜”震撼汉文帝，三月平定吴楚七国之乱，终因刚直不阿绝食狱中。',
+    wish: '带兵只认规矩二字，管你是谁来敲营门，没将军令就是不能放行！',
     stageWishes: [
-      { ageYears: 24, stageLabel: '条侯武官', wish: '虽是功臣周勃之子，绝不靠父辈荫庇混日子，立志把军纪练到滴水不漏。' },
-      { ageYears: 41, stageLabel: '细柳军营', wish: '汉文帝亲临慰军也不许车马疾驰入营，“在军中闻将军令，不闻天子之诏”！' },
-      { ageYears: 45, stageLabel: '三月平七国', wish: '坚壁守昌邑任由梁王求救不出战，断绝吴楚粮道一战三月平定七国之乱，保住大汉盛世！' }
+      { ageYears: 24, stageLabel: '条侯武官', wish: '父辈的面子算啥，亲手练出一支打不垮、吓不乱的硬队伍才算本事！' },
+      { ageYears: 41, stageLabel: '细柳军营', wish: '哪怕真是皇上车马到了营门，照军法也得拉住缰绳缓行，规矩大过天！' },
+      { ageYears: 45, stageLabel: '三月平七国', wish: '梁王再怎么催救兵也不动！趁敌军拼命攻城，先把他们后方粮道掐断！' }
     ],
     bio: '西汉开国名将周勃次子。任河内守驻军细柳时军纪严明、天子按辔徐行，获汉文帝“此真将军矣”之赞；汉景帝时任太尉，仅用三个月便成功平定“七国之乱”，后升丞相却因性情刚直触怒景帝，被诬下狱绝食而死。',
     quote: '军中闻将军令，不闻天子之诏！'
@@ -955,11 +955,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 60, mind: 96, joy: 42, fame: 94, charm: 68, luck: 24 },
     talentNames: ['出口成章', '审势布局', '明察秋毫'],
-    wish: '献《论贵粟疏》重农抑商、策“徙民实边”守卫北疆，勇扛《削藩策》重任却惨遭“清君侧”冤杀！',
+    wish: '明知藩王是个迟早爆的脓疮，躲着不敢动刀，难道等他长大掀桌子吗？',
     stageWishes: [
-      { ageYears: 22, stageLabel: '伏生问经', wish: '奉命前往九十多岁的老博士伏生家中听口音学《尚书》，回来练就犀利政论笔力。' },
-      { ageYears: 38, stageLabel: '贵粟实边', wish: '上书力陈“明君贵五谷而贱金玉”，招募百姓带家眷驻守边关抵御匈奴侵扰。' },
-      { ageYears: 46, stageLabel: '东市腰斩', wish: '力主“削亦反，不削亦反”果断削藩，却没想到吴楚以“清君侧”起兵时竟换来东市刑场朝衣受戮。' }
+      { ageYears: 22, stageLabel: '伏生问经', wish: '九十岁老先生话太含糊，幸亏有姑娘帮着传译，总算把经文抄齐整了！' },
+      { ageYears: 38, stageLabel: '贵粟实边', wish: '金玉饿了能啃吗？多把种粮的百姓请到边疆安家落户，北边才守得住！' },
+      { ageYears: 46, stageLabel: '东市腰斩', wish: '早上还穿着朝服准备议政呢，怎的一转眼就被捆到东市成了替罪羊？' }
     ],
     bio: '颍川（今河南禹州）人，西汉著名政治家、散文家。学识渊博、号称“智囊”，提出重农贵粟与移民实边等重要国策；汉景帝时出任御史大夫力主削弱诸侯王封地以消除割据隐患，吴楚七国之乱爆发后被袁盎构陷而被景帝腰斩于东市。',
     quote: '削之亦反，不削亦反。削之，其反亟，祸小；不削之，其反迟，祸大！'
@@ -979,11 +979,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 46, mind: 99, joy: 38, fame: 97, charm: 84, luck: 28 },
     talentNames: ['出口成章', '明察秋毫', '过目不忘'],
-    wish: '十八岁名满洛阳、二十出头任博士写出《过秦论》与《治安策》提出“众建诸侯”，年仅三十二忧伤早逝。',
+    wish: '眼看着朝廷积着这么大隐患却没人急，一肚子真话不喊出来憋得慌！',
     stageWishes: [
-      { ageYears: 18, stageLabel: '洛阳神童', wish: '十八岁便以精通诗书辞赋惊动全郡，被河南郡守吴公招入幕府栽培。' },
-      { ageYears: 23, stageLabel: '未央奏策', wish: '上《过秦论》总结暴秦“仁义不施而攻守之势异也”，却遭老臣排挤贬往潮湿长沙。' },
-      { ageYears: 30, stageLabel: '治安长策', wish: '宣室召对虽只问鬼神不问苍生，仍写下警醒大汉百年的《治安策》后郁郁早逝。' }
+      { ageYears: 18, stageLabel: '洛阳神童', wish: '郡守大人这么看重我，早晚得带着一肚子文章去长安未央宫闯一闯！' },
+      { ageYears: 23, stageLabel: '未央奏策', wish: '那帮老臣嫌我说话太直，把我撵到湿漉漉的长沙来，心里真不是滋味。' },
+      { ageYears: 30, stageLabel: '治安长策', wish: '好容易盼来深夜召见，皇上却只问鬼神不问苍生，罢了，全写折子里吧。' }
     ],
     bio: '世称贾太傅、贾生，洛阳人，西汉著名政论家、文学家。20余岁即受汉文帝赏识任太中大夫，倡议礼制与削弱诸侯，遭守旧大臣排挤谪为长沙王太傅，途经湘水作《吊屈原赋》；所作《过秦论》《治安策》文采飞扬、见识卓绝，影响推恩令等国策。',
     quote: '仁义不施而攻守之势异也。'
@@ -1003,11 +1003,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'UR',
     attributes: { body: 74, mind: 96, joy: 76, fame: 99, charm: 90, luck: 86 },
     talentNames: ['耐性绵长', '察言观色', '审势布局'],
-    wish: '二十三年来不建露台省百金之费、废肉刑免田租，亲尝汤药为母侍疾，开创“文景之治”第一太平盛世！',
+    wish: '宫里省下一笔花销，民间就多几家吃饱饭，少折腾大伙比啥都强！',
     stageWishes: [
-      { ageYears: 14, stageLabel: '代国藩王', wish: '远离长安政治漩涡守着苦寒代地，跟着母亲薄太后清静节俭安稳度日。' },
-      { ageYears: 23, stageLabel: '入承大统', wish: '朝臣奉迎登基却不喜功铺张，下令“黄金百斤乃中人十家之产”，罢建露台节省国库！' },
-      { ageYears: 40, stageLabel: '免税除刑', wish: '废除连坐法与肉刑，更史无前例连续十余年免除全国百姓田租，让大汉仓库堆满陈粮！' }
+      { ageYears: 14, stageLabel: '代国藩王', wish: '长安宫里动不动杀头太吓人，守在代地陪母后清清静静过日子就很好。' },
+      { ageYears: 23, stageLabel: '入承大统', wish: '修个露台要花十户人家的家产？罢了，先帝留的旧宫室住着挺宽敞！' },
+      { ageYears: 40, stageLabel: '免税除刑', wish: '割鼻砍脚的酷刑太狠，全废了吧！官仓粮还够，今年田租干脆免了！' }
     ],
     bio: '汉高祖刘邦第四子，西汉第五位皇帝。平定诸吕后由周勃陈平等迎立即位，在位二十三年恪守节俭爱民之道，推行轻徭薄赋（曾连续免田租十余年）、废除肉刑与诽谤妖言罪、并妥善和亲休养生息，开创中国封建时代首个大治“文景之治”。',
     quote: '百金，中民十家之产，吾奉先帝宫室，常恐羞之，何以台为！'
@@ -1027,11 +1027,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 72, mind: 92, joy: 62, fame: 95, charm: 74, luck: 78 },
     talentNames: ['审势布局', '耐性绵长', '筹算心计'],
-    wish: '果断平定吴楚七国之乱彻底解决汉初藩镇割据，又减田租为“三十税一”，让武帝得以积蓄雄厚国力！',
+    wish: '爹攒下的好家底绝不能散，该减税时往死里减，该削藩时绝不手软！',
     stageWishes: [
-      { ageYears: 18, stageLabel: '长安太子', wish: '看惯父亲节俭治国，深知皇权之下尾大不掉的诸侯王终是大汉心腹大患。' },
-      { ageYears: 34, stageLabel: '平定七国', wish: '任用周亚夫三月荡平吴楚七国叛乱，彻底削夺诸侯任官与征税大权！' },
-      { ageYears: 45, stageLabel: '三十税一', wish: '定“三十税一”为汉朝永制、轻减笞刑救人无数，看着京师铜钱贯朽而不可校、太仓粟陈陈相因！' }
+      { ageYears: 18, stageLabel: '长安太子', wish: '各地王叔自己在封地铸钱养兵，现在叫得亲热，将来怕不是要掀桌子！' },
+      { ageYears: 34, stageLabel: '平定七国', wish: '七国真敢一起造反？硬着头皮也得撑住，这回非把藩王兵权全收回来！' },
+      { ageYears: 45, stageLabel: '三十税一', wish: '板子打太重容易出人命，再减几成；田税定三十抽一，大伙安心种地！' }
     ],
     bio: '汉文帝刘恒长子，西汉第六位皇帝。继位后推行“削藩”并依靠周亚夫迅速平定吴楚七国之乱，大幅巩固中央集权；同时延续父政实行“三十税一”、减缓笞刑，使“文景之治”达到顶峰，为汉武帝大展宏图积攒下充盈府库。',
     quote: '农，天下之本也。黄金珠玉，饥不可食，寒不可衣。'
@@ -1051,11 +1051,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 70, mind: 98, joy: 62, fame: 95, charm: 72, luck: 44 },
     talentNames: ['心算如飞', '筹算心计', '舌灿莲花'],
-    wish: '十三岁以心算惊神童入侍武帝，设计盐铁官营、均输平准，为抗击匈奴万里军费撑起大汉钱袋子！',
+    wish: '前方天天用兵烧钱，光收田税哪够？把盐铁买卖抓牢，钱自然生钱！',
     stageWishes: [
-      { ageYears: 13, stageLabel: '洛阳神算童', wish: '商人家庭出身从小盘算账目快如飞珠，十三岁就被破格选入长安侍中！' },
-      { ageYears: 42, stageLabel: '均输平准', wish: '“民不益赋而天下用饶”：把盐铁酒专卖与平抑物价攥在朝廷手里，保证前线大军不断军饷！' },
-      { ageYears: 71, stageLabel: '盐铁大辩', wish: '在盐铁会议上一人舌战六十余位儒生，坚信富国强兵离不开国家调控与商业流通。' }
+      { ageYears: 13, stageLabel: '洛阳神算童', wish: '爹拨半天算盘才算清的账，我心里转一圈就报准了，进宫算账正好！' },
+      { ageYears: 42, stageLabel: '均输平准', wish: '低买高卖调剂各地货价，既平物价又赚军费，不加老百姓税照样打仗！' },
+      { ageYears: 71, stageLabel: '盐铁大辩', wish: '六十多个儒生围着骂我贪利？没我兜里算出来的钱，你们拿啥守边关！' }
     ],
     bio: '洛阳商人子弟，西汉著名财政大臣与经济思想家。年十三以精于心算入侍武帝，历任治粟都尉、大司农及御史大夫，主持推行盐铁官营、酒榷、均输、平准和统一五铢钱等财经重政，有力支撑汉武帝对匈奴用兵及丝路开拓，后卷入燕王谋反案遇害。',
     quote: '富国何必用本农，足民何必井田也！民不益赋而天下用饶。'
@@ -1075,11 +1075,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 74, mind: 94, joy: 50, fame: 97, charm: 80, luck: 64 },
     talentNames: ['耐性绵长', '审势布局', '明察秋毫'],
-    wish: '小心谨慎侍武帝二十余年无一过失，托孤辅政废昏立宣、轻徭休兵，促成“昭宣中兴”！',
+    wish: '守大摊子最忌毛躁，话少说、步踩稳，大汉这艘船就一定不会翻。',
     stageWishes: [
-      { ageYears: 18, stageLabel: '霍去病幼弟', wish: '凭异父兄长霍去病提携入宫当郎官，每次经过殿前砖石连脚步落在哪里都精准不差一寸！' },
-      { ageYears: 48, stageLabel: '受命托孤', wish: '接过武帝《周公负成王朝诸侯图》，废除荒唐昌邑王迎立刘病已，稳住大汉二十年太平！' },
-      { ageYears: 65, stageLabel: '麒麟阁首功', wish: '辅政期间休养生息、大破匈奴使西域归附，可惜没能管束好家里妻儿纵欲越礼。' }
+      { ageYears: 18, stageLabel: '霍去病幼弟', wish: '虽沾了哥哥的光进宫当差，可脚底每一步踩在哪块砖上我都牢记分寸！' },
+      { ageYears: 48, stageLabel: '受命托孤', wish: '昌邑王太不成器！为了社稷体面，今天就是顶着骂名也得换个皇帝！' },
+      { ageYears: 65, stageLabel: '麒麟阁首功', wish: '边关消停了，家里钱粮也宽裕，偏偏妻儿越发不知收敛，叫人发愁。' }
     ],
     bio: '字子孟，河东平阳人，霍去病异母弟，西汉著名政治家。受汉武帝临终托孤辅佐汉昭帝，后又果断废昌邑王迎立汉宣帝，连续主政二十年使西汉在武帝晚年疲敝后重现“昭宣中兴”，位列麒麟阁十一功臣之首。',
     quote: '出入禁闼二十余年，小心谨慎，未尝有过。'
@@ -1099,11 +1099,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 60, mind: 98, joy: 62, fame: 94, charm: 80, luck: 64 },
     talentNames: ['过目不忘', '出口成章', '耐性绵长'],
-    wish: '领衔校阅整理汉宫藏书二十余年，编定《战国策》《别录》《列女传》，保存了大半先秦典籍火种！',
+    wish: '竹简烂了烧了就再也找不回来，趁我还看得动，抓紧一卷卷理齐整！',
     stageWishes: [
-      { ageYears: 18, stageLabel: '楚元王后裔', wish: '虽为汉朝宗室子弟却毫无纨绔之气，成天泡在石渠阁古书堆里比对异文。' },
-      { ageYears: 36, stageLabel: '直谏下狱', wish: '屡次上书弹劾外戚宦官专权差点丢掉性命，仍不改直言犯谏的倔脾气。' },
-      { ageYears: 58, stageLabel: '校定天禄阁', wish: '一卷卷校勘整理宫中散乱竹简，为《山海经》《楚辞》《战国策》写下分类提要传于万世！' }
+      { ageYears: 18, stageLabel: '楚元王后裔', wish: '王府酒局再热闹我也懒得去，躲进书堆里对一对古简错字才最舒坦！' },
+      { ageYears: 36, stageLabel: '直谏下狱', wish: '外戚宦官把朝政祸害成这样，哪怕再坐回牢，这封实话折子我也得递！' },
+      { ageYears: 58, stageLabel: '校定天禄阁', wish: '破竹简总算理出了头绪，每卷前再添几行小提要，看着才敞亮！' }
     ],
     bio: '原名更生，字子政，汉宗室楚元王后裔，西汉著名经学家、目录学家与文学家。曾因弹劾外戚宦官两度下狱，晚年奉命主持校阅整理国家藏书，写就中国最早系统图书目录《别录》，并编纂定稿《战国策》《说苑》《新序》《列女传》。',
     quote: '书犹药也，善读之可以医愚。'
@@ -1123,11 +1123,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 58, mind: 98, joy: 66, fame: 94, charm: 76, luck: 62 },
     talentNames: ['通译四方', '出口成章', '耐性绵长'],
-    wish: '年少口吃不能言而潜心深思，晚年以“雕虫小技，壮夫不为”告别辞赋，著成中国首部方言词典《方言》！',
+    wish: '嘴笨结巴没啥丢人，耳朵听得灵、笔下慢慢琢磨，照样把话说透！',
     stageWishes: [
-      { ageYears: 18, stageLabel: '蜀中口吃生', wish: '口吃说不快话没关系，我把司马相如的辞赋和各地方言土语全部记在心里笔端。' },
-      { ageYears: 42, stageLabel: '执戟天禄阁', wish: '做了一辈子微小黄门郎官，把所有闲暇用来模仿《易经》《论语》写出《太玄》《法言》。' },
-      { ageYears: 62, stageLabel: '编纂方言', wish: '拿着毛笔采访各地来京的计吏士兵，记录下全国各地方言词汇编成第一部《方言》！' }
+      { ageYears: 18, stageLabel: '蜀中口吃生', wish: '说话一急就结巴让人笑，那我就少张嘴多看书，把想说的全写竹简上！' },
+      { ageYears: 42, stageLabel: '执戟天禄阁', wish: '小官俸禄少就少吧，看别人忙着钻营，我守着一屋竹简写书倒清净！' },
+      { ageYears: 62, stageLabel: '编纂方言', wish: '截住个进京报账的远方小吏！快拿笔记下他老家管月亮筷子叫啥土话！' }
     ],
     bio: '字子云，蜀郡成都人，西汉著名辞赋家、哲学家与语言学家。早年善作大赋与司马相如并称“扬马”，后转而批判赋体华而不实，模仿《易经》《论语》著《太玄》《法言》，更花费二十七年调查编纂中国第一部汉语方言比较词典《方言》。',
     quote: '雕虫篆刻，俄而曰：壮夫不为也。'
@@ -1147,11 +1147,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 68, mind: 92, joy: 40, fame: 97, charm: 74, luck: 38 },
     talentNames: ['察言观色', '耐性绵长', '奇思妙想'],
-    wish: '半生恭俭折节下士博得天下清名，代汉建新强行“王田”“五均六筦”复古改制，终陷战火身死渐台。',
+    wish: '古书写的圣贤世道那么好，照着《周礼》重摆一遍天下哪会不太平！',
     stageWishes: [
-      { ageYears: 24, stageLabel: '折节新都侯', wish: '出身王氏外戚却穿粗布短衣侍奉病母、资助穷儒，让天下人只夸我不夸别家豪门！' },
-      { ageYears: 54, stageLabel: '建新托古', wish: '代汉建新推行土地国有禁止买卖奴婢，一心想把理想中的《周礼》乌托邦搬到眼前！' },
-      { ageYears: 68, stageLabel: '渐台覆灭', wish: '币制混乱、天灾连年加上盲目改名惹怒天下百姓，只得抱着传国玉玺退上渐台。' }
+      { ageYears: 24, stageLabel: '折节新都侯', wish: '王家亲戚都在斗富，偏我穿粗布衣省吃俭用接济穷书生，看朝野夸谁！' },
+      { ageYears: 54, stageLabel: '建新托古', wish: '田地全收归国有重分、不许买卖奴婢！连地名官名也全照古书改规整！' },
+      { ageYears: 68, stageLabel: '渐台覆灭', wish: '明明件件照着古书办的，怎么反倒四处起火？先抱紧玉玺上渐台撑着！' }
     ],
     bio: '字巨君，魏郡元城人，新朝开国皇帝。早年以谦恭节俭、礼贤下士博得朝野极高声望，公元8年废孺子婴建立新朝，推行王田制、禁止奴婢买卖、五均六筦及频繁变更地名官制等脱离实际的复古改革，引起社会剧烈动荡，公元23年在绿林军攻入长安时被杀。',
     quote: '天生德于予，汉兵其如予何！'
@@ -1171,11 +1171,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 90, mind: 90, joy: 64, fame: 97, charm: 88, luck: 54 },
     talentNames: ['行远耐劳', '百折不挠', '审势布局'],
-    wish: '少怀大志“穷当益坚，老当益壮”，聚米为山助光武定陇右、南平交趾，六十二岁仍披甲出征死于军中！',
+    wish: '人穷不能矮志气，人老更不能窝炕上，咱这把骨头就该长在马背上！',
     stageWishes: [
-      { ageYears: 20, stageLabel: '北地牧马生', wish: '做个牧马小官也要有大志向：“丈夫为志，穷当益坚，老当益壮”！' },
-      { ageYears: 46, stageLabel: '聚米为山', wish: '用桌上的米堆出陇西山川地形图指明行军路线，让刘秀惊叹敌人已在眼前！' },
-      { ageYears: 62, stageLabel: '马革裹尸', wish: '老了还要自己批甲跃马向光武帝请缨南征，“男儿要当死于边野，以马革裹尸还葬耳！”' }
+      { ageYears: 20, stageLabel: '北地牧马生', wish: '放马小官又怎样？穷的时候骨头要更硬，老了还得像小伙一样往前拼！' },
+      { ageYears: 46, stageLabel: '聚米为山', wish: '山谷路线拿嘴说不清？端盘白米过来，我当场在桌上堆出整片陇右！' },
+      { ageYears: 62, stageLabel: '马革裹尸', wish: '嫌我六十多岁拉不动硬弓？瞧我翻身上马试一圈，躺床上病死才丢人！' }
     ],
     bio: '字文渊，扶风茂陵人，东汉著名军事家，“云台二十八将”之外功勋最高的老将（因系外戚未列云台）。辅助刘秀平定陇右割据并南征平定交趾（封伏波将军），晚年请缨出征五溪蛮病逝于壶头山军中，留下“马革裹尸”“老当益壮”“画虎不成反类犬”等名言。',
     quote: '男儿要当死于边野，以马革裹尸还葬耳，何能卧床上在儿女子手中邪！'
@@ -1195,11 +1195,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 60, mind: 99, joy: 66, fame: 95, charm: 78, luck: 58 },
     talentNames: ['格物致知', '过目不忘', '明察秋毫'],
-    wish: '站在洛阳书摊白嫖记忆群书，写出八十五篇《论衡》“疾虚妄”，破除天人感应与鬼神迷信！',
+    wish: '满大街神神叨叨的祥瑞鬼话，我偏要拿实打实的道理一个个拆穿看！',
     stageWishes: [
-      { ageYears: 18, stageLabel: '洛阳书肆客', wish: '家贫买不起昂贵的竹简书卷，天天去洛阳书店站着默读，看过一遍就能牢牢背下！' },
-      { ageYears: 42, stageLabel: '辞官潜思', wish: '看透官场阿谀与谶纬迷信充斥，辞官回家关起门窗三十多年在壁窗柱子旁埋头著书。' },
-      { ageYears: 65, stageLabel: '写就论衡', wish: '高呼“人死不为鬼，天地无意识”，让《论衡》用纯粹理性之光照破荒诞妖言！' }
+      { ageYears: 18, stageLabel: '洛阳书肆客', wish: '书简太贵买不起咋办？去洛阳书摊站着蹭读，看一遍全背进脑子里！' },
+      { ageYears: 42, stageLabel: '辞官潜思', wish: '官场里满嘴灾异妖言听得心烦，干脆辞官回家关起门，写破这些瞎话！' },
+      { ageYears: 65, stageLabel: '写就论衡', wish: '人死就像灯熄，哪来的鬼神吓人？打雷下雨全属自然，别再信那套妖言！' }
     ],
     bio: '字仲任，会稽上虞人，东汉杰出唯物主义哲学家与思想家。师从班彪却家贫常游洛阳书肆默记百家典籍，晚年归乡闭门潜思三十载写成《论衡》八十五篇，痛斥当时盛行的天人感应与谶纬神学，提倡实事求是的“实知”“效验”认识论。',
     quote: '天下事有不可知，不可知者亦非鬼神也，皆自然耳！'
@@ -1219,11 +1219,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 78, mind: 99, joy: 72, fame: 96, charm: 80, luck: 76 },
     talentNames: ['耐性绵长', '格物致知', '过目不忘'],
-    wish: '耗尽二十二载心血创设五百四十部首、归纳“六书”造字法，编成汉字学奠基巨著《说文解字》！',
+    wish: '再不把汉字怎么造、啥本意理顺归类，往后子孙都要不认识祖宗书了！',
     stageWishes: [
-      { ageYears: 20, stageLabel: '五经无双', wish: '博通古文经学被太学同窗誉为“五经无双许叔重”，却发觉世人连字形本义都快忘光了。' },
-      { ageYears: 42, stageLabel: '分部说文', wish: '一笔一画梳理九千多个小篆字形，独创五百四十个部首让汉字第一次有了科学检字系统！' },
-      { ageYears: 63, stageLabel: '病中献书', wish: '病重之时把倾注半生心血的《说文解字》交给儿子许冲呈送朝廷，保住华夏文字根脉！' }
+      { ageYears: 20, stageLabel: '五经无双', wish: '同窗夸我经学无双，可好些古字的意思都快被乱解没了，心里真着急！' },
+      { ageYears: 42, stageLabel: '分部说文', wish: '九千多篆字乱成一团，分出五百四十个部首一摆，找字顺手多了！' },
+      { ageYears: 63, stageLabel: '病中献书', wish: '爹身子怕是熬不过去了，冲儿快抱着这箱字书进宫呈上去，可别散了！' }
     ],
     bio: '字叔重，汝南召陵（今河南漯河）人，东汉著名经学家与文字学家，尊称“字圣”。历时二十二年写成《说文解字》，首创部首检字法（540部）与系统化的“六书”汉字构形理论，收录9353字，为后世读懂先秦经典与甲骨金文保留了关键钥匙。',
     quote: '文字者，经艺之本，王政之始，前人所以垂后，后人所以识古。'
@@ -1243,11 +1243,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 58, mind: 96, joy: 56, fame: 95, charm: 88, luck: 32 },
     talentNames: ['笔走龙蛇', '音律通神', '耳辨宫商'],
-    wish: '听烧桐木爆裂声救出千古名琴“焦尾”，亲笔书丹《熹平石经》立于洛阳太学门前供万人摹拓！',
+    wish: '好桐木别烧焦，好书别抄乱套，趁眼亮手稳赶紧把真东西护下来！',
     stageWishes: [
-      { ageYears: 24, stageLabel: '焦尾琴音', wish: '逃难江东听见灶膛里桐木爆裂声清越非常，赶忙从火堆抢出抢制成天下第一名琴“焦尾”！' },
-      { ageYears: 43, stageLabel: '熹平石经', wish: '用端庄雄浑的汉隶亲笔抄写七经刻于四十六块大石碑上，让天下寒门学子都能拓印真本！' },
-      { ageYears: 58, stageLabel: '藏书赠王粲', wish: '把万卷珍贵藏书悉数送给有才气的年轻人王粲，只求文化火种别毁于乱世兵火。' }
+      { ageYears: 24, stageLabel: '焦尾琴音', wish: '快住手！灶膛里那截烧得脆响的木头是块宝，快抢出来做把好琴！' },
+      { ageYears: 43, stageLabel: '熹平石经', wish: '外头抄本错字太多，我亲手写正楷刻上大石碑，好让穷书生来拓着背！' },
+      { ageYears: 58, stageLabel: '藏书赠王粲', wish: '世道太乱怕护不住这屋书，王粲这后生灵气足，全搬去给他读吧！' }
     ],
     bio: '字伯喈，陈留圉（今河南杞县）人，东汉末年大文学家、书法家、音乐家。精于琴艺制作名琴“焦尾”，创书法飞白体并与诸多学者校正《熹平石经》亲自书丹上石；因感董卓礼遇而为之叹息，被王允下狱冤死，女为蔡文姬。',
     quote: '良桐虽入灶焰，尚存千古清音；圣经刻于贞石，方传万世不刊。'
@@ -1267,11 +1267,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 68, mind: 99, joy: 70, fame: 95, charm: 86, luck: 70 },
     talentNames: ['过目不忘', '耐性绵长', '出口成章'],
-    wish: '历游关中齐鲁遍注群经，打破今古文经学百年门户之见，黄巾军过其故里亦相约不犯“郑公乡”！',
+    wish: '吵什么今文古文门派？把先贤真意打通揉进书里，安心闭门带徒弟吧！',
     stageWishes: [
-      { ageYears: 18, stageLabel: '辞吏游学', wish: '宁可放弃亭长官职违背父意，也要徒步西行入关中拜马融门下潜心读书十年！' },
-      { ageYears: 45, stageLabel: '党锢闭门', wish: '遭党锢禁锢十四年无法做官，正好埋头注遍《周易》《尚书》《毛诗》《三礼》！' },
-      { ageYears: 68, stageLabel: '郑公乡前', wish: '袁绍曹操争相礼聘而黄巾兵过境皆下马致礼，一生清白著述百万言足以告慰先贤。' }
+      { ageYears: 18, stageLabel: '辞吏游学', wish: '爹骂我辞掉铁饭碗往关中跑？马融先生门下有真学问，走破鞋也得去！' },
+      { ageYears: 45, stageLabel: '党锢闭门', wish: '禁锢十几年不许当官？正好省了应酬，躲在家里把几部大经全注一遍！' },
+      { ageYears: 68, stageLabel: '郑公乡前', wish: '乱兵路过都还客气行礼，只盼兵火早息，叫天下读书人能安生看两页书！' }
     ],
     bio: '字康成，北海高密人，汉代经学集大成者。西入关中师从马融三年后东归聚徒讲学，打破西汉以来今文经学与古文经学壁垒，遍注《诗》《书》《礼》《易》《论语》等儒家经典，开创影响中国古代学术千余年的“郑学”。',
     quote: '道之所在，虽千万人聚徒共研，不改其清。'
@@ -1291,11 +1291,11 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 92, mind: 78, joy: 46, fame: 96, charm: 48, luck: 36 },
     talentNames: ['天生神力', '胆大包天', '一呼百应'],
-    wish: '西凉铁骑纵横边疆无人能敌，趁灵帝死后进京废帝专权、火烧洛阳迁都长安，终为吕布手刃。',
+    wish: '手握西凉铁骑怕过谁？朝堂那帮只会嘴皮子的文官，全得听老子号令！',
     stageWishes: [
-      { ageYears: 20, stageLabel: '凉州健儿', wish: '在陇西骑马能左右开弓射杀猛虎，仗着豪爽气概结交遍凉州羌胡豪侠。' },
-      { ageYears: 57, stageLabel: '入洛废立', wish: '率西凉兵踏入洛阳宫阙废少帝立献帝，自认天下群雄尽在吾掌中！' },
-      { ageYears: 60, stageLabel: '长安未央', wish: '迁都长安筑郿坞囤三十年粮草，却防不住义子吕布一戟刺来覆灭身死。' }
+      { ageYears: 20, stageLabel: '凉州健儿', wish: '草原上骑马左右开弓算啥，早晚带着凉州这帮硬汉子进京城见见世面！' },
+      { ageYears: 57, stageLabel: '入洛废立', wish: '洛阳宫里自己乱成一锅粥，正好带兵进城！皇位谁坐，老子点头才算！' },
+      { ageYears: 60, stageLabel: '长安未央', wish: '郿坞里囤足三十年粮草，外面又有奉先拿戟替我挡着，高枕无忧喽！' }
     ],
     bio: '字仲颖，陇西临洮人，东汉末年军阀、权臣。少好侠尚武，长期镇守凉州并州积累雄厚西凉兵力，189年借外戚宦官内斗之机率军入洛阳废少帝、立献帝，专断朝政并劫迁长安焚毁洛阳，引发关东群雄讨董，三国时代由此拉开序幕。',
     quote: '天下事唯我意耳，群雄何足道哉！'

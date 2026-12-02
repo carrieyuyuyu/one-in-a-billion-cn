@@ -17,11 +17,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 92, mind: 82, joy: 60, fame: 95, charm: 80, luck: 66 },
     talentNames: ['胆大包天', '天生神力', '百折不挠'],
-    wish: '自沛国起兵起便生死相随曹操，左目中箭吞睛死战、治军清廉屯田太寿陂惠及军民。',
+    wish: '曹公在前头拼命，后头的粮草营寨我替他兜着就是。',
     stageWishes: [
-      { ageYears: 14, stageLabel: '谯县刚烈少', wish: '十四岁听见有人羞辱老师便拔刀怒斩恶徒，虽性烈如火却极重情义。' },
-      { ageYears: 42, stageLabel: '拔矢啖睛', wish: '徐州激战中被流矢射中左眼，一声大喝拔箭吞睛继续挥刀厮杀，号“盲夏侯”！' },
-      { ageYears: 60, stageLabel: '元老不私财', wish: '贵为魏国大将军却把全部赏赐分给部下和穷民，自己不留半分多余田宅。' }
+      { ageYears: 14, stageLabel: '谯县刚烈少', wish: '敢当街辱我师父，今天非拔刀讨个公道不可！' },
+      { ageYears: 42, stageLabel: '拔矢啖睛', wish: '左眼疼得发黑，拔出箭接着砍，别叫吕布那厮小瞧了！' },
+      { ageYears: 60, stageLabel: '元老不私财', wish: '赏赐分给弟兄和穷苦人家就行，家里有几亩薄田够吃穿了。' }
     ],
     bio: '字元让，沛国谯（今安徽亳州）人，曹魏开国第一功臣与大将军。曹操起兵以来始终独当一面，曾与吕布军交战中箭失左目（演义有“拔矢啖睛”名节），长期镇守后方主持太寿陂屯田水利，素以清廉简朴、不置产业著称。',
     quote: '父精母血，不可弃也！'
@@ -41,11 +41,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 95, mind: 92, joy: 58, fame: 98, charm: 88, luck: 68 },
     talentNames: ['爆发惊人', '胆大包天', '一呼百应'],
-    wish: '白狼山斩蹋顿定辽东，合肥逍遥津仅凭八百敢死士冲杀孙权十万大军，令江东小儿闻之止啼！',
+    wish: '给我八百个不怕死的弟兄，天亮就直冲孙权大营！',
     stageWishes: [
-      { ageYears: 24, stageLabel: '并州骁骑', wish: '先后历经丁原、董卓、吕布，白门楼兵败后泰然受降归入曹魏真正一展雄才。' },
-      { ageYears: 38, stageLabel: '孤身降昌豨', wish: '只身走上三公山劝降旧友，大将之道不只在刀剑锋利，更在胆魄与信义！' },
-      { ageYears: 46, stageLabel: '威震逍遥津', wish: '合肥守城面对孙权十万东吴大军，亲率八百铁骑清晨直冲敌阵杀得孙权险些落水！' }
+      { ageYears: 24, stageLabel: '并州骁骑', wish: '跟对人比什么都强，这回投曹公，总算能放开手脚打几场硬仗。' },
+      { ageYears: 38, stageLabel: '孤身降昌豨', wish: '旧友一场，我只身进山去见他，信得过我自然会下山。' },
+      { ageYears: 46, stageLabel: '威震逍遥津', wish: '天一亮就出城打一仗，憋在城里太窝囊了。' }
     ],
     bio: '字文远，雁门马邑（今山西朔州）人，曹魏“五子良将”之首。曾白狼山之战临阵斩杀乌桓单于蹋顿；公元215年合肥之战中，以七千守军精挑八百敢死壮士突击孙权十万大军，险些擒获孙权，留下“张辽止啼”威名。',
     quote: '若等孙权兵围合拢再守，便无生路；唯有先挫其锐，方安合肥！'
@@ -65,11 +65,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 99, mind: 64, joy: 62, fame: 95, charm: 80, luck: 24 },
     talentNames: ['天生神力', '爆发惊人', '百折不挠'],
-    wish: '单手竖起大风里倾倒的牙门大旗、手持八十斤双铁戟，宛城门前赤手空拳力战护曹操脱险捐躯！',
+    wish: '手里有这两枝铁戟，主公账前谁也别想近身半步。',
     stageWishes: [
-      { ageYears: 22, stageLabel: '己吾壮士', wish: '替朋友报仇大摇大摆走出闹市无人敢拦，大风里单手稳住军营大旗被夏侯惇一眼看中。' },
-      { ageYears: 34, stageLabel: '濮阳死斗', wish: '吕布骑兵围住曹公时一连扔出十几枝短戟百发百中，逼退追兵救回主公。' },
-      { ageYears: 37, stageLabel: '宛城死门', wish: '铁戟被偷仍提着两名敌兵当兵器血战到咽下最后一口气，绝不放一人越过门坎！' }
+      { ageYears: 22, stageLabel: '己吾壮士', wish: '风这么大，旗杆歪了多难看，我单手替你们扶住便是。' },
+      { ageYears: 34, stageLabel: '濮阳死斗', wish: '把这十来枝短戟递给我，看哪个敢再往前凑十步！' },
+      { ageYears: 37, stageLabel: '宛城死门', wish: '趁着夜黑主公快骑马走，这寨门我拿人命替你堵住！' }
     ],
     bio: '陈留己吾（今河南宁陵）人，东汉末年曹操帐下著名虎将，曹操赞为“古之恶来”。形貌魁梧、臂力过人，常持八十斤双铁戟护卫曹操左右；197年张绣夜袭宛城时，典韦死守寨门孤身力战掩护曹操脱险，身中数十创战死，死后仍怒目而立无人敢近。',
     quote: '贼虽至多，有我典韦在此，休想过门一步！'
@@ -89,11 +89,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 72, mind: 99, joy: 62, fame: 96, charm: 72, luck: 88 },
     talentNames: ['审势布局', '明察秋毫', '察言观色'],
-    wish: '乱世之中献策无一失算，既能助张绣两败曹操又能助曹操官渡破袁、离间马超韩遂，功高善终！',
+    wish: '少说话、多看局势，活到最后比什么虚名都强。',
     stageWishes: [
-      { ageYears: 24, stageLabel: '姑臧沉思生', wish: '遇上羌人劫掠随机应变冒充段颎外孙脱身，乱世里活着全靠脑子比人快半步。' },
-      { ageYears: 52, stageLabel: '劝降归曹', wish: '劝张绣在官渡前夕舍袁归曹，因为“以弱降强、不计旧怨”方显曹操成大事的气量！' },
-      { ageYears: 70, stageLabel: '闭门太尉', wish: '一句“思袁本初父子”帮曹丕立定世子之位，此后闭门谢客绝不结党，安享高寿善终！' }
+      { ageYears: 24, stageLabel: '姑臧沉思生', wish: '先别慌，骗过这帮羌人骑兵活下来再说。' },
+      { ageYears: 52, stageLabel: '劝降归曹', wish: '袁绍器量小，不如趁早去投曹公，反倒能保咱们一条活路。' },
+      { ageYears: 70, stageLabel: '闭门太尉', wish: '往后闭门在家少见客，儿女婚事也绝不攀高门，图个清静安稳。' }
     ],
     bio: '字文和，武威姑臧人，东汉末至曹魏著名谋略家。精于审时度势与人心洞察，曾辅佐张绣在宛城、穰城两破曹操，官渡前夕力劝张绣归曹；后助曹操抹书离间马超韩遂平定关中，并助曹丕定储位列曹魏太尉，被誉“算无遗策”。',
     quote: '夫治国者，必先审势而后定策；明哲自保，方见终局。'
@@ -113,11 +113,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 60, mind: 98, joy: 62, fame: 96, charm: 74, luck: 22 },
     talentNames: ['审势布局', '明察秋毫', '奇思妙想'],
-    wish: '与卧龙齐名“凤雏”，半日断清耒阳百日积案、献上中下三策助刘备取西川，惜三十五岁陨落雒城流矢！',
+    wish: '天底下有的是闲事，可我只想挑真正能改换乾坤的局来破。',
     stageWishes: [
-      { ageYears: 20, stageLabel: '襄阳丑才子', wish: '生得相貌不扬却被水镜先生赞作“凤雏”，从不拘小节只看大局得失。' },
-      { ageYears: 31, stageLabel: '百里非才', wish: '在耒阳做小县令懒得理鸡毛蒜皮，被人参劾后半天之内批完百日公文震惊张飞！' },
-      { ageYears: 35, stageLabel: '雒城督战', wish: '随刘备入川亲冒矢石督军攻城，遗憾天命太短未及亲眼看见蜀汉基业落成。' }
+      { ageYears: 20, stageLabel: '襄阳丑才子', wish: '模样生得丑又怎样，有真见识的人自然听得懂我在说什么。' },
+      { ageYears: 31, stageLabel: '百里非才', wish: '县里那堆鸡毛蒜皮攒了一百天，烦死了，半天批完好去喝酒！' },
+      { ageYears: 35, stageLabel: '雒城督战', wish: '城墙就在前头，不亲自上去盯着，这仗不知得拖到哪年。' }
     ],
     bio: '字士元，襄阳人，道号“凤雏”，与诸葛亮“卧龙”齐名。早年助周瑜、鲁肃等，后投刘备任军师中郎将，献上中下取蜀三策；公元214年随刘备攻打刘璋至雒城时率军攻城中流矢阵亡，年仅35岁，刘备痛惜流涕。',
     quote: '逆取顺守，报之以义，事定之后，封以大国，何负于信！'
@@ -137,11 +137,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 94, mind: 82, joy: 70, fame: 97, charm: 84, luck: 72 },
     talentNames: ['天生神力', '爆发惊人', '耐性绵长'],
-    wish: '半生蛰伏荆州至花甲归附刘备，七十高龄仍在定军山居高临下突袭斩杀曹魏统帅夏侯渊！',
+    wish: '胡子白了又如何，拉弓上阵照样不输年轻人。',
     stageWishes: [
-      { ageYears: 35, stageLabel: '南阳校尉', wish: '箭法百发百中却困于刘表账下多年，白发渐生仍每日拉硬弓绝不荒废武艺。' },
-      { ageYears: 62, stageLabel: '入蜀先登', wish: '归降刘备后身先士卒冲破益州门户，年龄从不是英雄迟暮的借口！' },
-      { ageYears: 71, stageLabel: '定军斩将', wish: '占住定军山高地待敌懈怠，擂响战鼓直冲而下斩杀夏侯渊，奠定汉中之战全胜大局！' }
+      { ageYears: 35, stageLabel: '南阳校尉', wish: '每天照旧拉满硬弓练百箭，总不能让自己手生了。' },
+      { ageYears: 62, stageLabel: '入蜀先登', wish: '一把年纪好不容易碰上明主，这头阵我非抢不可！' },
+      { ageYears: 71, stageLabel: '定军斩将', wish: '山上鼓响了，夏侯渊就在下头，弟兄们随我冲下去！' }
     ],
     bio: '字汉升，南阳人，三国蜀汉名将，“五虎上将”之一。早年仕刘表、韩玄，花甲之年归附刘备并随军入川屡立战功；公元219年汉中之战在定军山推锋必进，一举斩杀曹魏西线主帅夏侯渊，升征西将军，大器晚成、勇冠三军。',
     quote: '老夫虽逾七十，两臂尚能开三石硬弓！'
@@ -161,11 +161,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 90, mind: 94, joy: 38, fame: 97, charm: 86, luck: 24 },
     talentNames: ['百折不挠', '行远耐劳', '审势布局'],
-    wish: '受诸葛丞相“忠勤时事，思虑精密”托付接过北伐大旗，孤撑蜀汉垂危三十年直至最后一口气！',
+    wish: '丞相把这副担子交给了我，只要还有口气在，北伐就不停。',
     stageWishes: [
-      { ageYears: 25, stageLabel: '天水归汉', wish: '在凉州参军却遭魏将猜疑，投奔诸葛丞相即得如鱼得水般的信任与托付！' },
-      { ageYears: 48, stageLabel: '洮西大捷', wish: '以“以攻代守”连番北伐西凉，并在洮西大破魏军数万人震动关中。' },
-      { ageYears: 62, stageLabel: '一计杀三贤', wish: '虽闻后主投降仍假意投靠钟会谋图复汉，事败挥剑自尽，“臣等正欲死战，陛下何故先降！”' }
+      { ageYears: 25, stageLabel: '天水归汉', wish: '城里的人猜忌我，唯有诸葛丞相肯推心置腹听我说话。' },
+      { ageYears: 48, stageLabel: '洮西大捷', wish: '这一仗把魏军逼回陇西，再加把劲，兴许真能摸到长安边了。' },
+      { ageYears: 62, stageLabel: '一计杀三贤', wish: '成都降了又怎样？只要钟会动了心思，兴汉就还有一线指望！' }
     ],
     bio: '字伯约，天水冀县（今甘肃甘谷）人，三国时期蜀汉后期支柱名将。原为曹魏天水郡功曹，归降诸葛亮后备受器重，接掌兵权多次北伐中原、并在洮西取得大捷；蜀汉灭亡后仍策反钟会图谋复国，失败被害，史称其“雅好儒术，家无余财”。',
     quote: '臣等正欲死战，陛下何故先降！'
@@ -185,11 +185,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 94, mind: 84, joy: 68, fame: 95, charm: 84, luck: 54 },
     talentNames: ['爆发惊人', '胆大包天', '识风认水'],
-    wish: '少时佩戴铃铛锦帆纵横巴渝江湖，归吴后百骑夜劫曹操大营、未折一人一骑，孙权赞其与张辽并肩！',
+    wish: '帆扯起来，铜铃响起来，男儿就该趁风浪痛快走一遭！',
     stageWishes: [
-      { ageYears: 18, stageLabel: '锦帆游侠', wish: '骑马腰挂铜铃、船头扯满西川蜀锦风帆横行长江三峡，二十多岁起改过读诸子兵书！' },
-      { ageYears: 33, stageLabel: '三分东吴', wish: '投入孙权帐下力陈“西取黄祖进图巴蜀”大计，赤壁战前为东吴定下进取上游战略。' },
-      { ageYears: 38, stageLabel: '百骑劫营', wish: '濡须口夜挑一百壮士直插曹操四十万大营，斩首数十鸣鼓大笑而回，“孟德有张辽，孤有甘兴霸！”' }
+      { ageYears: 18, stageLabel: '锦帆游侠', wish: '船头挂满蜀锦风帆，腰间系上铜铃，这江面上谁人不识我？' },
+      { ageYears: 33, stageLabel: '三分东吴', wish: '往西先取夏口，再顺势图谋巴蜀，这江面才真正握在手里。' },
+      { ageYears: 38, stageLabel: '百骑劫营', wish: '挑一百个不怕死的，今晚趁夜摸进曹营叫他睡不着觉！' }
     ],
     bio: '字兴霸，巴郡临江人，东吴名将。少时好游侠号“锦帆贼”，二十余岁折节读书归顺孙权，曾献计西取江夏并参加赤壁、南郡、合肥、濡须之战；公元213年濡须口之战率百余骑夜袭曹营大破之，威震南北，被陈寿列为江表十二虎臣之翘楚。',
     quote: '孟德有张辽，孤有甘兴霸，足相敌也！'
@@ -209,11 +209,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 74, mind: 97, joy: 72, fame: 96, charm: 88, luck: 66 },
     talentNames: ['审势布局', '察言观色', '一呼百应'],
-    wish: '指囷赠粮三千斛结交周瑜，提出《榻上策》与联刘抗曹大计，单刀赴会益阳稳住大局！',
+    wish: '大局不稳的时候，总得有人肯吃点亏、把两家硬拉在一块儿。',
     stageWishes: [
-      { ageYears: 24, stageLabel: '东城指囷', wish: '周瑜缺粮过访，二话不说指着自家两座三千斛大粮仓送出一半，英雄相惜何惜微财！' },
-      { ageYears: 36, stageLabel: '联刘抗曹', wish: '曹操南下江东主降声一片，唯我力劝孙权“独不可迎曹”并促成孙刘赤壁同盟！' },
-      { ageYears: 43, stageLabel: '单刀赴会', wish: '仅带几名亲随面对关羽青龙刀锋毫不动色，为顾全大局稳住孙刘防线至死不渝。' }
+      { ageYears: 24, stageLabel: '东城指囷', wish: '周郎缺粮，我指两座粮仓分他一半便是，交朋友何必小气！' },
+      { ageYears: 36, stageLabel: '联刘抗曹', wish: '满屋子都在劝降，我得去把刘备请来，两家合起来才有得打。' },
+      { ageYears: 43, stageLabel: '单刀赴会', wish: '关羽性子再烈，只要讲透利害，他今天也不会真动刀子。' }
     ],
     bio: '字子敬，临淮东城人，东汉末至东吴杰出战略家与外交家。初见孙权即提出割据江东、鼎足而立的《榻上策》；赤壁之战前坚决力主抗曹联刘，周瑜逝后接任东吴大都督并长期维护孙刘联盟，为人厚重长者、远见卓识。',
     quote: '众人皆可降曹，唯将军不可降！'
@@ -233,11 +233,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 88, mind: 95, joy: 58, fame: 97, charm: 82, luck: 48 },
     talentNames: ['一学就会', '审势布局', '明察秋毫'],
-    wish: '听孙权“开卷有益”折节苦读成博学儒将，白衣渡江奇袭夺取荆州，留下“士别三日当刮目相待”佳话！',
+    wish: '以前净被人叫粗人，如今总算能和读书人聊得上几句了。',
     stageWishes: [
-      { ageYears: 18, stageLabel: '吴下阿蒙', wish: '穷苦行伍出身只认刀枪不识几个大字，常被东吴文官笑话是只靠匹夫之勇的“阿蒙”。' },
-      { ageYears: 34, stageLabel: '刮目相看', wish: '听从孙权劝学利用行军间隙苦读《史记》《孙子》，让鲁肃拍背惊叹“非复吴下阿蒙”！' },
-      { ageYears: 41, stageLabel: '白衣渡江', wish: '伪装商船潜渡长江不扰荆州秋毫，一举智取南郡奠定东吴全据长江中下游版图！' }
+      { ageYears: 18, stageLabel: '吴下阿蒙', wish: '人家都笑我只懂砍人，可我不服，找几卷书夜里偷偷啃去。' },
+      { ageYears: 34, stageLabel: '刮目相看', wish: '行军歇脚的工夫多翻几页书，倒比天天舞刀弄枪还解闷！' },
+      { ageYears: 41, stageLabel: '白衣渡江', wish: '让精兵穿成白衣摇橹商船顺流而上，莫惊动江边百姓半根毫毛。' }
     ],
     bio: '字子明，汝南富陂人，东吴继周瑜、鲁肃后的第三位大都督。行伍出身，中年受孙权劝学发奋读书成为智勇兼备儒将，留下“吴下阿蒙”“士别三日，刮目相看”千古励志典故；219年设计白衣渡江奇袭荆州击败关羽，旋即病逝。',
     quote: '士别三日，即更刮目相待！'
@@ -257,11 +257,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 86, mind: 96, joy: 54, fame: 96, charm: 70, luck: 30 },
     talentNames: ['行远耐劳', '审势布局', '奇思妙想'],
-    wish: '口吃小吏出身苦研山川屯田入司马懿法眼，六十六岁裹毡滚崖偷渡阴平奇袭成都灭亡蜀汉！',
+    wish: '说话结巴怕什么，山势水路装在心里，走起路来比谁都快。',
     stageWishes: [
-      { ageYears: 20, stageLabel: '口吃小吏', wish: '出身孤贫又口吃被贬看守稻草，每见高山大泽必画下扎营运粮图卷。' },
-      { ageYears: 44, stageLabel: '淮南屯田', wish: '著《济河论》开凿广漕渠在淮河两岸广兴军屯，一举攒足曹魏南伐江南的军粮。' },
-      { ageYears: 66, stageLabel: '裹毡阴平', wish: '避开剑阁天险率精兵凿山搭桥、自己裹着毡布滚下百丈悬崖直抵绵竹逼降蜀汉！' }
+      { ageYears: 20, stageLabel: '口吃小吏', wish: '人家笑我说话打结，我就少开口，专心把一路山川水泽全画下来。' },
+      { ageYears: 44, stageLabel: '淮南屯田', wish: '先在淮河两岸修渠屯粮，打仗先得让大军吃得饱饱的。' },
+      { ageYears: 66, stageLabel: '裹毡阴平', wish: '剑阁过不去，那就拿毡布裹身滚下绝壁，七百里小道我照样走通！' }
     ],
     bio: '字士载，义阳棘阳人，曹魏后期杰出军事家与水利屯田专家。少孤微且口吃，因精于地形测量和《济河论》淮南屯田策受司马懿提拔；263年伐蜀之战中奇兵偷渡无人绝地阴平小道七百里，直捣成都迫使刘禅投降，后遭钟会诬陷被害。',
     quote: '凿山通道，裹毡而下；兵贵神速，安能待剑阁之老死！'
@@ -281,11 +281,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 74, mind: 88, joy: 68, fame: 96, charm: 76, luck: 72 },
     talentNames: ['审势布局', '察言观色', '一呼百应'],
-    wish: '代魏建西晋并兴兵灭东吴终结近百年三国分立，创立“太康之治”，惜晚年奢靡种下八王之乱苦果。',
+    wish: '分了快百年的天下，若能在我手里合拢太平，也算值了。',
     stageWishes: [
-      { ageYears: 29, stageLabel: '代魏称帝', wish: '继司马昭立西晋开国，力主改曹魏刻薄旧政为宽厚，先攒足实力图谋南下灭吴！' },
-      { ageYears: 44, stageLabel: '一统江东', wish: '力排众议支持杜预王濬水陆六路伐吴，三百年战乱终归统一，迎来“太康之治”！' },
-      { ageYears: 52, stageLabel: '暮年隐忧', wish: '灭吴后疏懒骄奢、大封同姓诸王又传位于痴愚太子，为西晋迅速乱亡埋下祸根。' }
+      { ageYears: 29, stageLabel: '代魏称帝', wish: '刚坐上这位置，先把苛政宽一宽，攒足国力再看江南。' },
+      { ageYears: 44, stageLabel: '一统江东', wish: '水陆并进这一战赢了，往后终于能过几年太平好日子了！' },
+      { ageYears: 52, stageLabel: '暮年隐忧', wish: '天下既定，让自家子弟出去分镇各地，总比外人靠得住吧……' }
     ],
     bio: '字安世，司马懿之孙、司马昭长子，西晋开国皇帝（晋武帝）。265年受魏禅建晋，280年发兵灭吴正式结束东汉末年以来近百年的分裂战乱实现全国统一，前期颁行占田制促成“太康之治”，晚年骄奢失察引致八王之乱。',
     quote: '天下始一，当与民休养于太康！'
@@ -305,11 +305,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 58, mind: 96, joy: 50, fame: 96, charm: 88, luck: 54 },
     talentNames: ['音律通神', '出口成章', '察言观色'],
-    wish: '善作青白眼、驾车走至穷途恸哭而返，醉酒两月避开司马昭联姻，留八十二首《咏怀诗》抒尽乱世孤愤。',
+    wish: '听说步兵营厨子酿的酒不错，让我去当个步兵校尉得了。',
     stageWishes: [
-      { ageYears: 18, stageLabel: '建安遗孤', wish: '三岁失父却苦读成才，听说步兵营厨子酿得好酒、存有三百斛酒，干脆主动求当步兵校尉！' },
-      { ageYears: 42, stageLabel: '大醉避婚', wish: '司马昭想替司马炎向我女儿求婚，我连喝六十天大醉不醒，叫媒人根本开不了口！' },
-      { ageYears: 50, stageLabel: '穷途痛哭', wish: '常独自驾牛车不辨方向走至无路之处放声恸哭，用青白眼看这虚伪险恶世道。' }
+      { ageYears: 18, stageLabel: '建安遗孤', wish: '这世道说话处处是陷阱，不如躲进书堆和琴声里清静。' },
+      { ageYears: 42, stageLabel: '大醉避婚', wish: '想来向我女儿提亲？那我先连醉两个月，看媒人怎么开口！' },
+      { ageYears: 50, stageLabel: '穷途痛哭', wish: '赶着牛车随便往前走，走到没路的地方痛快哭一场再掉头。' }
     ],
     bio: '字嗣宗，陈留尉氏人，“建安七子”阮瑀之子，“竹林七贤”精神领袖。才华横溢、极重真实性情，面对司马氏专权政局常以佯醉狂放、驾车“穷途之哭”及“青白眼”掩护真情保全性命，所著《咏怀》八十二首开中国政治抒情组诗高峰。',
     quote: '时无英雄，使竖子成名！'
@@ -329,11 +329,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 74, mind: 88, joy: 90, fame: 94, charm: 80, luck: 84 },
     talentNames: ['妙语解颐', '耐性绵长', '出口成章'],
-    wish: '常乘鹿车携一壶美酒、让人扛锄随行“死便埋我”，用狂放酒徒之姿在魏晋诛戮中保全高寿！',
+    wish: '天地本来就是我屋子，喝醉了脱掉衣裳算什么礼法？',
     stageWishes: [
-      { ageYears: 24, stageLabel: '沉默酒士', wish: '个子矮小容貌丑陋从不愿多嘴议政，唯有与阮籍嵇康碰杯时才展颜大笑。' },
-      { ageYears: 45, stageLabel: '醉写酒德颂', wish: '以“天地为栋宇，屋室为裈衣”反击礼法虚伪，一口饮尽五斗美酒依旧清醒傲世！' },
-      { ageYears: 72, stageLabel: '死便埋我', wish: '装醉装疯半辈子躲过政局惊涛骇浪，在战乱年代安然活到八十左右岁。' }
+      { ageYears: 24, stageLabel: '沉默酒士', wish: '少开口议论朝堂是非，跟阮籍嵇康凑一桌喝个痛快才舒服。' },
+      { ageYears: 45, stageLabel: '醉写酒德颂', wish: '五斗酒下肚刚醒过来，那些礼法君子唠叨个没完，真聒噪！' },
+      { ageYears: 72, stageLabel: '死便埋我', wish: '带上一壶酒坐鹿车出门，醉倒在哪儿就睡在哪儿，多自在。' }
     ],
     bio: '字伯伦，沛国人，魏晋“竹林七贤”之一。嗜酒放达、不拘礼法，常乘鹿车随携一壶酒并令人荷锸相随曰“死便埋我”，实则借酒避祸、佯狂保身。传世名篇《酒德颂》畅言“以天地为一朝，万期为须臾”，成为魏晋风度标志文本。',
     quote: '死便埋我！幕天席地，纵意所如！'
@@ -353,11 +353,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 68, mind: 96, joy: 68, fame: 96, charm: 88, luck: 80 },
     talentNames: ['察言观色', '审势布局', '舌灿莲花'],
-    wish: '“新亭对泣”力挽江南颓势，倾力辅佐司马睿渡江建东晋，团结南北世族护住衣冠南渡文明火种！',
+    wish: '这摊子刚过江，南北几家人都在闹别扭，我得挨个去哄圆了。',
     stageWishes: [
-      { ageYears: 31, stageLabel: '渡江谋国', wish: '劝琅琊王司马睿果断南下建康，在江东孤立无援之时四处联络江南顾陆大族！' },
-      { ageYears: 38, stageLabel: '新亭亮言', wish: '见南渡士大夫相对哭泣，变色大呼“当共戮力王室，克复神州，何至作楚囚相对！”' },
-      { ageYears: 58, stageLabel: '三朝镇物', wish: '历辅元、明、成三朝以宽和平衡南北矛盾，终保东晋在江南稳稳扎根百年。' }
+      { ageYears: 31, stageLabel: '渡江谋国', wish: '中原已经守不住了，得劝琅琊王赶紧过江，先稳住建康再说！' },
+      { ageYears: 38, stageLabel: '新亭亮言', wish: '大好江山摆在眼前，整天聚在亭子里抹眼泪有什么出息？' },
+      { ageYears: 58, stageLabel: '三朝镇物', wish: '朝堂上睁一只眼闭一只眼，只要大局不散，小事由他们去吧。' }
     ],
     bio: '字茂弘，琅琊临沂人，东晋开国丞相，“王与马，共天下”核心缔造者。永嘉南渡后扶助司马睿招抚江南本土士族与南迁侨姓，在“新亭对泣”中励勉士气，调和王敦、苏峻乱后危局，历仕三朝奠定东晋百余年偏安基业。',
     quote: '当共戮力王室，克复神州，何至作楚囚相对！'
@@ -377,11 +377,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 90, mind: 90, joy: 60, fame: 97, charm: 90, luck: 40 },
     talentNames: ['行远耐劳', '一呼百应', '百折不挠'],
-    wish: '年少与刘琨闻鸡起舞、渡江时击楫誓“不清中原而复济者，有如大江”，孤军收复黄河以南大片故土！',
+    wish: '不给我们粮饷兵器也照样北伐，大不了过江自己铸铁去！',
     stageWishes: [
-      { ageYears: 20, stageLabel: '闻鸡起舞', wish: '半夜听见荒鸡啼鸣立刻踢醒同床刘琨，借着月光在院子里舞剑立誓报效天下！' },
-      { ageYears: 47, stageLabel: '中流击楫', wish: '朝廷只给千人粮食和三千匹布也不推辞，渡长江拍桨立誓“不清中原不回江南！”' },
-      { ageYears: 54, stageLabel: '收复河南', wish: '白手冶铁铸兵器、感化流民坞堡，四年间把石勒大军挡在黄河以北、收复黄河以南故土！' }
+      { ageYears: 20, stageLabel: '闻鸡起舞', wish: '鸡叫头一遍了，快把刘琨踢醒，趁月色在院里舞两趟剑！' },
+      { ageYears: 47, stageLabel: '中流击楫', wish: '船都划到江心了，今儿不把中原清出来，这辈子别想再南归！' },
+      { ageYears: 54, stageLabel: '收复河南', wish: '眼看黄河以南快站稳脚跟了，朝廷这时候可别拖我后腿啊。' }
     ],
     bio: '字士稚，范阳遒县（今河北涞水）人，东晋杰出北伐军事统帅。少与刘琨“闻鸡起舞”，313年自募兵马渡江北伐，船至江心“中流击楫”立誓收复失地，在缺乏朝廷支援下收复黄河以南诸多州郡，后因朝廷派人掣肘忧愤病逝，豫州百姓哭之如丧考妣。',
     quote: '祖逖不能清中原而复济者，有如大江！'
@@ -401,11 +401,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 74, mind: 99, joy: 68, fame: 96, charm: 84, luck: 66 },
     talentNames: ['审势布局', '明察秋毫', '一呼百应'],
-    wish: '“扪虱而谈”震惊桓温而不肯南附，辅佐苻坚整肃豪强、十万大军平灭前燕，助前秦一统北方！',
+    wish: '乱世里找对一个肯听话的明主，比什么高官厚禄都强。',
     stageWishes: [
-      { ageYears: 28, stageLabel: '华山卖畚客', wish: '虽穷得只能卖畚箕度日，面对大权在握的桓温仍一边抓虱子一边傲然纵论天下大事！' },
-      { ageYears: 35, stageLabel: '整肃豪强', wish: '受苻坚三顾重用，上任十天便严惩不法氐族权贵二十余人，立下六合之内法纪清明！' },
-      { ageYears: 49, stageLabel: '临终谏坚', wish: '统一整个北方后弥留嘱咐苻坚：“晋虽处吴越，乃正朔相承，千万不可轻易兴兵伐晋！”' }
+      { ageYears: 28, stageLabel: '华山卖畚客', wish: '一边捉虱子一边跟桓温谈天下，他虽威风，却容不下真话。' },
+      { ageYears: 35, stageLabel: '整肃豪强', wish: '法度立不住，再多强兵也散；这帮骄横贵戚今天非办不可！' },
+      { ageYears: 49, stageLabel: '临终谏坚', wish: '北方刚安顿好，只盼天王千万忍住，别急着兴兵南下伐晋。' }
     ],
     bio: '字景略，北海剧县（今山东寿光）人，十六国时期前秦杰出政治家与军事家。曾隐居华阴“扪虱而谈”拒桓温之聘，后辅佐前秦天王苻坚锐意改革、打击豪强、劝课农桑并灭前燕统一北方，临终力劝苻坚不可伐晋，惜苻坚未从终致淝水惨败。',
     quote: '晋虽僻陋吴越，乃正朔相承。臣没之后，愿不以晋为图！'
@@ -425,11 +425,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 82, mind: 90, joy: 50, fame: 97, charm: 84, luck: 30 },
     talentNames: ['一呼百应', '审势布局', '察言观色'],
-    wish: '重用汉臣王猛统合胡汉一统北方盛极一时，却因仁慈放归降将并执意南伐导致淝水惨败国灭身死！',
+    wish: '只要人心能拢到一块儿，哪还分什么氐人、鲜卑还是汉人！',
     stageWishes: [
-      { ageYears: 19, stageLabel: '氐族英主', wish: '诛除暴君苻生登基即任用王猛，发誓让关中与北方各族都能过上耕读太平日子。' },
-      { ageYears: 38, stageLabel: '一统北方', wish: '西定前凉、东灭前燕、南取巴蜀，自长安通往西域丝路商队昼夜络绎不绝！' },
-      { ageYears: 45, stageLabel: '淝水风声', wish: '亲率号称百万大军南下却一溃千里，“风声鹤唳，草木皆兵”，始悔未听王猛临终忠言。' }
+      { ageYears: 19, stageLabel: '氐族英主', wish: '得把王景略请来坐镇，不然关中这一大摊子光靠武力可管不好。' },
+      { ageYears: 38, stageLabel: '一统北方', wish: '北方全归大秦了，待各族安居乐业，再往南看看那片江山。' },
+      { ageYears: 45, stageLabel: '淝水风声', wish: '怎么风里鹤叫都像晋兵追来了？早知今日，真该听景略的话啊！' }
     ],
     bio: '字永固，略阳临渭氐族人，十六国时期前秦最杰出君主。在位前期得王猛辅佐兴学劝农、破除民族隔阂，统一中国北方建立盛极一时的前秦帝国；383年不顾群臣劝阻执意南伐东晋而在淝水之战惨败，北方随即分裂，385年被姚苌缢杀。',
     quote: '今略计吾士卒，可得九十七万，投鞭于江，足断其流！'
@@ -449,11 +449,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'UR',
     attributes: { body: 98, mind: 96, joy: 62, fame: 99, charm: 90, luck: 80 },
     talentNames: ['爆发惊人', '审势布局', '胆大包天'],
-    wish: '卖草鞋的寒门孤儿从京口起兵平桓玄、灭南燕后秦、却月阵大破北魏铁骑，光复洛阳长安故都！',
+    wish: '穷小子织草鞋出身又如何，谁挡路就拿刀一路劈过去！',
     stageWishes: [
-      { ageYears: 20, stageLabel: '京口织履郎', wish: '家里穷得差点连婴儿时都活不下来，白天打柴织草鞋、夜里暗暗练好百战军阵本事！' },
-      { ageYears: 47, stageLabel: '灭燕平卢', wish: '灭南燕、讨桓玄、摆出却月阵大败北魏骑兵，把南朝兵锋一直推进到洛阳和长安！' },
-      { ageYears: 57, stageLabel: '建立刘宋', wish: '受禅登基仍穿粗布棉被不忘旧日木犁，只惜年事已高未及再度北伐便辞世。' }
+      { ageYears: 20, stageLabel: '京口织履郎', wish: '家里穷得连双好鞋都穿不上，先打柴挣点铜板，练好身手再说。' },
+      { ageYears: 47, stageLabel: '灭燕平卢', wish: '洛阳长安都摸到手里了，只恨后方不稳，不然还能往北走更远！' },
+      { ageYears: 57, stageLabel: '建立刘宋', wish: '宫里床褥太软睡不惯，还是把当年打仗那床粗布被搬进来吧。' }
     ],
     bio: '字德舆，小名寄奴，彭城人世居京口（今江苏镇江），南朝宋开国皇帝，“南朝第一帝”。出身极度贫寒，从北府军小兵崛起，以少胜多讨平桓玄与孙恩卢循起义，两次大规模北伐连灭南燕、后秦并大破北魏，收复洛阳长安，辛弃疾词赞“气吞万里如虎”。',
     quote: '金戈铁马，气吞万里如虎！'
@@ -473,11 +473,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 82, mind: 94, joy: 64, fame: 96, charm: 78, luck: 50 },
     talentNames: ['过目不忘', '出口成章', '音律通神'],
-    wish: '年轻时文武全才开创南朝少见的四十年文治繁华，晚年三次舍身同泰寺倾国礼佛终陷“侯景之乱”饿死台城！',
+    wish: '诗要写得响亮，朝政也要稳当，最好大家都能吃素向善少杀生。',
     stageWishes: [
-      { ageYears: 24, stageLabel: '竟陵八友', wish: '写得一手好诗赋、精研经史兼通兵法围棋，与沈约谢朓同游被时人目为全才俊杰。' },
-      { ageYears: 48, stageLabel: '天监盛世', wish: '立国建梁轻减赋役、广设五经馆，江南四十年不见大规模刀兵，一片“南朝四百八十寺”繁华！' },
-      { ageYears: 85, stageLabel: '台城叹亡', wish: '八十五岁高龄被侯景困在台城里，口渴求一口蜜水而不得，仰天“荷荷”两声辞世。' }
+      { ageYears: 24, stageLabel: '竟陵八友', wish: '和沈约他们整日吟诗下棋谈四声，这江南才子的日子真舒坦。' },
+      { ageYears: 48, stageLabel: '天监盛世', wish: '减点税赋多开几座学馆，江南这几十年总算没怎么打大仗了。' },
+      { ageYears: 85, stageLabel: '台城叹亡', wish: '喉咙干得像着了火，只想讨口蜜水润润嘴，竟连这也求不来么……' }
     ],
     bio: '字叔达，南兰陵人，南朝梁开国皇帝（梁武帝），中国历史上少见的高寿才子帝王（享年85岁，在位48年）。博学多才、创“四声”声律之学推动诗坛革新并促成萧统编《昭明文选》，前中期勤政兴教；晚年过度崇佛疏政且纳叛将侯景，致“侯景之乱”台城饿死。',
     quote: '自我得之，自我失之，亦复何恨！'
@@ -497,11 +497,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 92, mind: 86, joy: 50, fame: 98, charm: 100, luck: 22 },
     talentNames: ['爆发惊人', '一呼百应', '踏歌有节'],
-    wish: '因容貌俊美柔秀戴上狰狞假面冲锋，五百铁骑突围解金墉城重围谱就《兰陵王入阵曲》，终遭猜忌赐鸩而逝！',
+    wish: '打仗哪能靠一张白净脸吓人？戴上凶鬼面具，看谁敢挡路！',
     stageWishes: [
-      { ageYears: 18, stageLabel: '俊美宗室', wish: '生得比女子还要白皙清秀却要上战场冲杀，只好打造一副凶恶鬼面戴在脸上震慑敌人！' },
-      { ageYears: 23, stageLabel: '邙山突围', wish: '北周十万大军围死洛阳金墉城，率五百铁骑撕开敌阵直抵城门摘下面具，“我即兰陵王，来救尔等！”' },
-      { ageYears: 31, stageLabel: '自污求生', wish: '哪怕故意贪小财想让皇帝觉得自己没有大志，仍躲不过“家事”二字引来的一杯鸩酒。' }
+      { ageYears: 18, stageLabel: '俊美宗室', wish: '长得太秀气上阵总吃亏，找铁匠打一副狰狞鬼面具扣脸上！' },
+      { ageYears: 23, stageLabel: '邙山突围', wish: '城上弟兄看清楚了，把头盔摘下来，是我兰陵王来救你们了！' },
+      { ageYears: 31, stageLabel: '自污求生', wish: '故意贪点小财好叫主上放心，可这猜忌的眼神怎么还是躲不掉……' }
     ],
     bio: '名肃，字长恭，北齐文襄帝高澄第四子，受封兰陵王。文武兼备、音容绝美且极爱惜士卒（有甘瓜必分军士共食）；564年邙山之战亲率五百骑兵两度突破北周十万重围大捷，将士作《兰陵王入阵曲》传唱至今，后因功高威重遭北齐后主赐死，年仅32岁。',
     quote: '入阵太深，失利悔无所及，唯望诸君同破周军！'
@@ -521,11 +521,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 76, mind: 97, joy: 70, fame: 95, charm: 84, luck: 32 },
     talentNames: ['出口成章', '奇思妙想', '行远耐劳'],
-    wish: '穿起前后带活齿的“谢公屐”踏遍永嘉会稽青山绿水，写下“池塘生春草”开创中国山水诗派！',
+    wish: '朝堂上那群俗人看着就烦，不如穿双木屐进深山看日出去！',
     stageWishes: [
-      { ageYears: 20, stageLabel: '乌衣世家', wish: '身为谢玄亲孙天生傲骨，最厌恶官场蝇营狗苟，只想去浙东大好河山里找真诗句。' },
-      { ageYears: 38, stageLabel: '制谢公屐', wish: '发明了上山去前齿、下山去后齿的木屐，带着几百名家丁伐木开道只为看清深山日出！' },
-      { ageYears: 45, stageLabel: '山水诗祖', wish: '写出“池塘生春草，园柳变鸣禽”“云日相辉映，空水共澄鲜”，把真正大自然搬进诗歌里！' }
+      { ageYears: 20, stageLabel: '乌衣世家', wish: '生在谢家天生就有股傲气，偏不爱学别人低眉顺眼讨官做。' },
+      { ageYears: 38, stageLabel: '制谢公屐', wish: '木屐前齿卸了更好爬陡坡，今儿带上斧头开条新山路看看景！' },
+      { ageYears: 45, stageLabel: '山水诗祖', wish: '困了几天一句好诗憋不出，推窗看见池塘春草，句子自己跳出来了！' }
     ],
     bio: '东晋名将谢玄之孙，世称“谢康乐”，中国文学史上山水诗派真正奠基者。仕途受挫后纵情浙江永嘉、会稽山水，发明便捷登山木屐“谢公屐”，以精微写景开山水诗一代风气，对李白、王维、杜甫影响深远，晚年因傲世涉案被处死于广州。',
     quote: '池塘生春草，园柳变鸣禽。'
@@ -545,11 +545,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'UR',
     attributes: { body: 58, mind: 100, joy: 68, fame: 97, charm: 82, luck: 66 },
     talentNames: ['出口成章', '明察秋毫', '耐性绵长'],
-    wish: '家贫不婚依寺校经，耗十年写成五十篇体大思精的《文心雕龙》，拦在沈约马车前毛遂自荐震动文坛！',
+    wish: '别人写诗图热闹，我只想躲在寺里把写文章的门道捋个清清楚楚。',
     stageWishes: [
-      { ageYears: 20, stageLabel: '定林寺沙弥', wish: '父早亡贫寒娶不起亲，在钟山定林寺一边整理佛经一边思索古今文章到底为何而写。' },
-      { ageYears: 35, stageLabel: '拦车献书', wish: '写就五十篇《文心雕龙》却苦无门路，干脆假扮卖书小贩把书稿塞进文坛泰斗沈约马车里！' },
-      { ageYears: 52, stageLabel: '文心传世', wish: '看见沈约放在桌边反复阅读、赞为“深得文理”，此生著述之愿已无遗憾。' }
+      { ageYears: 20, stageLabel: '定林寺沙弥', wish: '家里穷得娶不起媳妇，倒好，整日守着满屋佛经正好静心琢磨文字。' },
+      { ageYears: 35, stageLabel: '拦车献书', wish: '书稿写完没人理，干脆扮成卖书小贩往沈约马车前塞过去再说！' },
+      { ageYears: 52, stageLabel: '文心传世', wish: '听说沈约把我的稿子一直摆在案头翻看，这十几年总算没白熬！' }
     ],
     bio: '字彦和，东莞莒县人世居京口（今江苏镇江），南朝杰出文学理论批评家。少孤贫笃志好学，长期居于钟山定林寺整理经藏，36岁左右完成中国古典文艺理论巅峰巨著《文心雕龙》五十篇，系统建立文学原理、文体与创作批评体系，并获沈约高度推重。',
     quote: '操千曲而后晓声，观千剑而后识器。'
@@ -569,11 +569,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'UR',
     attributes: { body: 66, mind: 100, joy: 76, fame: 98, charm: 90, luck: 62 },
     talentNames: ['通译四方', '过目不忘', '出口成章'],
-    wish: '被囚凉州十七年仍练就一身流利汉语，晚年在长安逍遥园组织三千僧众译出《金刚经》《法华经》传唱千载！',
+    wish: '把梵文经里的意思用最漂亮贴切的汉话说透，才不辜负这颗心。',
     stageWishes: [
-      { ageYears: 12, stageLabel: '龟兹神童', wish: '七岁出家日诵千偈，十二岁遍学印度西域大小乘佛法典籍，名动葱岭东西。' },
-      { ageYears: 45, stageLabel: '凉州十七载', wish: '被吕光扣留在凉州整整十七年无缘东去，趁这段漫长岁月把汉语文法词藻磨得炉火纯青！' },
-      { ageYears: 62, stageLabel: '长安译经', wish: '在长安逍遥园与僧肇等弟子口译三百余卷经典，临终誓“所译无谬，火化之后舌根不坏”！' }
+      { ageYears: 12, stageLabel: '龟兹神童', wish: '经卷里的弯弯绕绕越辩越亮堂，真想去东方看看大法师们怎么讲法。' },
+      { ageYears: 45, stageLabel: '凉州十七载', wish: '困在凉州十几年哪也去不了，正好把汉话的门道和韵味学个通透！' },
+      { ageYears: 62, stageLabel: '长安译经', wish: '若这一生所译经文不谬，烧化之后但愿这舌根不要坏才好。' }
     ],
     bio: '生于西域龟兹（今新疆库车），中国佛教四大译经家之首，深谙梵汉双语文学之神韵。历经凉州十七年幽留后于401年入长安，在姚兴支持下于逍遥园译出《金刚经》《妙法莲华经》《维摩诘经》等七十四部经典，其“信达雅”译文极大塑造了汉语佛教及哲学词汇。',
     quote: '一切有为法，如梦幻泡影，如露亦如电，应作如是观。'
@@ -594,11 +594,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 78, mind: 92, joy: 50, fame: 98, charm: 74, luck: 32 },
     talentNames: ['出口成章', '审势布局', '胆大包天'],
-    wish: '开凿纵贯南北五千里京杭大运河、首设进士科开启千年科举，却因急功好战三征高句丽耗尽民力江山覆灭。',
+    wish: '挖一条大河连起南北，再设新科选真才，才配得上我这大隋气派！',
     stageWishes: [
-      { ageYears: 20, stageLabel: '平陈统帅', wish: '统领五十一万隋军横渡长江灭南陈一统中国，在江南十年间折节读书写出《春江花月夜》先声。' },
-      { ageYears: 38, stageLabel: '贯通运河', wish: '力排众议征发民工贯通通济渠与永济渠连接五大水系、置进士科让寒门子弟也能做官！' },
-      { ageYears: 49, stageLabel: '江都叹镜', wish: '大业末年天下烽烟四起避居扬州，对镜摸着头颅长叹“好头颈，谁当斫之！”' }
+      { ageYears: 20, stageLabel: '平陈统帅', wish: '大军已经进了建康城，这江南春江月色，真叫人忍不住作几首新曲！' },
+      { ageYears: 38, stageLabel: '贯通运河', wish: '别管底下人怎么嘀咕，运河今年必须挖通，进士科也得办起来！' },
+      { ageYears: 49, stageLabel: '江都叹镜', wish: '外面烽烟四起也懒得理了，照着镜子摸摸脖子，好头颈，谁当斫之？' }
     ],
     bio: '隋文帝杨坚次子，604年登基。极具才华与宏大政治抱负，在位期间正式设立进士科确立科举制、下令开凿贯通南北的京杭大运河、营建东都洛阳并西巡河西召开万国博览会；然因连续大兴土木与三征高句丽远超民力，激起隋末民变在江都被杀。',
     quote: '功业欲垂万世，惜民力已尽，大势难回。'
@@ -618,11 +618,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 80, mind: 98, joy: 76, fame: 96, charm: 80, luck: 82 },
     talentNames: ['榫卯结构感', '机巧格算', '手巧心灵'],
-    wish: '在河北洨河首创“敞肩拱”结构建成安济桥（赵州桥），历经一千四百年洪水地震依然屹立如初！',
+    wish: '石匠手里的凿子虽笨，只要算准弧度，照样能搭出冲不垮的石头桥。',
     stageWishes: [
-      { ageYears: 20, stageLabel: '赵州石匠', wish: '看着洨河一到夏天暴涨就冲垮木桥，暗下决心要用纯石头造一座永远冲不垮的大桥！' },
-      { ageYears: 40, stageLabel: '巧创敞肩拱', wish: '在大圆拱肩上巧妙凿出四个小拱减轻重量又加快泄洪，“制造奇特，人不知其所以为”！' },
-      { ageYears: 62, stageLabel: '安济通车', wish: '抚摸着安济桥上雕龙石栏望见车马百姓稳稳渡过洨水，这辈子值了！' }
+      { ageYears: 20, stageLabel: '赵州石匠', wish: '一发大水木桥就冲散了，迟早要拿纯石头砌一座稳当桥过洨河！' },
+      { ageYears: 40, stageLabel: '巧创敞肩拱', wish: '大拱肩膀上再挖四个小孔，桥身轻了，发大水也能顺顺当当泄过去！' },
+      { ageYears: 62, stageLabel: '安济通车', wish: '看大车牲口稳稳当当从雕龙石栏中间走过去，这手艺没砸！' }
     ],
     bio: '隋代著名石匠与桥梁工程大师。公元595年至605年主持设计并建造河北赵县洨河上的安济桥（赵州桥），在世界桥梁史上首创“敞肩拱”（空腹式单孔圆弧石拱桥）设计，比欧洲同类桥梁早一千二百余年，历经千年洪水地震至今完好通行。',
     quote: '大拱肩上留四小孔，既轻桥身，又泄洪涛，可保千年不毁。'
@@ -642,11 +642,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 70, mind: 99, joy: 70, fame: 95, charm: 78, luck: 76 },
     talentNames: ['榫卯结构感', '机巧格算', '审势布局'],
-    wish: '二十七岁设计规整壮丽的棋盘式大兴城（唐长安），又造出可容纳百人的移动“观风行殿”奇技惊世！',
+    wish: '骑马打仗不是我的料，给我一把尺子和木料，能摆出整座城池。',
     stageWishes: [
-      { ageYears: 22, stageLabel: '将门书痴', wish: '虽出身鲜卑武将之家却不爱骑马打仗，整天躲在房间研究《周礼·考工记》与木工比例尺！' },
-      { ageYears: 28, stageLabel: '规划长安', wish: '一笔一尺画出坊市分明、中轴对称的一百零八坊大兴新城，成就此后盛唐长安世界都会格局！' },
-      { ageYears: 52, stageLabel: '观风行殿', wish: '亲手设计能拆装、下有轮轴拉动的巨大木结构移动行宫，让塞外突厥各部看得目瞪口呆！' }
+      { ageYears: 22, stageLabel: '将门书痴', wish: '家里非叫我舞刀弄枪，可我抱着《考工记》和木尺能蹲一整天！' },
+      { ageYears: 28, stageLabel: '规划长安', wish: '一百零八座坊市横平竖直画在纸上，往后大兴城就照这棋盘格局盖！' },
+      { ageYears: 52, stageLabel: '观风行殿', wish: '造座能拆能装、底下安着轮子拉着走的大木殿，叫突厥人开开眼！' }
     ],
     bio: '字安乐，代郡武川人，隋代最杰出的建筑学家与城市规划大师。582年受隋文帝委任主持规划建设新都大兴城（即后来唐朝长安城，奠定中国古代最大最规整都城范式），后又主持营建东都洛阳、开凿广通渠及设计“观风行殿”等大型机械建筑。',
     quote: '都城百八坊，纵横如棋盘，非此不足以容万邦来朝！'
@@ -666,11 +666,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 60, mind: 97, joy: 66, fame: 96, charm: 84, luck: 58 },
     talentNames: ['明察秋毫', '审势布局', '察言观色'],
-    wish: '秦王府十八学士之首，与房玄龄默契配合“房谋杜断”，果断决策助太宗稳立大唐贞观基业。',
+    wish: '遇事最怕左思右想拖泥带水，我看准了方向就得立刻拍板！',
     stageWishes: [
-      { ageYears: 22, stageLabel: '关中士子', wish: '隋末群雄并起时静察天下大势，识得秦王李世民绝非常人毅然投奔幕府！' },
-      { ageYears: 38, stageLabel: '房谋杜断', wish: '房玄龄善于筹谋千端，而我总能在众人犹豫时拍板定下最稳妥的决断！' },
-      { ageYears: 45, stageLabel: '临终嘱玄龄', wish: '虽年仅四十五便积劳重病不起，却对贞观选才“求真才勿滥进”放心托付给老友。' }
+      { ageYears: 22, stageLabel: '关中士子', wish: '整日跟朋友清谈有什么用，真有事的时候还得拿得起主意才行。' },
+      { ageYears: 38, stageLabel: '房谋杜断', wish: '玄龄点子多得像泉水，轮到拿主意的时候，还是得我替他一锤定音。' },
+      { ageYears: 45, stageLabel: '临终嘱玄龄', wish: '身子怕是撑不住了，选官宁可少一点也要挑真材实料，千万别糊弄。' }
     ],
     bio: '字克明，京兆杜陵人，唐太宗李世民核心辅政大臣，位列凌烟阁二十四功臣第三。秦王府时期为“十八学士”之首，与房玄龄共同参决军国机务，房善谋而杜善断，并称“房谋杜断”，贞观初任兵部尚书、尚书右仆射，主持选官制度，早逝令太宗痛惜流涕。',
     quote: '玄龄善谋，如晦能断；二人同心，可安大唐！'
@@ -690,11 +690,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 72, mind: 96, joy: 56, fame: 96, charm: 78, luck: 52 },
     talentNames: ['审势布局', '明察秋毫', '察言观色'],
-    wish: '自布衣伴李世民定鼎天下位列凌烟阁第一，后领衔修成中华法系典范《唐律疏议》，终因反对武后遭贬而逝。',
+    wish: '帮着把江山稳住，再把大唐律法一条条定清楚，才算长久之计。',
     stageWishes: [
-      { ageYears: 23, stageLabel: '布衣密友', wish: '早年便与李世民相识相知更成至亲，发誓倾尽一切助力开创清明盛世。' },
-      { ageYears: 49, stageLabel: '凌烟阁首', wish: '以文武功勋位列凌烟阁第一功臣，却主动避让相权以免外戚专政遭议。' },
-      { ageYears: 59, stageLabel: '编定唐律', wish: '领衔编定严谨宽简的《唐律疏议》，哪怕因反对废王立武遭流放黔州亦坚守臣节。' }
+      { ageYears: 23, stageLabel: '布衣密友', wish: '打从少时就认准世民这人，拼了这身力气也要扶他干番大事。' },
+      { ageYears: 49, stageLabel: '凌烟阁首', wish: '功劳摆在第一太打眼了，该让的权势趁早让出去，免得招人忌惮。' },
+      { ageYears: 59, stageLabel: '编定唐律', wish: '修律法讲究宽简明白，至于立谁为后这种大节，我死也不能松口。' }
     ],
     bio: '字辅机，河南洛阳人，唐太宗文德皇后（长孙皇后）长兄，唐太宗布衣挚友与第一功臣。参与玄武门之变谋划，位居凌烟阁二十四功臣之首；唐高宗初年主持编撰中国现存最早最完整封建法典《唐律疏议》，后因反对立武则天为后遭流放自缢。',
     quote: '法者，天下之平也；德礼为政教之本，刑罚为政教之用。'
@@ -714,11 +714,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 62, mind: 95, joy: 54, fame: 96, charm: 84, luck: 38 },
     talentNames: ['笔走龙蛇', '明察秋毫', '百折不挠'],
-    wish: '写就《雁塔圣教序》宽博瘦劲一派书法新气象，又为守顾命重托在金殿上叩头流血力谏不屈！',
+    wish: '字要写得清瘦挺拔有骨气，说话做官也一样，半寸弯不得。',
     stageWishes: [
-      { ageYears: 24, stageLabel: '钱塘书生', wish: '遍临王羲之真迹又吸取北魏碑刻刚健，写出独步初唐的《伊阙佛龛碑》。' },
-      { ageYears: 56, stageLabel: '书圣教序', wish: '替玄奘法师书就《大唐三藏圣教序》碑石，笔法宛如瑶台青琐、风骨自现！' },
-      { ageYears: 59, stageLabel: '叩血死谏', wish: '太宗临终将幼帝托付于我，哪怕被武后连续贬到爱州荒僻之地死于贬所也绝不改口！' }
+      { ageYears: 24, stageLabel: '钱塘书生', wish: '把二王的灵秀和北碑的硬朗揉到一块儿，这字才算立得住！' },
+      { ageYears: 56, stageLabel: '书圣教序', wish: '替玄奘法师写这篇序碑，一笔一画都得透出清雅筋骨来。' },
+      { ageYears: 59, stageLabel: '叩血死谏', wish: '先帝临终把新君托给了我，哪怕被贬到天涯海角也绝不改口！' }
     ],
     bio: '字登善，杭州钱塘人，初唐著名政治家与“初唐四大书法家”之一。书法融合欧虞之长开唐代楷书新风，传世名作有《雁塔圣教序》《孟法师碑》等；受唐太宗遗诏辅佐高宗，因坚决反对废王皇后立武则天连续被贬岭南爱州，病逝贬所。',
     quote: '还陛下此笏，归老田里，亦不敢负先帝顾命之托！'
@@ -738,11 +738,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 94, mind: 92, joy: 62, fame: 95, charm: 80, luck: 80 },
     talentNames: ['爆发惊人', '行远耐劳', '审势布局'],
-    wish: '风雪夜跨千里一战灭西突厥生擒沙钵罗、渡海平百济、翻越葱岭大破吐蕃，将大唐疆域推至中亚！',
+    wish: '别人怕风雪绕路，我偏要趁天寒地冻一口气奔过去抓敌首！',
     stageWishes: [
-      { ageYears: 20, stageLabel: '冀州骁将', wish: '十五岁便随父斩贼护卫乡里，跟着李靖冒着浓雾突袭东突厥颉利可汗大帐！' },
-      { ageYears: 65, stageLabel: '大雪灭突厥', wish: '六十五岁白发披甲仍领兵冒着两尺大雪日夜奔袭二百里，一举生擒西突厥沙钵罗可汗！' },
-      { ageYears: 69, stageLabel: '东定百济', wish: '前后亲手灭掉西突厥、百济、思结三国，让大唐天可汗旗帜直抵咸海与海东！' }
+      { ageYears: 20, stageLabel: '冀州骁将', wish: '乡里匪徒这么猖狂，今天我替父老带头冲出去把他们撵散！' },
+      { ageYears: 65, stageLabel: '大雪灭突厥', wish: '两尺厚的大雪又怎样？敌军正躲在帐篷里烤火，正是奇袭的好时候！' },
+      { ageYears: 69, stageLabel: '东定百济', wish: '翻过葱岭又渡大海，只要皇上点兵，这身老骨头还能再打几场！' }
     ],
     bio: '名烈，字定方，冀州武邑人，唐朝初年功勋卓著的军事统帅。早年随李靖夜袭灭东突厥，六十余岁后老当益壮连任大军主帅，前后击灭西突厥、葱岭叛部与朝鲜半岛百济三国（皆生擒其主），极大地拓展了盛唐西域与东亚版图。',
     quote: '天兵乘雪而下，正是贼众解甲忘备之时，岂可止步！'
@@ -762,11 +762,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 98, mind: 88, joy: 66, fame: 98, charm: 90, luck: 72 },
     talentNames: ['天生神力', '爆发惊人', '胆大包天'],
-    wish: '寒门农夫穿白袍单骑冲阵让太宗遥望惊问，“将军三箭定天山，壮士长歌入汉关”！',
+    wish: '穿件白袍冲在最前头，叫万军丛里的皇上一眼就能看见我！',
     stageWishes: [
-      { ageYears: 28, stageLabel: '河东农夫', wish: '听从妻子柳氏相劝放弃种地穿起一身显眼白袍投军东征，“富贵还须少壮时”！' },
-      { ageYears: 48, stageLabel: '三箭定天山', wish: '在天山面对铁勒十余万铁骑挑战，连发三枝响箭接连射杀三名敌军骁将震慑降敌！' },
-      { ageYears: 68, stageLabel: '白首脱盔', wish: '六十八岁再守云州面对突厥大军，摘下头盔喊一声“吾乃薛仁贵”吓退敌阵！' }
+      { ageYears: 28, stageLabel: '河东农夫', wish: '老婆说得对，守着几亩薄田能有啥出息？换上白袍从军去！' },
+      { ageYears: 48, stageLabel: '三箭定天山', wish: '对岸冲过来十万骑兵怕什么？先拉满弓放三箭射落他三个头马！' },
+      { ageYears: 68, stageLabel: '白首脱盔', wish: '突厥人真以为我死了？把头盔摘下来叫他们瞧瞧老夫这张脸！' }
     ],
     bio: '名礼，字仁贵，绛州龙门（今山西河津）人，唐初传奇名将。农家出身，应募东征高句丽时着白衣冲阵崭露头角；后大破契丹、三箭定天山降服铁勒十余万众，并平定高句丽重镇，晚年脱盔示面令突厥军骇退，传奇故事家喻户晓。',
     quote: '将军三箭定天山，壮士长歌入汉关！'
@@ -786,11 +786,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 84, mind: 96, joy: 66, fame: 96, charm: 84, luck: 86 },
     talentNames: ['审势布局', '察言观色', '耐性绵长'],
-    wish: '“无事则守法，用兵则必全胜”，既能七十四岁渡鸭绿江灭高句丽，又主修了世界首部国家药典《唐本草》！',
+    wish: '打仗求稳不贪功，天下药草也得趁太平时候好好编一本清楚账。',
     stageWishes: [
-      { ageYears: 20, stageLabel: '瓦岗奇才', wish: '随翟让李密起兵却不贪私财，待李密降唐后坚持“上表献籍”请旧主先归以全大义！' },
-      { ageYears: 58, stageLabel: '主修本草', wish: '主持编纂国家官方药典《新修本草》（唐本草），比欧洲最早药典早了八百多年！' },
-      { ageYears: 74, stageLabel: '东灭高句丽', wish: '七十四岁高龄亲自率军越过辽东寒风攻克平壤，终于了却太宗生前未能完成的宿愿！' }
+      { ageYears: 20, stageLabel: '瓦岗奇才', wish: '城池户籍都先交回给旧主李密再上表归唐，做人得讲个先后大义。' },
+      { ageYears: 58, stageLabel: '主修本草', wish: '各地大夫开的药方五花八门，该由朝廷牵头编一本准谱的药书了。' },
+      { ageYears: 74, stageLabel: '东灭高句丽', wish: '辽东这仗拖了半辈子，趁这把老骨头还能骑马，必须打进平壤！' }
     ],
     bio: '原名徐世勣，字懋功，唐高祖赐姓李，后世称徐茂公。初随瓦岗军，归唐后历仕高祖、太宗、高宗三朝，与李靖同为大唐开疆柱石，北平东突厥、薛延陀，74岁仍帅军一举灭高句丽；同时领衔主修了世界上第一部由国家颁行的药典《新修本草》。',
     quote: '我用兵从未失算，临敌全在必胜，有功从不争己名！'
@@ -810,11 +810,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 64, mind: 95, joy: 42, fame: 96, charm: 82, luck: 32 },
     talentNames: ['出口成章', '胆大包天', '奇思妙想'],
-    wish: '碎琴长安市集一举惊动文坛，力扫六朝靡丽文风提倡汉魏风骨，留千古绝唱“念天地之悠悠，独怆然而涕下”！',
+    wish: '那些软绵绵的艳诗看腻了，文章诗句总得有点风骨气概才像样！',
     stageWishes: [
-      { ageYears: 18, stageLabel: '梓州浪子', wish: '原本是个好打猎斗鸡的富家公子，忽在乡校猛醒散财苦读，几年间通晓经史百家！' },
-      { ageYears: 24, stageLabel: '长安碎琴', wish: '在长安花一百万钱买下胡琴当众摔碎只为请大家读我百篇诗文，一日之内名满京师！' },
-      { ageYears: 37, stageLabel: '幽州高台', wish: '随军北征却苦谏不用，独登燕昭王黄金台旧址唱出“前不见古人，后不见来者”！' }
+      { ageYears: 18, stageLabel: '梓州浪子', wish: '天天斗鸡打猎混日子没意思，把剑收起来，闭门啃透经史百家！' },
+      { ageYears: 24, stageLabel: '长安碎琴', wish: '花一百万钱买把胡琴当街摔碎，谁要听曲儿？请看我写的这百篇诗！' },
+      { ageYears: 37, stageLabel: '幽州高台', wish: '站在幽州台上风吹得眼眶发酸，满腹话没处说，天地真是空旷啊。' }
     ],
     bio: '字伯玉，梓州射洪人，初唐诗文革新关键人物。极力反对齐梁以来浮艳绮靡文风，倡“汉魏风骨”与“兴寄”并重，为盛唐诗歌高潮鸣锣开道；其《感遇》诗三十八首与《登幽州台歌》气象雄浑苍凉，后世韩愈、杜甫、白居易皆深敬之。',
     quote: '前不见古人，后不见来者。念天地之悠悠，独怆然而涕下！'
@@ -834,11 +834,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 66, mind: 96, joy: 58, fame: 97, charm: 90, luck: 56 },
     talentNames: ['出口成章', '明察秋毫', '榫卯结构感'],
-    wish: '主持开凿梅关古道打通岭南与中原咽喉、献《千秋金鉴录》劝谏明皇，一眼看穿安禄山狼子野心却难挽狂澜！',
+    wish: '把岭南的路修通，朝堂上该说的话直说，哪怕不招人待见也无妨。',
     stageWishes: [
-      { ageYears: 20, stageLabel: '曲江才子', wish: '虽生在岭南偏远之地却凭七岁能文考入长安，要为南国士子争一口气。' },
-      { ageYears: 38, stageLabel: '开凿梅关', wish: '翻越大庾岭实地踏勘，主持凿通险峻梅关古道，让岭南百越从此车马畅通直连中原！' },
-      { ageYears: 58, stageLabel: '慧眼识奸', wish: '坚决要求按军法斩杀败军胡将安禄山却遭李林甫挤兑罢相，退居荆州写出“海上生明月，天涯共此时”。' }
+      { ageYears: 20, stageLabel: '曲江才子', wish: '谁说岭南偏远没人才？偏要进长安考出个名堂给他们看看！' },
+      { ageYears: 38, stageLabel: '开凿梅关', wish: '大庾岭石头太险，趁早把梅关凿通，南来北往的挑夫就少吃多少苦。' },
+      { ageYears: 58, stageLabel: '慧眼识奸', wish: '安禄山这胡将狼子野心按军法早该斩了，皇上怎么就是不肯信呢？' }
     ],
     bio: '字子寿，韶州曲江（今广东韶关）人，唐玄宗开元后期贤相、著名诗人。主持开凿梅关驿道极大促进岭南经济文化融入中原；任相期间以刚直敢言著称，曾力劝杀安禄山并多次规谏玄宗不可贪功轻信奸佞，为唐代“开元最后一位名相”，《望月怀远》传诵千古。',
     quote: '海上生明月，天涯共此时。'
@@ -858,11 +858,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 80, mind: 93, joy: 62, fame: 95, charm: 82, luck: 76 },
     talentNames: ['出口成章', '审势布局', '耐性绵长'],
-    wish: '落魄半生五十方仕，以铁血悲歌写就《燕歌行》，乱世出任节度使平叛安史建功成“唯一封侯诗人”！',
+    wish: '五十岁前混得落魄又怎样？遇上真乱世，照样提刀上马定风波！',
     stageWishes: [
-      { ageYears: 26, stageLabel: '梁宋游侠', wish: '穷困潦倒在汴梁宋州一带流浪行乞耕田，还好遇上李白杜甫两位好弟兄一起登高醉酒。' },
-      { ageYears: 36, stageLabel: '写出燕歌行', wish: '目睹边关将领贪功与战士白骨雪原，“战士军前半死生，美人帐下犹歌舞”字字如铁！' },
-      { ageYears: 58, stageLabel: '剑南封侯', wish: '安史之乱平叛有功官至剑南西川节度使、封渤海县侯，莫愁前路无知己！' }
+      { ageYears: 26, stageLabel: '梁宋游侠', wish: '口袋空得叮当响又怎样，腰里这把剑、手里这壶酒，照样走遍梁宋！' },
+      { ageYears: 36, stageLabel: '写出燕歌行', wish: '将军帐里歌舞正欢，外头雪地里小兵冻得直抖，这诗不写对不起人！' },
+      { ageYears: 58, stageLabel: '剑南封侯', wish: '年轻时吹的牛总算没全落空，这身甲胄穿上去还算合身！' }
     ],
     bio: '字达夫，渤海蓨（今河北景县）人，盛唐边塞诗派代表诗人（与岑参并称“高岑”），亦是唐代诗人中少有的功业封侯者。早年潦倒游历蓟北梁宋，四十六岁始中举入仕，安史之乱后历任淮南、剑南西川节度使并封渤海县侯，代表作《燕歌行》《别董大》雄浑悲壮。',
     quote: '莫愁前路无知己，天下谁人不识君！'
@@ -882,11 +882,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 74, mind: 95, joy: 68, fame: 96, charm: 84, luck: 54 },
     talentNames: ['出口成章', '不畏寒暑', '奇思妙想'],
-    wish: '两度出塞奔赴天山安西幕府十余载，把大漠狂风轮台飞雪写成最瑰丽奇拔的盛唐边塞诗章！',
+    wish: '待在京城案头闷得慌，不如背上行囊去天山看风雪大漠！',
     stageWishes: [
-      { ageYears: 18, stageLabel: '嵩山苦读生', wish: '九岁丧父躲在河南嵩山苦读群书，立誓不靠祖上宰相荫庇，自己考进士闯西域！' },
-      { ageYears: 39, stageLabel: '天山咏雪', wish: '在北庭轮台冰天雪地送别战友，脱口吟出“忽如一夜春风来，千树万树梨花开”！' },
-      { ageYears: 52, stageLabel: '嘉州刺史', wish: '在蜀中与老友杜甫隔空唱和，纵然乱世漂泊客死成都，丝路风雪早已定格诗篇。' }
+      { ageYears: 18, stageLabel: '嵩山苦读生', wish: '不沾家里半点余荫，躲进嵩山里啃十年书，自己考个功名闯西域！' },
+      { ageYears: 39, stageLabel: '天山咏雪', wish: '一觉醒来帐篷外头白茫茫一片，这胡天八月飞雪，倒像开满梨花！' },
+      { ageYears: 52, stageLabel: '嘉州刺史', wish: '在蜀中收着杜甫寄来的诗，喝口老酒，塞外那些风雪好像就在眼前。' }
     ],
     bio: '南阳人，盛唐最负盛名的边塞诗人，与高适并称“高岑”。两度出任安西、北庭节度使幕府掌书记与判官，深入天山火山轮台等西域前线，将壮阔奇伟的塞外风物与报国豪情熔铸一炉，《白雪歌送武判官归京》《走马川行》千古绝唱。',
     quote: '忽如一夜春风来，千树万树梨花开。'
@@ -906,11 +906,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 68, mind: 96, joy: 66, fame: 97, charm: 86, luck: 38 },
     talentNames: ['出口成章', '音律通神', '妙语解颐'],
-    wish: '写出“秦时明月汉时关”“黄沙百战穿金甲”震动梨园旗亭画壁，获尊盛唐“诗家夫子”与七绝圣手！',
+    wish: '只要写出几首唱遍长安酒楼的七言绝句，官被贬几回又算什么？',
     stageWishes: [
-      { ageYears: 24, stageLabel: '松山苦读生', wish: '曾在嵩山修道读书，偏偏满腔盛唐少年热血，一定要写出比前人更响亮的七言绝句！' },
-      { ageYears: 36, stageLabel: '旗亭画壁', wish: '跟高适王之涣在长安酒楼赌歌伎唱谁的诗，结果歌女连唱三首都是我写的，赢得满堂喝彩！' },
-      { ageYears: 45, stageLabel: '芙蓉楼送别', wish: '一再被贬龙标岭南仍不改清白本色，“洛阳亲友如相问，一片冰心在玉壶”！' }
+      { ageYears: 24, stageLabel: '松山苦读生', wish: '满腔热血压不住，就要拿最响亮干净的七个字一句写尽边关月色！' },
+      { ageYears: 36, stageLabel: '旗亭画壁', wish: '坐酒楼里跟高适王之涣打赌，听见歌女一连唱出我三首诗，痛快！' },
+      { ageYears: 45, stageLabel: '芙蓉楼送别', wish: '洛阳老友要是问起，就说我这颗心清白着呢，像玉壶里的冰。' }
     ],
     bio: '字少伯，京兆长安人，盛唐最杰出的七言绝句大师，被尊为“七绝圣手”“诗家夫子”。其边塞绝句如《出塞》《从军行》雄壮高远，送别闺怨诗亦情韵深长，旗亭画壁典故可见其诗作在盛唐歌坛传唱之广，安史之乱返乡途中遭闾丘晓嫉杀。',
     quote: '但使龙城飞将在，不教胡马度阴山！'
@@ -930,11 +930,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 78, mind: 92, joy: 76, fame: 97, charm: 86, luck: 62 },
     talentNames: ['出口成章', '胆大包天', '音律通神'],
-    wish: '全集虽仅存六首诗却首首压卷，“欲穷千里目，更上一层楼”与“黄河远上白云间”传唱千年不衰！',
+    wish: '诗不在多，写出一两首能让酒楼歌女压轴唱完的绝句就够吹一辈子！',
     stageWishes: [
-      { ageYears: 22, stageLabel: '豪侠清官', wish: '年轻时击剑放歌、不拘小节，当县尉被人冤枉干脆拂袖辞官周游大河南北十五年！' },
-      { ageYears: 36, stageLabel: '登鹳雀楼', wish: '站在蒲州鹳雀楼上看着白日西沉黄河奔流向海，吟出“欲穷千里目，更上一层楼”！' },
-      { ageYears: 48, stageLabel: '凉州绝唱', wish: '旗亭里最红的歌女果然最后压轴唱出我的《凉州词》“春风不度玉门关”，够畅快！' }
+      { ageYears: 22, stageLabel: '豪侠清官', wish: '被人冤枉还伺候什么破县令？甩袖子走人，去黄河边游山玩水！' },
+      { ageYears: 36, stageLabel: '登鹳雀楼', wish: '站在鹳雀楼顶看着落日滚进河里，总忍不住想再往高处爬一层看看！' },
+      { ageYears: 48, stageLabel: '凉州绝唱', wish: '前头唱了那么多首，最后最红那位歌女到底还是唱了我的凉州词！' }
     ],
     bio: '字季凌，并州太原人，盛唐著名诗人。性情豪迈倜傥、曾漫游西北十五载，生前诗作极受乐工歌女推崇，《全唐诗》虽仅存其诗六首，但《登鹳雀楼》与《凉州词》（“黄河远上白云间”）皆列千古第一等绝唱，可谓“以少胜多”诗坛奇迹。',
     quote: '欲穷千里目，更上一层楼。'
@@ -954,11 +954,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 54, mind: 94, joy: 50, fame: 96, charm: 76, luck: 44 },
     talentNames: ['耐性绵长', '出口成章', '百折不挠'],
-    wish: '四十六岁方考中进士高呼“春风得意马蹄疾”，为报老母缝衣之恩写下千古至孝名篇《游子吟》！',
+    wish: '字句要磨到自己心口发酸才算好，做人也最念老娘灯下缝衣的手。',
     stageWishes: [
-      { ageYears: 24, stageLabel: '嵩山清贫', wish: '五十岁前隐居苦吟几乎挨饿度日，仍与韩愈忘年深交、字字锤炼诗句。' },
-      { ageYears: 46, stageLabel: '老来及第', wish: '考了多次终于在四十六岁高中进士，骑着快马穿行长安花市放声大呼“一日看尽长安花”！' },
-      { ageYears: 50, stageLabel: '游子思母', wish: '在溧阳做小官接来老母亲奉养，想起临行密密缝衣的情景写下“谁言寸草心，报得三春晖”。' }
+      { ageYears: 24, stageLabel: '嵩山清贫', wish: '锅里快揭不开盖了，点起灯继续改这联诗，没写顺心死也不睡！' },
+      { ageYears: 46, stageLabel: '老来及第', wish: '考了半辈子总算及第了！骑马逛遍长安花街，今儿真是春风得意！' },
+      { ageYears: 50, stageLabel: '游子思母', wish: '接老娘来溧阳住进官舍，翻出当年缝的棉袄，眼泪一下就止不住。' }
     ],
     bio: '字东野，湖州武康（今浙江德清）人，中唐著名苦吟诗人，人称“诗囚”，与贾岛并称“郊寒岛瘦”。前半生屡试不第贫居苦吟，46岁始登进士第，任溧阳尉时写就传诵全球华人的母爱名诗《游子吟》，“春风得意”“一日看尽长安花”皆出其笔。',
     quote: '谁言寸草心，报得三春晖。'
@@ -978,11 +978,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 56, mind: 92, joy: 56, fame: 95, charm: 72, luck: 42 },
     talentNames: ['耐性绵长', '心无旁骛', '奇思妙想'],
-    wish: '曾出家法名无本，骑驴长安城苦思“僧推月下门”还是“僧敲月下门”撞翻韩愈仪仗，创造汉语“推敲”一词！',
+    wish: '为了一个字能琢磨整整三年，撞上京兆尹的马车我也顾不上！',
     stageWishes: [
-      { ageYears: 25, stageLabel: '无本诗僧', wish: '少时贫寒出家当和尚却把每一丝心思全放在琢磨五言律诗那两个字眼里。' },
-      { ageYears: 33, stageLabel: '街心推敲', wish: '骑着瘦驴反复比划“推”还是“敲”字一头撞进京兆尹韩愈马队，没想到大文学家反而帮我定下“敲”字！' },
-      { ageYears: 58, stageLabel: '祭诗大年夜', wish: '每年除夕摆一桌酒菜对着自己一年写下的诗稿拜祭一番，苦吟一生死亦无悔。' }
+      { ageYears: 25, stageLabel: '无本诗僧', wish: '敲完木鱼躲在禅房里改诗，偏觉得“推”字软了点，还是“敲”响亮？' },
+      { ageYears: 33, stageLabel: '街心推敲', wish: '骑驴比划“推”还是“敲”，撞上韩公马队，他倒帮我挑了“敲”字！' },
+      { ageYears: 58, stageLabel: '祭诗大年夜', wish: '大年夜摆上酒肉，先给今年写下的这叠诗稿鞠一躬，全凭你们陪我了。' }
     ],
     bio: '字浪仙，范阳（今北京房山）人，中唐苦吟派代表诗人。早年曾出家为僧名无本，受韩愈赏识还俗赴举；其炼字极其严苛，“两句三年得，一吟双泪流”，因街上思索“僧推/敲月下门”冲撞韩愈而留下千古词语“推敲”。',
     quote: '两句三年得，一吟双泪流。'
@@ -1002,11 +1002,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 64, mind: 95, joy: 58, fame: 95, charm: 84, luck: 56 },
     talentNames: ['出口成章', '明察秋毫', '娓娓道来'],
-    wish: '与白居易发起新乐府运动倡“文章合为时而著”，写下绝美悼亡句“曾经沧海难为水，除却巫山不是云”！',
+    wish: '写诗就要像讲家常话一样痛快，写出百姓眼泪，才算真文章！',
     stageWishes: [
-      { ageYears: 20, stageLabel: '洛阳寒儒', wish: '幼年丧父靠母亲用芦苇在地上教字，十五岁便中明经及第誓要革除时弊。' },
-      { ageYears: 30, stageLabel: '元白齐名', wish: '和白居易互通长诗筒写信，用《连昌宫词》写出安史前后民生沧桑，连皇帝宫女都争相传抄。' },
-      { ageYears: 33, stageLabel: '离思悼亡', wish: '结发妻子韦丛二十七岁病逝后痛彻心扉，“曾经沧海难为水”成为千古情深绝响。' }
+      { ageYears: 20, stageLabel: '洛阳寒儒', wish: '从小靠母亲拿芦苇在地上教字，这口书生意气断不能输给权贵！' },
+      { ageYears: 30, stageLabel: '元白齐名', wish: '把新诗装进竹筒寄给乐天，听说长安宫女也在传唱咱们写的词！' },
+      { ageYears: 33, stageLabel: '离思悼亡', wish: '韦丛走后屋里冷清极了，往后再看谁家云水，都觉得少了那份颜色。' }
     ],
     bio: '字微之，洛阳人，唐代著名诗人、传奇作家与政治人物。与白居易同倡新乐府运动，世称“元白”，诗风浅切流畅、深切反映社会现实；所作唐传奇《莺莺传》成为后世《西厢记》蓝本，悼亡诗《离思》“曾经沧海难为水，除却巫山不是云”传世不朽。',
     quote: '曾经沧海难为水，除却巫山不是云。'
@@ -1026,11 +1026,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 62, mind: 95, joy: 60, fame: 95, charm: 74, luck: 38 },
     talentNames: ['出口成章', '音律通神', '奇思妙想'],
-    wish: '考场八叉手即成八韵赋号“温八叉”，以《菩萨蛮》奠定花间词宗地位，“鸡声茅店月，人迹板桥霜”字字如画！',
+    wish: '写赋考官嫌我太狂，我倒爱替丝竹酒席填几首艳丽小词解闷。',
     stageWishes: [
-      { ageYears: 24, stageLabel: '八叉奇才', wish: '在考场写完自己文章顺手替旁边好几个紧张发抖的考生代写，八叉手就能交出八韵美文！' },
-      { ageYears: 38, stageLabel: '商山早行', wish: '早起冒霜赶路赴方城任小官，把“鸡声茅店月，人迹板桥霜”写尽游子天涯孤寂。' },
-      { ageYears: 48, stageLabel: '花间开宗', wish: '借歌妓丝竹谱写出艳丽深沉的小令《菩萨蛮》，正式把词体推向中国文学独立大雅之堂！' }
+      { ageYears: 24, stageLabel: '八叉奇才', wish: '考场这么安静真无聊，八叉手写完自己卷子，顺便帮邻座写两首！' },
+      { ageYears: 38, stageLabel: '商山早行', wish: '天没亮就顶着板桥寒霜赶路，听见鸡叫抬头望月，孤单得紧。' },
+      { ageYears: 48, stageLabel: '花间开宗', wish: '填词这事别瞧不起，丝竹管弦里的深情浓艳，偏能唱进人心坎里去。' }
     ],
     bio: '原名岐，字飞卿，太原祁县人，晚唐杰出诗人、词人，后世尊为“花间派”鼻祖（与李商隐齐名“温李”）。精通音律、才思极敏号“温八叉”，其《商山早行》与多首《菩萨蛮》词风秾艳深婉，真正开启文人大量依声填词的新时代。',
     quote: '鸡声茅店月，人迹板桥霜。'
@@ -1050,11 +1050,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 84, mind: 94, joy: 92, fame: 97, charm: 92, luck: 86 },
     talentNames: ['妙语解颐', '出口成章', '笔走龙蛇'],
-    wish: '长安城中解下金龟换酒请“谪仙人”李白痛饮，八十六岁高龄辞官返乡写下“少小离家老大回”！',
+    wish: '活到八十多岁照样痛快喝酒结交少年郎，回了老家还要逗小孩玩！',
     stageWishes: [
-      { ageYears: 36, stageLabel: '越州状元', wish: '浙江省有史记载最早的进士状元之一，喝酒赋诗绝不装严肃，人越老心越像少年！' },
-      { ageYears: 83, stageLabel: '金龟换酒', wish: '八十多岁读了蜀中年轻人李白的《蜀道难》拍案大惊，直接解下御赐金龟袋典当换酒请客！' },
-      { ageYears: 85, stageLabel: '回乡偶书', wish: '玄宗亲赋诗送别还乡，回到镜湖边听见村里小娃笑着问“客从何处来”，随手写出千古《回乡偶书》！' }
+      { ageYears: 36, stageLabel: '越州状元', wish: '中了状元又怎样？照样敞开衣襟喝酒大笑，谁爱板着脸谁去装！' },
+      { ageYears: 83, stageLabel: '金龟换酒', wish: '李白这小伙子诗写得像神仙！把我的金龟拿去当了，今晚痛饮！' },
+      { ageYears: 85, stageLabel: '回乡偶书', wish: '刚回镜湖边，村里小娃笑着问我是哪来的客，这乡音我可没忘啊！' }
     ],
     bio: '字季真，越州永兴（今浙江萧山）人，盛唐诗人、书法家与“饮中八仙”之首，晚自号“四明狂客”。仕途至秘书监、太子宾客，性格狂放真诚，慧眼识拔李白赞其“谪仙人”并解金龟换酒；85岁告老归乡作《回乡偶书》，《咏柳》亦为妇孺皆诵。',
     quote: '少小离家老大回，乡音无改鬓毛衰。'
@@ -1074,11 +1074,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 72, mind: 94, joy: 82, fame: 97, charm: 84, luck: 74 },
     talentNames: ['笔走龙蛇', '心无旁骛', '奇思妙想'],
-    wish: '穷得买不起纸在零陵庵旁种下万株芭蕉以叶代纸练字，醉后挥毫写出如暴风骤雨般的《自叙帖》！',
+    wish: '买不起纸就满院种芭蕉，喝醉三碗抓起毛笔满墙乱舞才痛快！',
     stageWishes: [
-      { ageYears: 15, stageLabel: '绿天庵僧', wish: '家里买不起宣纸练字，干脆在寺旁空地种上一万棵大芭蕉，每天摘芭蕉叶拼命挥毫！' },
-      { ageYears: 30, stageLabel: '漆盘穿底', wish: '用过的破笔堆成小山埋进“笔冢”，连反复练习的木漆盘都生生磨穿了好几块！' },
-      { ageYears: 40, stageLabel: '醉写自叙帖', wish: '三杯米酒下肚望着夏夜奇云奔涌，一气呵成写出惊世狂草《自叙帖》“忽然绝叫三五声，满壁纵横千万字”！' }
+      { ageYears: 15, stageLabel: '绿天庵僧', wish: '穷和尚买不起宣纸练字，在庵外种下一万棵芭蕉，摘下绿叶写个够！' },
+      { ageYears: 30, stageLabel: '漆盘穿底', wish: '写秃的毛笔埋了一小堆，连天天蘸墨练字的木漆盘都生生磨穿底了！' },
+      { ageYears: 40, stageLabel: '醉写自叙帖', wish: '酒劲上来对着奇云大叫几声，提笔满墙飞舞，手都停不住！' }
     ],
     bio: '俗姓钱，字藏真，永州零陵（今湖南永州）人，唐代杰出狂草书法家，与张旭并称“颠张醉素”。少出家因贫广植芭蕉取叶代纸学书号“绿天庵”，又云游长安向颜真卿等问法讨教，所书《自叙帖》《苦笋帖》如惊蛇走电，把狂草艺术推至自由抒情高峰。',
     quote: '醉来信手两三行，醒后却书书不得！'
@@ -1098,11 +1098,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'UR',
     attributes: { body: 84, mind: 96, joy: 70, fame: 99, charm: 88, luck: 80 },
     talentNames: ['笔走龙蛇', '耐性绵长', '明察秋毫'],
-    wish: '面谏唐穆宗“用笔在心，心正则笔正”，创瘦硬挺拔的“柳体”楷书《玄秘塔碑》，享年八十七高寿！',
+    wish: '写字跟做人一个道理，心里头站直了，笔下的筋骨才硬朗。',
     stageWishes: [
-      { ageYears: 18, stageLabel: '华原少年', wish: '把二王、欧虞和颜真卿碑帖全学透，下决心另辟一条筋骨峥嵘、清瘦刚直的新字路！' },
-      { ageYears: 44, stageLabel: '笔谏君王', wish: '穆宗皇帝问我怎么写好字，我当庭答道：“用笔在心，心正则笔正！”' },
-      { ageYears: 63, stageLabel: '立玄秘塔', wish: '挥毫写成骨力洞达的《玄秘塔碑》，世人常说“柳字一字值千金”，实乃做人风骨。' }
+      { ageYears: 18, stageLabel: '华原少年', wish: '前人字帖临遍了，我还想写出一副瘦硬清直、谁也学不歪的骨相。' },
+      { ageYears: 44, stageLabel: '笔谏君王', wish: '皇上问我怎么写好字，我索性拿写字这事当面点醒他几分！' },
+      { ageYears: 63, stageLabel: '立玄秘塔', wish: '墨干碑成，字里行间全是清劲风骨，求字的人排队排到门外了。' }
     ],
     bio: '字诚悬，京兆华原（今陕西耀县）人，唐代最著名书法家之一，与颜真卿并称“颜筋柳骨”，列入“楷书四大家”。其楷书骨力遒劲、结构严谨，代表作《玄秘塔碑》《神策军碑》成为千年学书典范；历仕七朝敢以“心正则笔正”作“笔谏”，享年87岁。',
     quote: '用笔在心，心正则笔正！'
@@ -1122,11 +1122,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 72, mind: 94, joy: 58, fame: 96, charm: 82, luck: 72 },
     talentNames: ['丹青妙手', '慧眼辨色', '榫卯结构感'],
-    wish: '虽被唤到太液池畔趴地画水鸟受窘“右相”，却画就《步辇图》《历代帝王图》与凌烟阁功臣像垂范画史！',
+    wish: '明明是个堂堂右相，皇上一招手却总叫我趴地上画画，真憋屈！',
     stageWishes: [
-      { ageYears: 20, stageLabel: '万年巧匠子', wish: '跟着父亲阎毗兄长阎立德学建筑绘影，能把人物眼神里哪怕一丝微弱情绪画得活灵活现！' },
-      { ageYears: 40, stageLabel: '绘就步辇图', wish: '把松赞干布使臣禄东赞面见太宗的盛唐瞬间定格成传世画卷《步辇图》，又画成凌烟阁二十四功臣！' },
-      { ageYears: 66, stageLabel: '右相劝儿', wish: '皇帝叫我去池边速写鸟儿，回家气得告诫儿子们切莫单靠画画闻名免受“画师”轻慢。' }
+      { ageYears: 20, stageLabel: '万年巧匠子', wish: '跟着父兄摸遍木尺和丹青，人眼神里那点小心思，一笔就能勾出来。' },
+      { ageYears: 40, stageLabel: '绘就步辇图', wish: '今天吐蕃使臣来朝见，得把陛下坐步辇上的神态细细画下来才好。' },
+      { ageYears: 66, stageLabel: '右相劝儿', wish: '在太液池趴着画鸟太丢人了！回家定要叮嘱儿子们千万少沾丹青！' }
     ],
     bio: '雍州万年人，初唐最杰出的绘画大师兼建筑与政治家。官至中书令、右相，时人称“右相驰誉丹青”；擅画人物、车马与重大政治题材，绘成《步辇图》《历代帝王图》《凌烟阁二十四功臣图》，线描如铁线般遒劲精准，将中国早期人物画推向写实巅峰。',
     quote: '画工虽妙，亦当以笔墨传帝王之气象、记千秋之信史。'
@@ -1146,11 +1146,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'UR',
     attributes: { body: 74, mind: 100, joy: 94, fame: 99, charm: 92, luck: 78 },
     talentNames: ['福至心灵', '明察秋毫', '娓娓道来'],
-    wish: '目不识丁的岭南砍柴少年夜得衣钵成禅宗六祖，创“顿悟”南宗禅与《六祖坛经》，让禅意深入中华文化骨髓！',
+    wish: '不识字又有什么关系？心里头豁亮那一刻，比背一万卷经都明白。',
     stageWishes: [
-      { ageYears: 24, stageLabel: '岭南砍柴郎', wish: '卖柴街头偶听人念《金刚经》“应无所住而生其心”豁然心开，变卖柴火安顿老母北上黄梅求法！' },
-      { ageYears: 25, stageLabel: '碓房偈语', wish: '在厨房舂米八个月不曾停歇，请人替我在壁上写下“菩提本无树，明镜亦非台；本来无一物，何处惹尘埃”。' },
-      { ageYears: 50, stageLabel: '曹溪演法', wish: '在广东韶关南华寺开演《坛经》，点破“不是风动，不是幡动，仁者心动”，开创中国本土化禅宗气象！' }
+      { ageYears: 24, stageLabel: '岭南砍柴郎', wish: '卖柴听见那句《金刚经》心头一亮，安顿好老娘我就去黄梅求法！' },
+      { ageYears: 25, stageLabel: '碓房偈语', wish: '天天在厨房绑着石头舂米，心里倒清净得很，找个识字的替我题首偈！' },
+      { ageYears: 50, stageLabel: '曹溪演法', wish: '风吹幡动吵个不停，其实哪里是风和幡在动，分明是你们心里在晃！' }
     ],
     bio: '俗姓卢，祖籍范阳生于岭南新州（今广东新兴），中国佛教禅宗第六代祖师，南宗禅创始人，与孔子、老子并列东方三大圣哲之一。少贫鬻柴为生不识文字，听《金刚经》开悟赴黄梅得五祖弘忍深夜传付衣钵，创“直指人心，见性成佛”顿悟法门，弟子记录其言教成中国僧人唯一被称为“经”的《六祖坛经》。',
     quote: '菩提本无树，明镜亦非台；本来无一物，何处惹尘埃。'
@@ -1171,11 +1171,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 92, mind: 84, joy: 50, fame: 94, charm: 78, luck: 50 },
     talentNames: ['天生神力', '爆发惊人', '胆大包天'],
-    wish: '因一目微眇号“独眼龙”，统“鸦军”黑衣骑兵大破黄巢、与朱温死战半生，临终赐三枝箭嘱儿李存勖报仇建唐！',
+    wish: '穿一身黑袍骑马冲在前头，朱温那老贼欠我的账早晚连本讨回来！',
     stageWishes: [
-      { ageYears: 25, stageLabel: '沙陀飞将', wish: '率沙陀铁骑一战收复长安平定黄巢，少年封郡王意气风发号称“李鸦儿”！' },
-      { ageYears: 38, stageLabel: '上源驿脱险', wish: '赴汴州庆功竟遭朱温深夜纵火暗算，攀绳冒火杀出重围，从此与后梁势不两立！' },
-      { ageYears: 52, stageLabel: '赐箭遗嘱', wish: '临终交给儿子李存勖三支利箭，立誓必灭朱梁、幽州与契丹雪洗平生大恨！' }
+      { ageYears: 25, stageLabel: '沙陀飞将', wish: '带着沙陀铁骑杀进长安，这身黑袍谁见了不喊一声「李鸦儿」？' },
+      { ageYears: 38, stageLabel: '上源驿脱险', wish: '朱温请喝酒竟半夜放火暗算！逃出城门，这笔血账我记一辈子！' },
+      { ageYears: 52, stageLabel: '赐箭遗嘱', wish: '拿好这三枝箭，把我的恨和河东的兵全交给你，可别叫为父失望！' }
     ],
     bio: '沙陀族，唐末五代初著名军事统帅、晋王，后唐庄宗李存勖之父。因其一目较小且军服尚黑号“独眼龙”“鸦军”，曾受唐廷征调率骑兵击破黄巢起义；与朱温在河北河东反复争霸十余年，临终以“三矢”遗嘱激励儿子灭梁建立后唐。',
     quote: '以此三矢，尔其无忘乃父之志！'
@@ -1195,11 +1195,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 88, mind: 88, joy: 68, fame: 93, charm: 84, luck: 76 },
     talentNames: ['行远耐劳', '明察秋毫', '一呼百应'],
-    wish: '在五代兵燹频仍之际整顿吏治、连年免除民间积欠赋税，每夜焚香祝天“愿天早生圣人，为生民主”！',
+    wish: '打了一辈子仗看够了死人，老来坐这龙椅只盼让百姓安生吃顿饱饭。',
     stageWishes: [
-      { ageYears: 22, stageLabel: '横冲军将', wish: '虽是李克用养子却身先士卒冲锋灭梁，军中老兵全都信赖我这个话不多却讲信义的统领。' },
-      { ageYears: 60, stageLabel: '临老登基', wish: '魏州兵变被迫六十岁即位，立刻革除酷政裁撤冗宫放宫人还乡，专心让老百姓吃饱肚子！' },
-      { ageYears: 64, stageLabel: '焚香祝天', wish: '每晚独自在宫院点燃清香对着夜空祈愿：“我乃胡人岂知治乱，但愿上天早降圣主救百姓！”' }
+      { ageYears: 22, stageLabel: '横冲军将', wish: '我话少不爱吹牛，冲锋时永远骑在最前头，弟兄们自然信我。' },
+      { ageYears: 60, stageLabel: '临老登基', wish: '六十岁被硬架上这位置，先把宫女遣散、苛税免掉，叫民间缓口气。' },
+      { ageYears: 64, stageLabel: '焚香祝天', wish: '夜里焚香祷告：我这粗人哪懂治世，求老天早生圣人来救百姓！' }
     ],
     bio: '沙陀人，五代后唐第二位皇帝（唐明宗）。早年随李克用、李存勖南征北战功勋卓著；926年李存勖遇弑后六十岁登基，在位八年严惩贪腐、减免赋税、重用冯道等贤臣使中原出现五代少有的小康和平时期，并常夜祈“愿早生圣人”，被欧阳修赞为五代少有的贤君。',
     quote: '某胡人，因乱为众所推，愿天早生圣人，为生民主！'
@@ -1219,11 +1219,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 60, mind: 88, joy: 72, fame: 93, charm: 82, luck: 42 },
     talentNames: ['出口成章', '奇思妙想', '丹青妙手'],
-    wish: '除夕在桃符上亲题“新年纳余庆，嘉节号长春”写下中国最早一副春联，又颁布宋元明清奉为座右铭的“尔俸尔禄，民膏民脂”！',
+    wish: '成都城头种满芙蓉花，天子过日子就该讲究体面又让百姓少挨苦。',
     stageWishes: [
-      { ageYears: 16, stageLabel: '蜀宫继位', wish: '十六岁接掌后蜀初期，亲手铲除专权旧将、劝课蜀锦农桑，又命人开凿成都城外护城种满芙蓉花。' },
-      { ageYears: 30, stageLabel: '颁戒石铭', wish: '写下《颁令箴》提醒天下官吏：“尔俸尔禄，民膏民脂；下民易虐，上天难欺！”' },
-      { ageYears: 45, stageLabel: '桃符第一联', wish: '大年除夕挥毫写出史上第一对春联“新年纳余庆，嘉节号长春”，可惜次年便兵败降宋。' }
+      { ageYears: 16, stageLabel: '蜀宫继位', wish: '十六岁接管蜀地，先压住老将脾气，再绕城种满芙蓉花才好看！' },
+      { ageYears: 30, stageLabel: '颁戒石铭', wish: '当官拿的俸禄都是百姓血汗，刻块石头摆在衙门前头天天提醒他们！' },
+      { ageYears: 45, stageLabel: '桃符第一联', wish: '大年三十换桃符，亲笔写句「新年纳余庆，嘉节号长春」，挺喜庆！' }
     ],
     bio: '字保元，邢州龙冈人，五代后蜀第二位也是最后一位皇帝（在位31年）。早年勤于政事使蜀中三十余年无战火并兴植芙蓉城（成都“蓉城”由此得名）；其撰写的官吏警句“尔俸尔禄，民膏民脂；下民易虐，上天难欺”后来被宋太宗刻为全国“戒石铭”，更有“新年纳余庆”为中国公认最早春联。',
     quote: '尔俸尔禄，民膏民脂；下民易虐，上天难欺。'
@@ -1243,11 +1243,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 84, mind: 94, joy: 62, fame: 94, charm: 84, luck: 66 },
     talentNames: ['审势布局', '耐性绵长', '明察秋毫'],
-    wish: '平定三叛后全家遭后汉隐帝屠戮迫反建后周，改革牛租赋税、严令死后只以瓦棺纸衣薄葬并传位贤才柴荣！',
+    wish: '一家老小被杀光才反了，坐上龙椅后半点虚头巴脑的排场我都不要！',
     stageWishes: [
-      { ageYears: 20, stageLabel: '颈刺飞雀', wish: '早年投军脖子上刺着一只飞雀人称“郭雀儿”，不贪财货专爱听读书人讲历代治乱。' },
-      { ageYears: 47, stageLabel: '黄旗披身', wish: '全家老小惨遭后汉隐帝灭门，在澶州军营被迫披上黄旗南下定都开封建立后周，立刻罢免苛捐放归牛租！' },
-      { ageYears: 50, stageLabel: '纸衣瓦棺', wish: '病重不传己族而是放手把江山托付给最能干的内侄柴荣，嘱咐自己只用纸衣瓦棺下葬别惊扰百姓！' }
+      { ageYears: 20, stageLabel: '颈刺飞雀', wish: '脖子上刺只飞雀当记号，军营里闲下来爱听读书人讲前朝兴亡。' },
+      { ageYears: 47, stageLabel: '黄旗披身', wish: '全家遭屠忍无可忍，军士把黄旗披我身上，进开封头一件先免牛租！' },
+      { ageYears: 50, stageLabel: '纸衣瓦棺', wish: '身子不行了，江山传给最能干的内侄柴荣，用纸衣瓦棺把我埋了就行。' }
     ],
     bio: '字文仲，邢州尧山人，五代最后一个朝代后周的开国皇帝。先在后汉以少胜多平定河中三叛，因家人遭残杀被迫起兵建立后周（951年）。在位虽仅三年却废除暴敛、解放官奴与牛租、亲拜孔子墓提倡文治，且选贤任能传位柴荣、遗命薄葬不修陵墓，被誉为五代最明智君主。',
     quote: '吾死后切勿厚葬，纸衣瓦棺即可，使后世不致发掘扰民！'
@@ -1267,11 +1267,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 94, mind: 90, joy: 64, fame: 93, charm: 84, luck: 74 },
     talentNames: ['天生神力', '审势布局', '一呼百应'],
-    wish: '手举三百斤大石步行百步的合肥小兵，打下江淮六州却轻徭薄赋休战劝农，让十国江淮免受中原战火连年！',
+    wish: '江淮抢下来不容易，赶紧息兵劝农，让老老小小有口热饭吃！',
     stageWishes: [
-      { ageYears: 22, stageLabel: '合肥力士', wish: '身材高大能单臂托起三百斤大石却绝不欺凌乡里，在军中只顾着照顾伤兵和饥民。' },
-      { ageYears: 40, stageLabel: '克定淮南', wish: '大战孙儒朱温打赢“吃人乱世”的江淮争夺战，接管扬州后立刻散仓救灾恢复商业！' },
-      { ageYears: 52, stageLabel: '保境养民', wish: '把南吴江淮打造得富庶安康，后来南唐宋代江南文化繁华的底子全是这时打下的！' }
+      { ageYears: 22, stageLabel: '合肥力士', wish: '单手举三百斤石头不费劲，可力气再大也不能拿来欺负自家乡亲。' },
+      { ageYears: 40, stageLabel: '克定淮南', wish: '总算打退朱温和孙儒进了扬州城，先把仓门打开放粮，集市早日开张！' },
+      { ageYears: 52, stageLabel: '保境养民', wish: '中原天天打来打去由他们闹，咱们守好江淮一亩三分地，安生过日子。' }
     ],
     bio: '字化源，庐州合肥人，唐末五代十国时期杨吴政权奠基者（追尊吴太祖）。出身贫农军卒，以绝伦武勇与宽厚待人凝聚强军“黑云都”，击灭孙儒并在清口之战大败朱温保住江淮，随后息兵劝农、轻赋安民，开创了江南五代十国半世纪繁华基业。',
     quote: '江淮历经兵燹，今当休甲劝农，令老幼皆有衣食！'
@@ -1291,11 +1291,11 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 82, mind: 92, joy: 72, fame: 94, charm: 88, luck: 80 },
     talentNames: ['耐性绵长', '识风认水', '审势布局'],
-    wish: '携兄长率中原固始乡亲入闽拓荒、自号“白马三郎”，在福建“宁为开门节度使，不作闭门天子”，兴学重商造福八闽千年！',
+    wish: '关起门自己称帝有什么意思？把港口暗礁炸开、建起学堂才实在！',
     stageWishes: [
-      { ageYears: 23, stageLabel: '白马三郎', wish: '跟着大哥王潮转战千里入福建，骑一匹大白马身先士卒平定各地寇乱安抚闽民。' },
-      { ageYears: 42, stageLabel: '宁作开门臣', wish: '有人劝我趁唐亡自立称帝，我笑答：“宁为开门节度使，不作闭门天子！”专心搞海上贸易和教育！' },
-      { ageYears: 60, stageLabel: '甘棠港开', wish: '炸掉福州甘棠港航道暗礁、广设四门学接纳避难中原学士，从此八闽衣冠文风蔚然大兴！' }
+      { ageYears: 23, stageLabel: '白马三郎', wish: '骑上大白马跟着大哥杀进福建，先把山头乱匪平了，叫乡亲安顿下来。' },
+      { ageYears: 42, stageLabel: '宁作开门臣', wish: '少劝我称帝啦！做个敞开门迎八方海船的节度使，不比闷在宫里强？' },
+      { ageYears: 60, stageLabel: '甘棠港开', wish: '港口石头清干净，海船进得来了，再把北方逃难的读书人请进学堂！' }
     ],
     bio: '字信通，光州固始人，五代闽国创立者，福建百姓尊为“开闽王”。随兄王潮平定福建并接任主政近三十年，秉持“保境安民、重农兴学、开拓海贸”方针，疏浚甘棠港连接海外贸易、礼遇南迁士人兴办学校，使福建由偏远州郡跃升为文化与海贸重镇。',
     quote: '宁为开门节度使，不作闭门天子！'
