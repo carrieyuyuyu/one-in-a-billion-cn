@@ -54,12 +54,14 @@ import {
   famousStageList,
   lifeRank,
   lifespanTier,
+  legacyNameForPerson,
   parseKey,
   personKey,
   randomFor,
   rankForX,
   snapshot
 } from './universe';
+import { rememberedPersonName, rememberPersonName, validPersonName } from '../data/names';
 import { careerContext, getCareerProfile } from '../data/occupationModel';
 import { circumstanceWish, wishFitsHappiness } from '../data/happinessWishes';
 
@@ -193,7 +195,10 @@ const cardCache = new Map<string, PersonCard>();
 /** 由 key 还原卡片（确定性，同一 key 永远是同一张卡） */
 export function loadCard(key: string): PersonCard | null {
   const hit = cardCache.get(key);
-  if (hit) return hit;
+  if (hit) {
+    const known = rememberedPersonName(hit.personId);
+    return known ? { ...hit, name: known.name, nameKind: known.kind, nameVersion: known.version } : hit;
+  }
   const parsed = parseKey(key);
   if (!parsed) return null;
   const card = buildCard(snapshot(parsed.id, parsed.age));
@@ -211,11 +216,12 @@ export function restoreCollectedCard(key: string, meta?: CardMeta): PersonCard |
 }
 
 export function snapshotCard(card: PersonCard): CardSnapshot {
-  const { id, occupation, occupationCategory, careerContext, attributes, attributeRanks, attributeRarity, talents, wish, happiness, rarity, score, rankNumber, isFoil } = card;
-  return { id, occupation, occupationCategory, careerContext, attributes, attributeRanks, attributeRarity, talents, wish, happiness, rarity, score, rankNumber, isFoil };
+  const { id, name, nameKind, nameVersion, occupation, occupationCategory, careerContext, attributes, attributeRanks, attributeRarity, talents, wish, happiness, rarity, score, rankNumber, isFoil } = card;
+  return { id, name, nameKind, nameVersion, occupation, occupationCategory, careerContext, attributes, attributeRanks, attributeRarity, talents, wish, happiness, rarity, score, rankNumber, isFoil };
 }
 
 export function collectedCardMeta(card: PersonCard, meta: CardMeta): CardMeta {
+  rememberPersonName(card.personId, { name: card.name, kind: card.nameKind ?? 'formal', version: card.nameVersion ?? 1 });
   return { ...meta, snapshot: snapshotCard(card), rating: { rarity: card.rarity, score: card.score, rankNumber: card.rankNumber } };
 }
 
@@ -223,19 +229,19 @@ export function collectedCardMeta(card: PersonCard, meta: CardMeta): CardMeta {
 export function packCardSnapshot(s: CardSnapshot): unknown[] {
   const ctx = s.careerContext;
   const h = s.happiness;
-  return ['cs2', s.id, s.occupation, s.occupationCategory,
+  return ['cs3', s.id, s.occupation, s.occupationCategory,
     ctx ? [ctx.family, ctx.education, ctx.apprenticeship, ctx.hasCapital, ctx.familyLabel, ctx.educationLabel] : null,
     ATTR_KEYS.map(k => [s.attributes[k], s.attributeRanks[k], RARITY_ORDER.indexOf(s.attributeRarity[k])]),
     s.talents.map(t => [t.id, RARITY_ORDER.indexOf(t.rarity), t.rank]), s.wish,
     h ? [h.score, h.value, [h.factors.needs, h.factors.safety, h.factors.bonds, h.factors.purpose, h.factors.comfort], h.temperament, h.recent, h.label, h.summary] : null,
-    RARITY_ORDER.indexOf(s.rarity), s.score, s.rankNumber, s.isFoil];
+    RARITY_ORDER.indexOf(s.rarity), s.score, s.rankNumber, s.isFoil, s.name, s.nameKind, s.nameVersion];
 }
 
 function unpackCardSnapshot(raw: unknown): unknown {
   if (!Array.isArray(raw)) return raw;
-  if (raw[0] !== 'cs2' || raw.length !== 13) return undefined;
+  if (!((raw[0] === 'cs2' && raw.length === 13) || (raw[0] === 'cs3' && raw.length === 16))) return undefined;
   try {
-    const [, id, occupation, occupationCategory, ctx, a, t, wish, h, rarity, score, rankNumber, isFoil] = raw;
+    const [, id, occupation, occupationCategory, ctx, a, t, wish, h, rarity, score, rankNumber, isFoil, name, nameKind, nameVersion] = raw;
     const attributes = {} as Attributes;
     const attributeRanks = {} as Attributes;
     const attributeRarity = {} as Record<AttributeKey, Rarity>;
@@ -245,7 +251,7 @@ function unpackCardSnapshot(raw: unknown): unknown {
       if (!def) throw new Error('未知天赋');
       return { id, rarity: RARITY_ORDER[rarity], rank, name: def.name, desc: def.desc, domain: def.domain };
     });
-    return { id, occupation, occupationCategory: occupationCategory ?? undefined,
+    return { id, ...(name ? { name, nameKind, nameVersion } : {}), occupation, occupationCategory: occupationCategory ?? undefined,
       careerContext: ctx ? { family: ctx[0], education: ctx[1], apprenticeship: ctx[2], hasCapital: ctx[3], familyLabel: ctx[4], educationLabel: ctx[5] } : undefined,
       attributes, attributeRanks, attributeRarity, talents, wish,
       happiness: h ? { score: h[0], value: h[1], factors: { needs: h[2][0], safety: h[2][1], bonds: h[2][2], purpose: h[2][3], comfort: h[2][4] }, temperament: h[3], recent: h[4], label: h[5], summary: h[6] } : undefined,
@@ -257,6 +263,7 @@ export function validatedCardSnapshot(value: unknown, key: string): CardSnapshot
   value = unpackCardSnapshot(value);
   if (!value || typeof value !== 'object') return undefined;
   const s = value as CardSnapshot;
+  if (s.name !== undefined && !validPersonName({ name: s.name, kind: s.nameKind ?? 'formal', version: s.nameVersion ?? 1 })) return undefined;
   if (s.id !== key || typeof s.occupation !== 'string' || typeof s.wish !== 'string' || !RARITY_ORDER.includes(s.rarity)) return undefined;
   if (!Number.isFinite(s.score) || !Number.isSafeInteger(s.rankNumber) || s.rankNumber < 1 || s.rankNumber > 10_000_000_000) return undefined;
   if (!ATTR_KEYS.every((axis) => Number.isFinite(s.attributes?.[axis]) && Number.isSafeInteger(s.attributeRanks?.[axis]) && s.attributeRanks[axis] >= 1 && s.attributeRanks[axis] <= 10_000_000_000 && RARITY_ORDER.includes(s.attributeRarity?.[axis]))) return undefined;
@@ -504,6 +511,8 @@ export function buildCard(snap: Snapshot): PersonCard {
     serial: `NO. ${String(id).padStart(11, '0')}`,
     seed,
     name: identity.name,
+    nameKind: identity.nameKind ?? 'formal',
+    nameVersion: identity.nameVersion ?? 1,
     gender: identity.gender,
     rarity,
     score: snap.score,
@@ -559,7 +568,7 @@ function codeChecksum(value: bigint): number {
   return hashString(CODE_SALT + value.toString(36)) & 0xfffff;
 }
 
-export function encodeCardCode(card: Pick<PersonCard, 'personId' | 'ageMonths'>): string {
+export function encodeCardCode(card: Pick<PersonCard, 'personId' | 'ageMonths'> & Partial<Pick<PersonCard, 'nameVersion'>>): string {
   const value = BigInt(card.personId) * 2048n + BigInt(card.ageMonths);
   let all = (value << 20n) | BigInt(codeChecksum(value));
   let out = '';
@@ -567,12 +576,12 @@ export function encodeCardCode(card: Pick<PersonCard, 'personId' | 'ageMonths'>)
     out = CODE_ALPHA[Number(all & 31n)] + out;
     all >>= 5n;
   }
-  return out.replace(/(.{5})(?=.)/g, '$1-');
+  return `N${card.nameVersion ?? 1}-` + out.replace(/(.{5})(?=.)/g, '$1-');
 }
 
 /** 返回卡片 key，无效则返回 null。容错：大小写、空格、O/0、I/1 混淆 */
 export function decodeCardCode(text: string): string | null {
-  const clean = text
+  const clean = text.trim().replace(/^N[01][-: ]/i, '')
     .toUpperCase()
     .replace(/O/g, '0')
     .replace(/[^0-9A-Z]/g, '')
@@ -589,4 +598,15 @@ export function decodeCardCode(text: string): string | null {
   if (Number(all & 0xfffffn) !== codeChecksum(value)) return null;
   const key = personKey(Number(value / 2048n), Number(value % 2048n));
   return parseKey(key) ? key : null;
+}
+
+/** 跨设备导入时携带命名版本；已收集过同一人物时优先沿用本地已固定的姓名。 */
+export function decodeSharedCard(code: string): PersonCard | null {
+  const key = decodeCardCode(code);
+  if (!key) return null;
+  const card = loadCard(key);
+  if (!card) return null;
+  const known = rememberedPersonName(card.personId);
+  const naming = known ?? (/^\s*N1[-: ]/i.test(code) ? { name: card.name, kind: card.nameKind ?? 'formal', version: 1 as const } : legacyNameForPerson(card.personId));
+  return { ...card, name: naming.name, nameKind: naming.kind, nameVersion: naming.version };
 }

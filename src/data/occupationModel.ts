@@ -91,11 +91,14 @@ export const CAREER_PROFILES: Record<OccupationCategory, CareerProfile> = {
 const FAMILY_LABELS: Record<FamilyBackground, string> = {
   subsistence: '农户家庭', artisan: '手艺人家庭', merchant: '商户家庭', educated: '读书人家', privileged: '官宦家庭'
 };
+export function familyBackgroundOf(id: number): FamilyBackground {
+  const u = randomFor(id, 0x6f707065)();
+  return u < 0.65 ? 'subsistence' : u < 0.82 ? 'artisan' : u < 0.92 ? 'merchant' : u < 0.985 ? 'educated' : 'privileged';
+}
 export function careerContext(person: CareerPerson, ageMonths: number, year: number): CareerContext {
   const rng = randomFor(person.id, 0x6f707065);
-  const u = rng();
-  // 仅为可调游戏分布，不声称对应真实人口阶层比例。
-  const family: FamilyBackground = u < 0.65 ? 'subsistence' : u < 0.82 ? 'artisan' : u < 0.92 ? 'merchant' : u < 0.985 ? 'educated' : 'privileged';
+  rng(); // 保持原有教育、习艺与资源随机流的位置。
+  const family = familyBackgroundOf(person.id);
   const age = ageMonths / 12;
   const access = { subsistence: 0.05, artisan: 0.16, merchant: 0.35, educated: 0.7, privileged: 0.85 }[family];
   const modernAccess = year >= 2000 ? 0.35 + access * 0.5 : year >= 1977 ? 0.13 + access * 0.5 : year >= 1949 ? 0.09 + access * 0.35 : year >= 1912 ? access * 0.65 : access;

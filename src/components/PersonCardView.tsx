@@ -153,7 +153,7 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
             <div className="record-content">
               <div className="name-row">
                 <span className={`rarity-chip ${card.rarity}`}>{card.rarity}</span>
-                <h2 className="card-person-name">{cleanName}</h2>
+                <h2 className="card-person-name" title={card.nameKind === 'prehistoric' ? '史前游戏化代称，不代表考古发现的真实姓名' : card.nameKind === 'byname' ? '按时代与地域生成的游戏化称呼' : undefined}>{cleanName}</h2>
                 <button
                   type="button"
                   className="card-score"

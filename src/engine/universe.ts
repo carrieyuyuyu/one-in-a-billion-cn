@@ -10,9 +10,11 @@
  */
 import { ERAS } from '../data/eras';
 import { canRetireOccupation } from '../data/occupations';
-import { careerContext, chooseOccupation, getCareerProfile } from '../data/occupationModel';
+import { careerContext, chooseOccupation, familyBackgroundOf, getCareerProfile } from '../data/occupationModel';
 import { FAMOUS_PEOPLE } from '../data/famous';
-import { generateChineseName } from '../data/names';
+import { generateNameRecord, rememberedPersonName } from '../data/names';
+import type { PersonName } from '../data/names';
+import { generateChineseName as generateLegacyName } from '../data/legacyNames';
 import { REGIONS, REGION_MAP } from '../data/regions';
 import { TALENTS, TALENT_BY_NAME, isTalentEligibleForEra } from '../data/talents';
 import {
@@ -339,6 +341,8 @@ export interface Identity {
   regionId: RegionId;
   gender: '男' | '女';
   name: string;
+  nameKind?: PersonName['kind'];
+  nameVersion?: PersonName['version'];
   adultMean: number;
 }
 
@@ -373,7 +377,11 @@ function cachePut<K, V>(map: Map<K, V>, key: K, value: V, limit = 6000) {
 
 export function identityOf(id: number): Identity {
   const cached = identityCache.get(id);
-  if (cached) return cached;
+  if (cached) {
+    const known = rememberedPersonName(id);
+    if (known) Object.assign(cached, { name: known.name, nameKind: known.kind, nameVersion: known.version });
+    return cached;
+  }
   const identity = FAMOUS_BY_ID.has(id) ? famousIdentity(id, FAMOUS_BY_ID.get(id)!) : ordinaryIdentity(id);
   cachePut(identityCache, id, identity);
   return identity;
@@ -391,11 +399,12 @@ function ordinaryIdentity(id: number): Identity {
   const rng = randomFor(id, 0x243f6a88);
   const regionId = weighted(REGION_WEIGHTS[era.id], rng);
   const gender: '男' | '女' = rng() < era.maleRatio ? '男' : '女';
-  let name = generateChineseName(era.id, gender, randomFor(id, 0x6e47a1c3), undefined, birthYear);
-  // 避免普通人随机撞名历史名人导致玩家误以为“同名名人短命/时代错配”
-  for (let retry = 1; retry <= 4 && FAMOUS_NAME_SET.has(name); retry++) {
-    name = generateChineseName(era.id, gender, randomFor(id, 0x6e47a1c3 ^ (retry * 0x9e3779b1)), undefined, birthYear);
+  const nameContext = { regionId, family: familyBackgroundOf(id), personId: id };
+  let naming = rememberedPersonName(id) ?? generateNameRecord(era.id, gender, randomFor(id, 0x6e47a1c3), undefined, birthYear, nameContext);
+  for (let retry = 1; retry <= 4 && !rememberedPersonName(id) && FAMOUS_NAME_SET.has(naming.name); retry++) {
+    naming = generateNameRecord(era.id, gender, randomFor(id, 0x6e47a1c3 ^ (retry * 0x9e3779b1)), undefined, birthYear, nameContext);
   }
+  const name = naming.name;
 
   const base = ERA_LIFE[eraIndex];
   const { crisis } = detectHistoricalEvent(era.id, birthYear, regionId);
@@ -413,7 +422,7 @@ function ordinaryIdentity(id: number): Identity {
       122 * 12
     );
   const maxAge = Math.max(0, Math.min(life - 1, PRESENT_MONTH - birthMonth));
-  return { id, eraIndex, era, birthMonth, birthYear, month, life, maxAge, regionId, gender, name, adultMean };
+  return { id, eraIndex, era, birthMonth, birthYear, month, life, maxAge, regionId, gender, name, nameKind: naming.kind, nameVersion: naming.version, adultMean };
 }
 
 function famousIdentity(id: number, def: FamousPersonDef): Identity {
@@ -437,6 +446,18 @@ function famousIdentity(id: number, def: FamousPersonDef): Identity {
     name: def.name,
     adultMean: ERA_LIFE[eraIndex].adultMean
   };
+}
+
+/** 升级旧存档时，按发布前的固定规则找回原姓名，保留旧版本的撞名回避顺序。 */
+export function legacyNameForPerson(id: number): PersonName {
+  const identity = identityOf(id);
+  if (identity.famous) return { name: identity.famous.name, kind: 'formal', version: 0 };
+  const { era, gender, birthYear } = identity;
+  let name = generateLegacyName(era.id, gender, randomFor(id, 0x6e47a1c3), undefined, birthYear);
+  for (let retry = 1; retry <= 4 && FAMOUS_NAME_SET.has(name); retry++) {
+    name = generateLegacyName(era.id, gender, randomFor(id, 0x6e47a1c3 ^ (retry * 0x9e3779b1)), undefined, birthYear);
+  }
+  return { name, kind: era.id === 'prehistoric' ? 'prehistoric' : 'formal', version: 0 };
 }
 
 // ==================== 天才块：固定一批人天生 SR / SSR / UR ====================

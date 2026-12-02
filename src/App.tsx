@@ -182,6 +182,7 @@ export function App() {
     let level = prev.level;
     let chests = prev.chestsAvailable;
     const nextMeta = { ...prev.cardMeta };
+    const personNames = { ...prev.personNames };
     const addedKeys: string[] = [];
 
     for (const { card, meta } of items) {
@@ -193,6 +194,7 @@ export function App() {
       }
       addedKeys.push(card.id);
       nextMeta[card.id] = collectedCardMeta(card, meta);
+      personNames[String(card.personId)] ??= { name: card.name, kind: card.nameKind ?? 'formal', version: card.nameVersion ?? 1 };
     }
 
     const addedSet = new Set(addedKeys);
@@ -207,7 +209,8 @@ export function App() {
       chestsAvailable: chests,
       keys: nextKeys,
       everOwnedKeys: nextEver,
-      cardMeta: nextMeta
+      cardMeta: nextMeta,
+      personNames
     };
   };
 

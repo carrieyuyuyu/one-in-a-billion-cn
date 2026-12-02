@@ -1,3 +1,4 @@
+import type { NameKind, PersonName } from '../data/names';
 import type { CareerContext } from '../data/occupationModel';
 import type { OccupationCategory } from '../data/occupationCategories';
 
@@ -92,6 +93,8 @@ export interface PersonCard {
   serial: string;           // 展示用编号，如 "NO. 01234567890"
   seed: number;             // 像素肖像的随机种子
   name: string;
+  nameKind?: NameKind;
+  nameVersion?: 0 | 1;
   gender: '男' | '女';
   rarity: Rarity;
   score: number;            // 卡片分：<100 为 N，100/120/140/160 起分别为 R/SR/SSR/UR
@@ -254,7 +257,7 @@ export interface MarketOffer {
   tag: string;
 }
 
-export type CardSnapshot = Pick<PersonCard, 'id' | 'occupation' | 'occupationCategory' | 'careerContext' | 'attributes' | 'attributeRanks' | 'attributeRarity' | 'talents' | 'wish' | 'happiness' | 'rarity' | 'score' | 'rankNumber' | 'isFoil'>;
+export type CardSnapshot = Pick<PersonCard, 'id' | 'name' | 'nameKind' | 'nameVersion' | 'occupation' | 'occupationCategory' | 'careerContext' | 'attributes' | 'attributeRanks' | 'attributeRarity' | 'talents' | 'wish' | 'happiness' | 'rarity' | 'score' | 'rankNumber' | 'isFoil'>;
 
 export interface CardMeta {
   packId: PackId;
@@ -270,6 +273,8 @@ export interface SaveState {
   version: number;
   happinessModelVersion?: number;
   careerModelVersion?: number;
+  nameModelVersion?: number;
+  personNames?: Record<string, PersonName>;
   xp: number;
   level: number;
   draws: number;

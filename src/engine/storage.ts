@@ -4,7 +4,9 @@ import { RARITY_ORDER, collectedCardMeta, loadCard, packCardSnapshot, validatedC
 import { CAREER_MODEL_VERSION } from '../data/occupationModel';
 import { HAPPINESS_MODEL_VERSION } from './happiness';
 import { mulberry32, pickOne, randomSeed } from './rng';
-import { parseKey } from './universe';
+import { identityOf, legacyNameForPerson, parseKey } from './universe';
+import { NAME_MODEL_VERSION, rememberedPersonName, rememberPersonName, validPersonName } from '../data/names';
+import type { PersonName } from '../data/names';
 
 const STORAGE_KEY = 'huaxia_10b_universe_v5';
 const OLD_STORAGE_KEYS = [
@@ -49,6 +51,8 @@ export function createInitialSave(): SaveState {
     version: 5,
     happinessModelVersion: HAPPINESS_MODEL_VERSION,
     careerModelVersion: CAREER_MODEL_VERSION,
+    nameModelVersion: NAME_MODEL_VERSION,
+    personNames: {},
     xp: 0,
     level: 1,
     draws: 0,
@@ -112,6 +116,25 @@ export function loadSave(): SaveState {
         cardMeta[k] = { packId: m.packId, drawnAt: Number(m.drawnAt) || 0, gifted: m.gifted === true || undefined, rating, snapshot: validatedCardSnapshot(m.snapshot, k) };
       }
     }
+    const personNames: Record<string, PersonName> = {};
+    for (const key of everOwnedKeys) {
+      const id = parseKey(key)!.id;
+      if (personNames[String(id)]) continue;
+      const saved = parsed.personNames?.[String(id)];
+      const frozen = cardMeta[key]?.snapshot;
+      const identity = identityOf(id);
+      const name: PersonName = validPersonName(saved) ? saved
+        : frozen?.name ? { name: frozen.name, kind: frozen.nameKind ?? 'formal', version: frozen.nameVersion ?? 1 }
+        : parsed.nameModelVersion === NAME_MODEL_VERSION
+          ? rememberedPersonName(id) ?? { name: identity.name, kind: identity.nameKind ?? 'formal', version: identity.nameVersion ?? 1 }
+          : legacyNameForPerson(id);
+      personNames[String(id)] = rememberPersonName(id, name, true);
+    }
+    for (const key of everOwnedKeys) {
+      const meta = cardMeta[key];
+      const name = personNames[String(parseKey(key)!.id)];
+      if (meta?.snapshot) meta.snapshot = { ...meta.snapshot, name: name.name, nameKind: name.kind, nameVersion: name.version };
+    }
     if (parsed.careerModelVersion !== CAREER_MODEL_VERSION) {
       try {
         const backupKey = `${STORAGE_KEY}_before_career_v2`;
@@ -138,6 +161,8 @@ export function loadSave(): SaveState {
       version: 5,
       happinessModelVersion: HAPPINESS_MODEL_VERSION,
       careerModelVersion: CAREER_MODEL_VERSION,
+      nameModelVersion: NAME_MODEL_VERSION,
+      personNames,
       level,
       xp: Number.isFinite(parsed.xp) ? Math.max(0, Math.min(xpForLevel(level) - 1, Number(parsed.xp))) : 0,
       keys,

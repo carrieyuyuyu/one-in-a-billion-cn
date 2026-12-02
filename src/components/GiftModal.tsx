@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Check, Copy, Download, X } from 'lucide-react';
-import { decodeCardCode, encodeCardCode, loadCard } from '../engine/generator';
+import { decodeSharedCard, encodeCardCode } from '../engine/generator';
 import { PersonCard } from '../types/game';
 
 interface GiftModalProps {
@@ -41,8 +41,7 @@ export const GiftModal: React.FC<GiftModalProps> = ({
       setError('这是旧版分享码，新版本已不再支持。');
       return;
     }
-    const key = decodeCardCode(importText);
-    const card = key ? loadCard(key) : null;
+    const card = decodeSharedCard(importText);
     if (!card) {
       setError('无法识别，请检查分享码是否完整。');
       return;
@@ -99,7 +98,7 @@ export const GiftModal: React.FC<GiftModalProps> = ({
           <textarea
             value={importText}
             onChange={(e) => setImportText(e.target.value)}
-            placeholder="粘贴分享码，如 BAYLF-VW7AL-W8Z"
+            placeholder="粘贴分享码，如 N1-22WMJ-W22MF-28Y"
             rows={2}
             className="code-textarea"
           />
