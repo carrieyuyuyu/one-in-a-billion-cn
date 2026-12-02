@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpen, Sparkles } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import { RARITY_META, formatRank } from '../engine/generator';
 import { exceededPercent } from '../engine/universe';
 import { PersonCard, RegionId } from '../types/game';
@@ -154,31 +154,6 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
               <div className="name-row">
                 <span className={`rarity-chip ${card.rarity}`}>{card.rarity}</span>
                 <h2 className="card-person-name">{cleanName}</h2>
-                {famousStageTag && (
-                  <span className={`stage-chip stage-${card.famousStage}`} title="历史名人人生阶段">
-                    {famousStageTag}
-                  </span>
-                )}
-                {card.isFoil && (
-                  <span className="foil-chip" title="异彩闪卡">
-                    <Sparkles size={10} /> 闪
-                  </span>
-                )}
-                {isHometown && (
-                  <span className="hometown-chip" title="与你来自同一家乡">
-                    老乡
-                  </span>
-                )}
-                {card.bio && (
-                  <button
-                    type="button"
-                    className={`bio-toggle-btn ${showBio ? 'active' : ''} ${fullBioUnlocked ? 'unlocked' : ''}`}
-                    onClick={() => setShowBio((v) => !v)}
-                    title={fullBioUnlocked ? '查看完整传记' : `已收集 ${stageCount}/3 阶段`}
-                  >
-                    <BookOpen size={11} /> {fullBioUnlocked ? '全传' : `传记 ${stageCount}/3`}
-                  </button>
-                )}
                 <button
                   type="button"
                   className="card-score"
@@ -188,6 +163,31 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
                   {card.score}
                 </button>
               </div>
+
+              {(famousStageTag || isHometown || card.bio) && (
+                <div className="card-badge-row">
+                  {famousStageTag && (
+                    <span className={`stage-chip stage-${card.famousStage}`} title="历史名人人生阶段">
+                      {famousStageTag}
+                    </span>
+                  )}
+                  {isHometown && (
+                    <span className="hometown-chip" title="与你来自同一家乡">
+                      老乡
+                    </span>
+                  )}
+                  {card.bio && (
+                    <button
+                      type="button"
+                      className={`bio-toggle-btn ${showBio ? 'active' : ''} ${fullBioUnlocked ? 'unlocked' : ''}`}
+                      onClick={() => setShowBio((v) => !v)}
+                      title={fullBioUnlocked ? '查看完整传记' : `已收集 ${stageCount}/3 阶段`}
+                    >
+                      <BookOpen size={11} /> {fullBioUnlocked ? '全传' : `传记 ${stageCount}/3`}
+                    </button>
+                  )}
+                </div>
+              )}
 
               <p className="origin-line">
                 {card.yearText}
@@ -206,7 +206,7 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
                     </>
                   ) : (
                     <>
-                      <strong>寿命排名{card.lifeRarity !== 'N' ? ` · ${card.lifeRarity}` : ''}</strong>：活到 {card.totalLifeText}，第{' '}
+                      <strong>寿命排名</strong>：活到 {card.totalLifeText}，第{' '}
                       {formatRank(card.lifeRank)} 名 / 100 亿人，比 {exceededPercent(card.lifeRank)}% 的人长寿
                     </>
                   )}
@@ -250,10 +250,10 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
                 <div
                   role="button"
                   tabIndex={0}
-                  className={`life-rank-trigger ${card.lifeRarity !== 'N' ? `rare-life ${card.lifeRarity}` : ''}`}
+                  className="life-rank-trigger"
                   onClick={() => setRankTip((v) => (v === 'life' ? null : 'life'))}
                 >
-                  <dt>一生寿命{card.lifeRarity !== 'N' ? ` · ${card.lifeRarity}` : ''}</dt>
+                  <dt>一生寿命</dt>
                   <dd>{totalLifeText}</dd>
                 </div>
               </dl>

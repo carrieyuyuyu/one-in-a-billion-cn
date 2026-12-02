@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Flame, Heart, MapPin, Share2, Sparkles, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Flame, Heart, MapPin, Share2, X } from 'lucide-react';
 import { REGIONS } from '../data/regions';
 import { RARITY_ORDER } from '../engine/generator';
 import { PersonCard, Rarity, RegionId } from '../types/game';
@@ -357,11 +357,6 @@ export const BinderView: React.FC<BinderViewProps> = ({
               >
                 <div className="binder-thumb-wrap">
                   <PixelPortrait card={card} animated={false} compact />
-                  {card.isFoil && (
-                    <span className="foil-mini-badge" title="异彩闪卡">
-                      <Sparkles size={10} /> 闪
-                    </span>
-                  )}
                   {isHometown && <span className="hometown-mini-badge">老乡</span>}
                   {card.isFamous && (
                     <span className={`stage-mini-badge ${stageUnlocked >= 3 ? 'done' : ''}`}>

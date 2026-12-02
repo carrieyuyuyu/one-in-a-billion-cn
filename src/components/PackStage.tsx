@@ -9,10 +9,13 @@ import { PackThumb } from './PackThumb';
 interface PackStageProps {
   selectedPack: PackId;
   inventory: Record<PackId, number>;
+  pullCount: 1 | 5 | 10;
   levelBar?: React.ReactNode;
   /** 连续开包/再来多连时，自动立即播放 3D 撕包动画并开包，无需用户再次点击 */
   autoOpen?: { count: number; id: number } | null;
   onSelectPack: (id: PackId) => void;
+  onChangePullCount: (count: 1 | 5 | 10) => void;
+  onNotify?: (msg: string) => void;
   /** 撕开完成；origin 为卡包中心（屏幕坐标），供揭晓仪式从这里炸开 */
   onOpenPack: (origin: { x: number; y: number }) => void;
   /** 批量开包撕开完成 */
@@ -24,9 +27,12 @@ interface PackStageProps {
 export const PackStage: React.FC<PackStageProps> = ({
   selectedPack,
   inventory,
+  pullCount,
   levelBar,
   autoOpen = null,
   onSelectPack,
+  onChangePullCount,
+  onNotify,
   onOpenPack,
   onOpenMultiPack,
   onTearStart
@@ -69,7 +75,10 @@ export const PackStage: React.FC<PackStageProps> = ({
 
   const runFinishAnimation = (from: number, count = 1) => {
     if (isOpening) return;
-    if (selectedPack !== 'standard' && qty < count) return;
+    if (selectedPack !== 'standard' && qty < count) {
+      onNotify?.(`目前卡包数量不够（当前仅剩 ${qty} 包）`);
+      return;
+    }
 
     setIsOpening(true);
     setHasInteracted(true);
@@ -148,6 +157,11 @@ export const PackStage: React.FC<PackStageProps> = ({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (isOpening) return;
+    if (selectedPack !== 'standard' && qty < pullCount) {
+      soundEngine.playClick();
+      onNotify?.(`目前卡包数量不够（当前仅剩 ${qty} 包）`);
+      return;
+    }
     e.currentTarget.setPointerCapture(e.pointerId);
     const rect = e.currentTarget.getBoundingClientRect();
     setGripped(true);
@@ -179,7 +193,7 @@ export const PackStage: React.FC<PackStageProps> = ({
     if (!dragRef.current.moved && Math.hypot(dx, dy) > 8) {
       dragRef.current.moved = true;
       if (dx > 0) {
-        startTear();
+        startTear(pullCount);
         soundEngine.playTear();
       }
     }
@@ -194,7 +208,7 @@ export const PackStage: React.FC<PackStageProps> = ({
 
     if (progress >= 0.72) {
       dragRef.current = null;
-      runFinishAnimation(progress);
+      runFinishAnimation(progress, pullCount);
     }
   };
 
@@ -204,7 +218,7 @@ export const PackStage: React.FC<PackStageProps> = ({
     if (!d) return;
 
     if (!d.moved || d.lastTear >= 0.55) {
-      runFinishAnimation(d.lastTear);
+      runFinishAnimation(d.lastTear, pullCount);
       return;
     }
 
@@ -273,7 +287,7 @@ export const PackStage: React.FC<PackStageProps> = ({
             className={`pouch ${gripped ? 'dragging' : ''}`}
             role="button"
             tabIndex={0}
-            aria-label={`向右滑动撕开或点击开启 ${pack.name}`}
+            aria-label={`向右滑动撕开或点击开启 ${pack.name}${pullCount > 1 ? `（${pullCount}连）` : ''}`}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
@@ -282,7 +296,7 @@ export const PackStage: React.FC<PackStageProps> = ({
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                runFinishAnimation(0);
+                runFinishAnimation(0, pullCount);
               }
             }}
           >
@@ -291,31 +305,39 @@ export const PackStage: React.FC<PackStageProps> = ({
           </div>
         </div>
 
-        {selectedPack !== 'standard' && (
-          <span className="stage-qty-pill">×{qty}</span>
-        )}
-      </div>
-
-      {/* 批量开包快捷栏：完整走 3D 撕包 + 透光炸裂动画 */}
-      <div className="multi-pull-bar" aria-label="批量开包">
-        <button
-          type="button"
-          className="multi-pull-btn"
-          disabled={isOpening || (selectedPack !== 'standard' && qty < 5)}
-          onClick={() => runFinishAnimation(0, 5)}
-        >
-          五连抽
-          {selectedPack !== 'standard' && qty < 5 ? <small>需5包</small> : null}
-        </button>
-        <button
-          type="button"
-          className="multi-pull-btn primary"
-          disabled={isOpening || (selectedPack !== 'standard' && qty < 10)}
-          onClick={() => runFinishAnimation(0, 10)}
-        >
-          十连抽
-          {selectedPack !== 'standard' && qty < 10 ? <small>需10包</small> : null}
-        </button>
+        <div className="stage-pull-dock">
+          {selectedPack !== 'standard' && (
+            <span className="stage-stock-pill">余 {qty} 包</span>
+          )}
+          <div className="stage-mult-switcher" role="group" aria-label="单次开启包数">
+            {([1, 5, 10] as const).map((n) => {
+              const enough = selectedPack === 'standard' || qty >= n;
+              const active = pullCount === n;
+              return (
+                <button
+                  key={n}
+                  type="button"
+                  className={`stage-mult-btn ${active ? 'active' : ''} ${!enough ? 'unavailable' : ''}`}
+                  aria-pressed={active}
+                  aria-disabled={!enough}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (isOpening) return;
+                    soundEngine.playClick();
+                    if (!enough) {
+                      onNotify?.(`目前卡包数量不够（当前仅剩 ${qty} 包）`);
+                      return;
+                    }
+                    onChangePullCount(n);
+                  }}
+                >
+                  ×{n}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       {switchablePacks.length > 0 && (

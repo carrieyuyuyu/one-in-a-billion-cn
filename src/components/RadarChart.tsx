@@ -112,11 +112,6 @@ export const RadarChart: React.FC<RadarChartProps> = ({ attributes, ranks, tiers
               >
                 {a.label} {val}
               </text>
-              {isPeak && (
-                <text x={lx} y={ly + 13} textAnchor="middle" className={`radar-tier ${tier}`}>
-                  {tier}
-                </text>
-              )}
             </g>
           );
         })}
@@ -126,7 +121,6 @@ export const RadarChart: React.FC<RadarChartProps> = ({ attributes, ranks, tiers
         <div className="radar-tip-line" onClick={() => setSelectedKey(null)}>
           <strong>
             {selectedAxis.label} {attributes[selectedAxis.key]} 分
-            {tiers[selectedAxis.key] !== 'N' ? ` · ${tiers[selectedAxis.key]}` : ''}
           </strong>
           ：第 {formatRank(ranks[selectedAxis.key])} 名 / 100 亿人，超越了 {exceededPercent(ranks[selectedAxis.key])}% 的人类
         </div>

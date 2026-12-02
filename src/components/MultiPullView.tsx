@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FastForward, Heart, Layers, Share2, Sparkles, X } from 'lucide-react';
+import { FastForward, Heart, Layers, Share2, X } from 'lucide-react';
 import { PACK_MAP } from '../data/packs';
 import { RARITY_META, tierIndex } from '../engine/generator';
 import { soundEngine } from '../engine/audio';
@@ -216,11 +216,6 @@ export const MultiPullView: React.FC<MultiPullViewProps> = ({
             >
               <div className="multi-card-thumb">
                 <PixelPortrait card={card} animated={false} compact />
-                {card.isFoil && (
-                  <span className="foil-mini-badge bottom-right" title="异彩闪卡">
-                    <Sparkles size={10} /> 闪
-                  </span>
-                )}
                 {isHometown && <span className="hometown-mini-badge">老乡</span>}
               </div>
               <div className="multi-card-info">

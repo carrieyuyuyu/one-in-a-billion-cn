@@ -91,6 +91,7 @@ export function App() {
   const [ceremony, setCeremony] = useState<CeremonyEvent | null>(null);
   const [revealLocked, setRevealLocked] = useState(false);
   const [autoOpen, setAutoOpen] = useState<{ count: number; id: number } | null>(null);
+  const [pullCount, setPullCount] = useState<1 | 5 | 10>(1);
   // 开始撕包时就预先抽好的卡（单抽每种卡包一张，多连按 packId+count 缓存）；撕到一半松手不会重抽
   const pendingRef = useRef<Partial<Record<PackId, PersonCard>>>({});
   const pendingMultiRef = useRef<{ packId: PackId; count: number; cards: PersonCard[] } | null>(null);
@@ -588,6 +589,11 @@ export function App() {
 
   const currentPackQty =
     save.selectedPack === 'standard' ? 999 : save.packInventory[save.selectedPack] || 0;
+  useEffect(() => {
+    if (save.selectedPack !== 'standard' && currentPackQty < pullCount) {
+      setPullCount(1);
+    }
+  }, [save.selectedPack, currentPackQty, pullCount]);
   const isResultPage = tab === 'home' && Boolean(revealedCard || multiRevealed);
   const unclaimedMarketCount =
     save.level < MARKET_UNLOCK_LEVEL
@@ -642,11 +648,42 @@ export function App() {
       )}
 
       <div className={`app-shell ${isResultPage ? 'result-only' : ''}`}>
+        {!isResultPage && (
+          <header className="top-quiet-meta" aria-label="顶部工具栏">
+            <div className="top-quiet-actions">
+              <button
+                type="button"
+                className="quiet-pill-btn"
+                onClick={() => {
+                  setShareTarget(revealedCard);
+                  setGiftModalOpen(true);
+                }}
+                aria-label="分享码"
+              >
+                <Gift size={13} />
+                <span>分享码</span>
+              </button>
+              <button
+                type="button"
+                className="quiet-pill-btn"
+                onClick={handleToggleMute}
+                aria-label={save.muted ? '开启音效' : '静音'}
+              >
+                {save.muted ? <VolumeX size={13} /> : <Volume2 size={13} />}
+              </button>
+            </div>
+            <span className="quiet-draw-count">
+              已开启 <strong>{save.draws}</strong> 包
+            </span>
+          </header>
+        )}
+
         <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
           {tab === 'home' && !revealedCard && !multiRevealed && (
             <PackStage
               selectedPack={save.selectedPack}
               inventory={save.packInventory}
+              pullCount={pullCount}
               autoOpen={autoOpen}
               levelBar={
                 <LevelBar
@@ -664,6 +701,8 @@ export function App() {
                 setAutoOpen(null);
                 setSave((prev) => ({ ...prev, selectedPack: id }));
               }}
+              onChangePullCount={setPullCount}
+              onNotify={showToast}
               onOpenPack={(origin) => {
                 setAutoOpen(null);
                 handleOpenPack(origin);
@@ -834,34 +873,6 @@ export function App() {
               <span>集市</span>
             </button>
           </nav>
-
-          <div className="bottom-quiet-meta">
-            <div className="bottom-quiet-actions">
-              <button
-                type="button"
-                className="quiet-pill-btn"
-                onClick={() => {
-                  setShareTarget(revealedCard);
-                  setGiftModalOpen(true);
-                }}
-                aria-label="分享码"
-              >
-                <Gift size={13} />
-                <span>分享码</span>
-              </button>
-              <button
-                type="button"
-                className="quiet-pill-btn"
-                onClick={handleToggleMute}
-                aria-label={save.muted ? '开启音效' : '静音'}
-              >
-                {save.muted ? <VolumeX size={13} /> : <Volume2 size={13} />}
-              </button>
-            </div>
-            <span className="quiet-draw-count">
-              已开启 <strong>{save.draws}</strong> 包
-            </span>
-          </div>
         </div>
       )}
 

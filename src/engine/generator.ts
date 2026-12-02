@@ -76,9 +76,11 @@ export const RARITY_META: Record<
   UR: { label: 'UR', cnTitle: '至臻', rankDesc: '前亿分之一', xp: 60, color: '#d63e76', glow: 'rgba(255, 127, 178, 0.65)' }
 };
 
-/** 每级所需经验随等级增长：12 + 3 * (level - 1)；每张卡按稀有度提供 N1 / R3 / SR8 / SSR20 / UR60 经验 */
+/** 前五级沿用原门槛；六级起平滑增加升级经验，保留稀有卡带来的成长收益。 */
 export function xpForLevel(level: number): number {
-  return 12 + 3 * Math.max(0, Math.floor(level) - 1);
+  const lv = Math.max(1, Math.floor(level));
+  const extra = Math.max(0, lv - 5);
+  return Math.round(12 + 3 * (lv - 1) + 2 * extra + 0.5 * extra ** 2);
 }
 
 // ==================== 等级概率 ====================
