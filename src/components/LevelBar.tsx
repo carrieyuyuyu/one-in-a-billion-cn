@@ -5,12 +5,17 @@ import { RARITY_META, RARITY_ORDER, getRarityOdds, xpForLevel } from '../engine/
 import { PackId } from '../types/game';
 import { PackThumb } from './PackThumb';
 
+export interface ChestRewardSummary {
+  totalChests: number;
+  rewards: Array<{ packId: PackId; count: number }>;
+}
+
 interface LevelBarProps {
   level: number;
   xp: number;
   chestsAvailable: number;
   selectedPack: PackId;
-  lastChestReward: { packId: PackId; count: number } | null;
+  lastChestReward: ChestRewardSummary | null;
   onOpenChest: () => void;
   onClearChestReward: () => void;
 }
@@ -66,10 +71,16 @@ export const LevelBar: React.FC<LevelBarProps> = ({
           className={`level-chest-icon ${chestsAvailable > 0 ? 'ready' : ''}`}
           onClick={onOpenChest}
           disabled={chestsAvailable <= 0}
-          title={chestsAvailable > 0 ? '开启宝箱' : '升级解锁宝箱'}
+          title={
+            chestsAvailable > 1
+              ? `一键领取全部 ${chestsAvailable} 个升级礼包`
+              : chestsAvailable === 1
+                ? '开启升级礼包'
+                : '升级解锁礼包'
+          }
           aria-label="开启升级宝箱"
         >
-          <Gift size={18} />
+          <Gift size={16} />
           {chestsAvailable > 0 && <span className="level-chest-badge">{chestsAvailable}</span>}
         </button>
       </div>
@@ -122,20 +133,26 @@ export const LevelBar: React.FC<LevelBarProps> = ({
         <div className="modal-backdrop" onClick={onClearChestReward}>
           <div className="modal-panel" onClick={(e) => e.stopPropagation()} style={{ textAlign: 'center' }}>
             <h3 style={{ margin: '0 0 14px', fontFamily: 'var(--font-serif)', fontSize: 20 }}>
-              升级宝箱奖励
+              {lastChestReward.totalChests > 1
+                ? `已开启 ${lastChestReward.totalChests} 个升级礼包`
+                : '升级礼包奖励'}
             </h3>
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
-              <PackThumb
-                pack={PACK_MAP[lastChestReward.packId] ?? PACK_MAP.rare}
-                size="md"
-                cornerBadge={`×${lastChestReward.count}`}
-              />
-            </div>
-            <div style={{ fontFamily: 'var(--font-serif)', fontSize: 18, fontWeight: 900, marginBottom: 16 }}>
-              {PACK_MAP[lastChestReward.packId]?.name} × {lastChestReward.count}
+            <div className="chest-rewards-grid">
+              {lastChestReward.rewards.map((item) => (
+                <div key={item.packId} className="chest-reward-item">
+                  <PackThumb
+                    pack={PACK_MAP[item.packId] ?? PACK_MAP.rare}
+                    size={lastChestReward.rewards.length > 1 ? 'sm' : 'md'}
+                    cornerBadge={`×${item.count}`}
+                  />
+                  <div className="chest-reward-name">
+                    {PACK_MAP[item.packId]?.name} × {item.count}
+                  </div>
+                </div>
+              ))}
             </div>
             <button type="button" className="btn-primary" style={{ width: '100%' }} onClick={onClearChestReward}>
-              收下
+              {lastChestReward.totalChests > 1 ? '全部收下' : '收下'}
             </button>
           </div>
         </div>

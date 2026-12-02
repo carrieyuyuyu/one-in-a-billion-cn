@@ -14,8 +14,9 @@ interface BinderViewProps {
   onSelectHomeRegion: (region: RegionId | null) => void;
   onToggleFavorite: (id: string) => void;
   onShareCard: (card: PersonCard) => void;
-  onFuseRarity: (fromRarity: 'N' | 'R') => void;
+  onFuseRarity: (fromRarity: 'N' | 'R', count?: number) => void;
   onFuseFamousStage: (famousId: string, sourceCardId: string, targetStage: 1 | 2) => void;
+  onFuseFamousBatch: () => void;
 }
 
 const PAGE_SIZE = 12;
@@ -32,7 +33,8 @@ export const BinderView: React.FC<BinderViewProps> = ({
   onToggleFavorite,
   onShareCard,
   onFuseRarity,
-  onFuseFamousStage
+  onFuseFamousStage,
+  onFuseFamousBatch
 }) => {
   const [subTab, setSubTab] = useState<BinderTab>('all');
   const [rarityFilter, setRarityFilter] = useState<Rarity | 'ALL'>('ALL');
@@ -83,6 +85,36 @@ export const BinderView: React.FC<BinderViewProps> = ({
     () => cards.filter((c) => !favSet.has(c.id) && (c.rarity === 'N' || c.rarity === 'R')).length,
     [cards, favSet]
   );
+
+  // 一次批量最多可同时升阶的名人数量（按非候选 N/R 优先作为燃料的规则精确统计）
+  const batchableFamousCount = useMemo(() => {
+    const candidateIds = new Set(famousCandidates.map((x) => x.card.id));
+    const fuelPool = cards
+      .filter((c) => !favSet.has(c.id) && (c.rarity === 'N' || c.rarity === 'R'))
+      .sort((a, b) => {
+        const aCand = candidateIds.has(a.id) ? 1 : 0;
+        const bCand = candidateIds.has(b.id) ? 1 : 0;
+        if (aCand !== bCand) return aCand - bCand;
+        return Number(Boolean(a.isFamous)) - Number(Boolean(b.isFamous));
+      });
+
+    const usedIds = new Set<string>();
+    let batchCount = 0;
+    for (const { card } of famousCandidates) {
+      if (usedIds.has(card.id)) continue;
+      const chosenFuels: string[] = [];
+      for (const fuel of fuelPool) {
+        if (fuel.id === card.id || usedIds.has(fuel.id)) continue;
+        chosenFuels.push(fuel.id);
+        if (chosenFuels.length === 4) break;
+      }
+      if (chosenFuels.length < 4) break;
+      usedIds.add(card.id);
+      for (const fid of chosenFuels) usedIds.add(fid);
+      batchCount += 1;
+    }
+    return batchCount;
+  }, [cards, favSet, famousCandidates]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -202,6 +234,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
               ).map((item) => {
                 const have = fusableByRarity[item.from];
                 const ready = have >= 5;
+                const maxCraftable = Math.floor(have / 5);
                 return (
                   <div key={item.from} className="fuse-card">
                     <div className="fuse-card-top">
@@ -212,14 +245,25 @@ export const BinderView: React.FC<BinderViewProps> = ({
                     <p className="fuse-card-desc">{item.desc}</p>
                     <div className="fuse-card-foot">
                       <span className="fuse-stock">可用 {have} / 5</span>
-                      <button
-                        type="button"
-                        className={`fuse-action-btn ${ready ? 'ready' : ''}`}
-                        disabled={!ready}
-                        onClick={() => onFuseRarity(item.from)}
-                      >
-                        立即融合
-                      </button>
+                      <div className="fuse-card-actions">
+                        <button
+                          type="button"
+                          className={`fuse-action-btn ${ready ? 'ready' : ''}`}
+                          disabled={!ready}
+                          onClick={() => onFuseRarity(item.from, 1)}
+                        >
+                          立即融合
+                        </button>
+                        {maxCraftable > 2 && (
+                          <button
+                            type="button"
+                            className="fuse-action-btn batch"
+                            onClick={() => onFuseRarity(item.from, maxCraftable)}
+                          >
+                            批量融合 ×{maxCraftable}
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 );
@@ -229,8 +273,19 @@ export const BinderView: React.FC<BinderViewProps> = ({
 
           <div className="fuse-section">
             <div className="fuse-head">
-              <h3>历史名人 · 年龄升阶</h3>
-              <span>消耗该幼年/青年卡 + 4 张非收藏 N/R 卡，进阶下一年龄阶段并点亮完整传记</span>
+              <div>
+                <h3>历史名人 · 年龄升阶</h3>
+                <span>消耗该幼年/青年卡 + 4 张非收藏 N/R 卡，进阶下一年龄阶段并点亮完整传记</span>
+              </div>
+              {batchableFamousCount > 2 && (
+                <button
+                  type="button"
+                  className="fuse-action-btn batch"
+                  onClick={onFuseFamousBatch}
+                >
+                  批量升阶 ×{batchableFamousCount}
+                </button>
+              )}
             </div>
             {famousCandidates.length === 0 ? (
               <div className="binder-empty" style={{ padding: '24px 12px' }}>

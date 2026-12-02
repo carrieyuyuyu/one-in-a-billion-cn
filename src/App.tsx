@@ -2,22 +2,27 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   Gift,
+  Heart,
   Home,
+  Share2,
+  Sparkles,
   Store,
   Trophy,
   Volume2,
-  VolumeX
+  VolumeX,
+  X
 } from 'lucide-react';
 import { BinderView } from './components/BinderView';
 import { Ceremony, CeremonyEvent, REVEAL_DONE, REVEAL_PRESENT } from './components/Ceremony';
 import { GiftModal } from './components/GiftModal';
 import { InkCanvas } from './components/InkCanvas';
-import { LevelBar } from './components/LevelBar';
+import { ChestRewardSummary, LevelBar } from './components/LevelBar';
 import { LevelUpModal } from './components/LevelUpModal';
 import { MarketView } from './components/MarketView';
 import { MultiPullView } from './components/MultiPullView';
 import { PackStage } from './components/PackStage';
 import { PersonCardView } from './components/PersonCardView';
+import { PixelPortrait } from './components/PixelPortrait';
 import { TrophyView } from './components/TrophyView';
 import { MARKET_UNLOCK_LEVEL, PACK_MAP, marketUnlockLevelFor } from './data/packs';
 import { GRADE_LABELS, countFamousStages, evaluateTrophies } from './data/trophies';
@@ -77,7 +82,9 @@ export function App() {
   const [multiRevealed, setMultiRevealed] = useState<{ cards: PersonCard[]; packId: PackId } | null>(null);
   const [shareTarget, setShareTarget] = useState<PersonCard | null>(null);
   const [giftModalOpen, setGiftModalOpen] = useState(false);
-  const [lastChestReward, setLastChestReward] = useState<{ packId: PackId; count: number } | null>(null);
+  const [lastChestReward, setLastChestReward] = useState<ChestRewardSummary | null>(null);
+  const [fuseResult, setFuseResult] = useState<{ cards: PersonCard[]; title: string; subtitle?: string } | null>(null);
+  const [fuseInspectCard, setFuseInspectCard] = useState<PersonCard | null>(null);
   const [pendingLevelUp, setPendingLevelUp] = useState<{ fromLevel: number; toLevel: number } | null>(null);
   const [levelUpModal, setLevelUpModal] = useState<{ fromLevel: number; toLevel: number } | null>(null);
   const [toastText, setToastText] = useState<string | null>(null);
@@ -280,46 +287,76 @@ export function App() {
     setTab('home');
   };
 
-  /** 低阶卡 5 合 1 升阶熔炼（最高合成 SR） */
-  const handleFuseRarity = (fromRarity: 'N' | 'R') => {
+  /** 低阶卡 5 合 1 升阶熔炼（最高合成 SR），支持批量融合并停留在融卡升阶页 */
+  const handleFuseRarity = (fromRarity: 'N' | 'R', count = 1) => {
     const favSet = new Set(save.favorites);
-    const materials = cards.filter((c) => !favSet.has(c.id) && c.rarity === fromRarity).slice(0, 5);
-    if (materials.length < 5) {
+    const pool = cards.filter((c) => !favSet.has(c.id) && c.rarity === fromRarity);
+    const maxCount = Math.floor(pool.length / 5);
+    const actualCount = Math.min(Math.max(1, Math.floor(count)), maxCount);
+    if (actualCount < 1 || pool.length < 5) {
       showToast(`可用非收藏 ${fromRarity} 卡不足 5 张`);
       return;
     }
+
+    const materials = pool.slice(0, actualCount * 5);
     const targetRarity: Rarity = fromRarity === 'N' ? 'R' : 'SR';
     const consumedIds = new Set(materials.map((m) => m.id));
     const owned = new Set(save.keys);
-    const result = fuseToRarity(targetRarity, owned);
+    const results: PersonCard[] = [];
+    for (let i = 0; i < actualCount; i++) {
+      const card = fuseToRarity(targetRarity, owned);
+      owned.add(card.id);
+      results.push(card);
+    }
 
     soundEngine.playFuse();
-    startCeremony(result.rarity);
+    startCeremony(targetRarity);
 
+    const now = Date.now();
     const trimmedState: SaveState = {
       ...save,
       keys: save.keys.filter((k) => !consumedIds.has(k)),
-      fusions: (save.fusions ?? 0) + 1
+      fusions: (save.fusions ?? 0) + actualCount
     };
     const next = applyTrophyCheck(
-      withCard(trimmedState, result, { packId: result.packId ?? 'rare', drawnAt: Date.now() })
+      withCards(
+        trimmedState,
+        results.map((card, idx) => ({
+          card,
+          meta: { packId: card.packId ?? 'rare', drawnAt: now + idx }
+        }))
+      )
     );
     if (next.level > save.level) {
       soundEngine.playLevelUp();
       setPendingLevelUp({ fromLevel: save.level, toLevel: next.level });
     }
     setSave(next);
-    setMultiRevealed(null);
-    setRevealedCard(result);
-    setTab('home');
-    showToast(`融卡成功：5 张 ${fromRarity} 融合出 ${result.rarity}「${result.name}」`);
+    setFuseInspectCard(null);
+    setFuseResult({
+      cards: results,
+      title:
+        actualCount > 1
+          ? `批量融合成功 · 获得 ${actualCount} 张 ${targetRarity} 卡`
+          : `融卡成功 · ${results[0].name.replace(/（[^）]*）/g, '').trim()}`,
+      subtitle:
+        actualCount > 1
+          ? `消耗 ${actualCount * 5} 张 ${fromRarity} 卡 · 点击卡片查看详情`
+          : `消耗 5 张 ${fromRarity} 卡`
+    });
+    showToast(
+      actualCount > 1
+        ? `批量融卡成功：${actualCount * 5} 张 ${fromRarity} 融合出 ${actualCount} 张 ${targetRarity} 卡`
+        : `融卡成功：5 张 ${fromRarity} 融合出 ${results[0].rarity}「${results[0].name}」`
+    );
   };
 
-  /** 历史名人年龄升阶融合（消耗该幼年/青年卡 + 4 张非收藏 N/R 燃料卡） */
+  /** 历史名人年龄升阶融合（消耗该幼年/青年卡 + 4 张非收藏 N/R 燃料卡），完成后停留在融卡升阶页 */
   const handleFuseFamousStage = (famousId: string, sourceCardId: string, targetStage: 1 | 2) => {
     const favSet = new Set(save.favorites);
     const fuels = cards
       .filter((c) => c.id !== sourceCardId && !favSet.has(c.id) && (c.rarity === 'N' || c.rarity === 'R'))
+      .sort((a, b) => Number(Boolean(a.isFamous)) - Number(Boolean(b.isFamous)))
       .slice(0, 4);
     if (fuels.length < 4) {
       showToast('非收藏 N/R 燃料卡不足 4 张');
@@ -350,14 +387,109 @@ export function App() {
     const nextStages = countFamousStages(cardsOfKeys(next.everOwnedKeys ?? next.keys, next.cardMeta));
     const stageTotal = nextStages[famousId] ?? 1;
     setSave(next);
-    setMultiRevealed(null);
-    setRevealedCard(result);
-    setTab('home');
+    setFuseInspectCard(null);
+    setFuseResult({
+      cards: [result],
+      title: `年龄升阶成功 · ${result.name.replace(/（[^）]*）/g, '').trim()}`,
+      subtitle:
+        stageTotal >= 3
+          ? '已集齐三阶段，解锁完整传记'
+          : `进阶为 ${result.rarity}（${result.ageText}）`
+    });
     showToast(
       stageTotal >= 3
         ? `年龄升阶成功！已集齐「${result.name}」三阶段，解锁完整传记`
         : `年龄升阶成功：「${result.name}」进阶为 ${result.rarity}（${result.ageText}）`
     );
+  };
+
+  /** 历史名人年龄批量升阶融合 */
+  const handleFuseFamousBatch = () => {
+    const favSet = new Set(save.favorites);
+    const candidateMap = new Map<string, { card: PersonCard; targetStage: 1 | 2 }>();
+    for (const c of cards) {
+      if (!c.isFamous || !c.famousId || c.famousStage === undefined || c.famousStage >= 2) continue;
+      if (favSet.has(c.id)) continue;
+      const targetStage = (c.famousStage + 1) as 1 | 2;
+      const existing = candidateMap.get(c.famousId);
+      if (!existing || c.famousStage > (existing.card.famousStage ?? 0)) {
+        candidateMap.set(c.famousId, { card: c, targetStage });
+      }
+    }
+    const candidates = [...candidateMap.values()];
+    const candidateIds = new Set(candidates.map((x) => x.card.id));
+
+    const fuelPool = cards
+      .filter((c) => !favSet.has(c.id) && (c.rarity === 'N' || c.rarity === 'R'))
+      .sort((a, b) => {
+        const aCand = candidateIds.has(a.id) ? 1 : 0;
+        const bCand = candidateIds.has(b.id) ? 1 : 0;
+        if (aCand !== bCand) return aCand - bCand;
+        return Number(Boolean(a.isFamous)) - Number(Boolean(b.isFamous));
+      });
+
+    const usedIds = new Set<string>();
+    const owned = new Set(save.keys);
+    const results: PersonCard[] = [];
+
+    for (const { card, targetStage } of candidates) {
+      if (usedIds.has(card.id)) continue;
+      const chosenFuels: PersonCard[] = [];
+      for (const fuel of fuelPool) {
+        if (fuel.id === card.id || usedIds.has(fuel.id)) continue;
+        chosenFuels.push(fuel);
+        if (chosenFuels.length === 4) break;
+      }
+      if (chosenFuels.length < 4) break;
+
+      const res = fuseFamousToStage(card.famousId!, targetStage, owned);
+      if (!res) continue;
+
+      usedIds.add(card.id);
+      for (const f of chosenFuels) usedIds.add(f.id);
+      owned.add(res.id);
+      results.push(res);
+    }
+
+    if (results.length === 0) {
+      showToast('暂无可批量升阶的历史名人卡或燃料不足');
+      return;
+    }
+
+    const bestRarity = results.reduce<Rarity>(
+      (best, c) => (tierIndex(c.rarity) > tierIndex(best) ? c.rarity : best),
+      'N'
+    );
+    soundEngine.playFuse();
+    startCeremony(bestRarity);
+
+    const now = Date.now();
+    const trimmedState: SaveState = {
+      ...save,
+      keys: save.keys.filter((k) => !usedIds.has(k)),
+      fusions: (save.fusions ?? 0) + results.length
+    };
+    const next = applyTrophyCheck(
+      withCards(
+        trimmedState,
+        results.map((card, idx) => ({
+          card,
+          meta: { packId: 'famous', drawnAt: now + idx }
+        }))
+      )
+    );
+    if (next.level > save.level) {
+      soundEngine.playLevelUp();
+      setPendingLevelUp({ fromLevel: save.level, toLevel: next.level });
+    }
+    setSave(next);
+    setFuseInspectCard(null);
+    setFuseResult({
+      cards: results,
+      title: `批量升阶成功 · 共进阶 ${results.length} 位历史名人`,
+      subtitle: `消耗 ${results.length} 张名人卡与 ${results.length * 4} 张燃料卡 · 点击卡片查看详情`
+    });
+    showToast(`批量升阶成功：共进阶 ${results.length} 位历史名人`);
   };
 
   const handleToggleMute = () => {
@@ -386,18 +518,33 @@ export function App() {
   };
 
   const handleOpenChest = () => {
-    if (save.chestsAvailable <= 0) return;
+    const total = save.chestsAvailable;
+    if (total <= 0) return;
     soundEngine.playLevelUp();
-    const reward = rollChestReward(Math.random);
-    setSave((prev) => ({
-      ...prev,
-      chestsAvailable: Math.max(0, prev.chestsAvailable - 1),
-      packInventory: {
-        ...prev.packInventory,
-        [reward.packId]: (prev.packInventory[reward.packId] || 0) + reward.count
+
+    const rewardMap = new Map<PackId, number>();
+    for (let i = 0; i < total; i++) {
+      const reward = rollChestReward(Math.random);
+      rewardMap.set(reward.packId, (rewardMap.get(reward.packId) || 0) + reward.count);
+    }
+
+    const packOrder: PackId[] = ['gold', 'famous', 'prehistoric', 'rare', 'standard'];
+    const rewards = packOrder
+      .filter((id) => (rewardMap.get(id) || 0) > 0)
+      .map((id) => ({ packId: id, count: rewardMap.get(id)! }));
+
+    setSave((prev) => {
+      const nextInv = { ...prev.packInventory };
+      for (const item of rewards) {
+        nextInv[item.packId] = (nextInv[item.packId] || 0) + item.count;
       }
-    }));
-    setLastChestReward(reward);
+      return {
+        ...prev,
+        chestsAvailable: 0,
+        packInventory: nextInv
+      };
+    });
+    setLastChestReward({ totalChests: total, rewards });
   };
 
   const handleClaimOffer = (idx: number) => {
@@ -612,6 +759,7 @@ export function App() {
               }}
               onFuseRarity={handleFuseRarity}
               onFuseFamousStage={handleFuseFamousStage}
+              onFuseFamousBatch={handleFuseFamousBatch}
             />
           )}
 
@@ -724,6 +872,163 @@ export function App() {
           onClose={() => setLevelUpModal(null)}
         />
       )}
+
+      {fuseResult && (() => {
+        const closeFuseResult = () => {
+          soundEngine.playClick();
+          setFuseInspectCard(null);
+          setFuseResult(null);
+          flushPendingLevelUp();
+        };
+        const favSet = new Set(save.favorites);
+        const singleCard = fuseResult.cards.length === 1 ? fuseResult.cards[0] : null;
+        const activeDetailCard = fuseInspectCard ?? singleCard;
+
+        return (
+          <div className="modal-backdrop" onClick={closeFuseResult}>
+            {activeDetailCard ? (
+              <div
+                style={{ width: '100%', maxWidth: 390, position: 'relative' }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button
+                      type="button"
+                      className="icon-pill"
+                      onClick={() => handleToggleFavorite(activeDetailCard.id)}
+                      style={favSet.has(activeDetailCard.id) ? { borderColor: '#d6463a', color: '#d6463a' } : undefined}
+                    >
+                      <Heart size={13} fill={favSet.has(activeDetailCard.id) ? 'currentColor' : 'none'} />
+                      {favSet.has(activeDetailCard.id) ? '已收藏' : '收藏'}
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-pill"
+                      onClick={() => {
+                        setShareTarget(activeDetailCard);
+                        setGiftModalOpen(true);
+                      }}
+                    >
+                      <Share2 size={13} /> 分享码
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    className="icon-pill"
+                    onClick={() => (fuseInspectCard ? setFuseInspectCard(null) : closeFuseResult())}
+                    aria-label="关闭"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+                <PersonCardView
+                  key={`${activeDetailCard.id}:${ceremony?.id ?? 0}`}
+                  card={activeDetailCard}
+                  animateReveal={!fuseInspectCard}
+                  presentAt={fuseInspectCard ? 0 : REVEAL_PRESENT[activeDetailCard.rarity]}
+                  foil={activeDetailCard.rarity === 'UR'}
+                  homeRegion={save.homeRegion ?? null}
+                  famousStagesUnlocked={
+                    activeDetailCard.famousId ? famousStageCounts[activeDetailCard.famousId] : undefined
+                  }
+                />
+                <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    style={{ width: '100%' }}
+                    onClick={() => (fuseInspectCard ? setFuseInspectCard(null) : closeFuseResult())}
+                  >
+                    {fuseInspectCard ? '返回批量结果' : '继续融合'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="modal-panel fuse-result-modal" onClick={(e) => e.stopPropagation()}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 10 }}>
+                  <div>
+                    <h3 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 18 }}>
+                      {fuseResult.title}
+                    </h3>
+                    {fuseResult.subtitle && (
+                      <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--ink-sub)' }}>
+                        {fuseResult.subtitle}
+                      </p>
+                    )}
+                  </div>
+                  <button type="button" onClick={closeFuseResult} aria-label="关闭">
+                    <X size={18} />
+                  </button>
+                </div>
+
+                <div className="multi-grid five fuse-result-grid">
+                  {fuseResult.cards.map((card, idx) => {
+                    const cleanName = card.name.replace(/（[^）]*）/g, '').trim();
+                    const isFav = favSet.has(card.id);
+                    const isHometown = Boolean(save.homeRegion && card.regionId === save.homeRegion);
+
+                    return (
+                      <div
+                        key={`${card.id}:${idx}`}
+                        role="button"
+                        tabIndex={0}
+                        className={`multi-card rarity-${card.rarity} ${card.isFoil ? 'is-foil' : ''}`}
+                        style={{ animationDelay: `${Math.min(idx, 10) * 35}ms` }}
+                        onClick={() => setFuseInspectCard(card)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setFuseInspectCard(card);
+                          }
+                        }}
+                      >
+                        <div className="multi-card-thumb">
+                          <PixelPortrait card={card} animated={false} compact />
+                          {card.isFoil && (
+                            <span className="foil-mini-badge bottom-right" title="异彩闪卡">
+                              <Sparkles size={10} /> 闪
+                            </span>
+                          )}
+                          {isHometown && <span className="hometown-mini-badge">老乡</span>}
+                        </div>
+                        <div className="multi-card-info">
+                          <div className="multi-card-name">
+                            <span>{cleanName}</span>
+                            <button
+                              type="button"
+                              className={`binder-fav-btn ${isFav ? 'active' : ''}`}
+                              aria-label={isFav ? '取消收藏' : '收藏'}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleToggleFavorite(card.id);
+                              }}
+                            >
+                              <Heart size={12} fill={isFav ? 'currentColor' : 'none'} />
+                            </button>
+                          </div>
+                          <div className="multi-card-meta">
+                            {card.eraLabel} · {card.ageText}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  className="btn-primary"
+                  style={{ width: '100%', marginTop: 14 }}
+                  onClick={closeFuseResult}
+                >
+                  继续融合
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {giftModalOpen && (
         <GiftModal
