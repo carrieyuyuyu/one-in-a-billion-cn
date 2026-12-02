@@ -15,6 +15,15 @@ import {
   YOUTH_WISHES
 } from '../data/wishes';
 import {
+  EXTRA_ADULT_WISHES,
+  EXTRA_ELDER_WISHES,
+  EXTRA_YOUTH_WISHES
+} from '../data/wishExtras';
+
+const ALL_YOUTH_WISHES: WishEntry[] = [...YOUTH_WISHES, ...EXTRA_YOUTH_WISHES];
+const ALL_ADULT_WISHES: WishEntry[] = [...ERA_ADULT_WISHES, ...EXTRA_ADULT_WISHES];
+const ALL_ELDER_WISHES: WishEntry[] = [...ELDER_WISHES, ...EXTRA_ELDER_WISHES];
+import {
   AgeStage,
   AttributeKey,
   Attributes,
@@ -38,7 +47,9 @@ import {
   ageStageOf,
   detectHistoricalEvent,
   drawFamousOfTiers,
+  drawFamousStage,
   drawSnapshotOfTier,
+  famousStageIndex,
   famousStageList,
   lifeRank,
   lifespanTier,
@@ -59,21 +70,21 @@ export const RARITY_META: Record<
   { label: string; cnTitle: string; rankDesc: string; xp: number; color: string; glow: string }
 > = {
   N: { label: 'N', cnTitle: '常见', rankDesc: '芸芸众生', xp: 1, color: '#7f8899', glow: 'rgba(160, 170, 186, 0.3)' },
-  R: { label: 'R', cnTitle: '稀有', rankDesc: '前百分之一', xp: 2, color: '#1b7c85', glow: 'rgba(85, 191, 198, 0.36)' },
-  SR: { label: 'SR', cnTitle: '超稀有', rankDesc: '前万分之一', xp: 5, color: '#7e4cc9', glow: 'rgba(242, 139, 166, 0.45)' },
-  SSR: { label: 'SSR', cnTitle: '极稀有', rankDesc: '前百万分之一', xp: 10, color: '#c97a10', glow: 'rgba(245, 185, 59, 0.55)' },
-  UR: { label: 'UR', cnTitle: '至臻', rankDesc: '前亿分之一', xp: 50, color: '#d63e76', glow: 'rgba(255, 127, 178, 0.65)' }
+  R: { label: 'R', cnTitle: '稀有', rankDesc: '前百分之一', xp: 3, color: '#1b7c85', glow: 'rgba(85, 191, 198, 0.36)' },
+  SR: { label: 'SR', cnTitle: '超稀有', rankDesc: '前万分之一', xp: 8, color: '#7e4cc9', glow: 'rgba(242, 139, 166, 0.45)' },
+  SSR: { label: 'SSR', cnTitle: '极稀有', rankDesc: '前百万分之一', xp: 20, color: '#c97a10', glow: 'rgba(245, 185, 59, 0.55)' },
+  UR: { label: 'UR', cnTitle: '至臻', rankDesc: '前亿分之一', xp: 60, color: '#d63e76', glow: 'rgba(255, 127, 178, 0.65)' }
 };
 
-/** 每级所需经验随等级增长：10 + 2 * (level - 1)；每张卡按稀有度提供 N1 / R2 / SR5 / SSR10 / UR50 经验 */
+/** 每级所需经验随等级增长：12 + 3 * (level - 1)；每张卡按稀有度提供 N1 / R3 / SR8 / SSR20 / UR60 经验 */
 export function xpForLevel(level: number): number {
-  return 10 + 2 * Math.max(0, Math.floor(level) - 1);
+  return 12 + 3 * Math.max(0, Math.floor(level) - 1);
 }
 
 // ==================== 等级概率 ====================
 
-const LEVEL_START = [40000, 10000, 400, 20, 1];
-const LEVEL_FULL = [1000, 500, 100, 10, 1];
+const LEVEL_START = [36000, 10000, 480, 36, 2];
+const LEVEL_FULL = [1000, 500, 100, 12, 1.2];
 const LEVEL_REFERENCE = 100;
 
 function originalLevelWeights(lv: number): number[] {
@@ -157,6 +168,20 @@ export function drawCard(packId: PackId, level: number, owned: Set<string>): Per
 /** 开发调试用：直接抽指定稀有度的一张卡 */
 export function drawCardOfTier(rarity: Rarity, owned: Set<string>): PersonCard {
   return { ...buildCard(drawSnapshotOfTier(RARITY_ORDER.indexOf(rarity), owned)), packId: 'standard', drawnAt: Date.now() };
+}
+
+/** 融卡升阶：将同历史名人的低阶卡融合为更高年龄阶段 */
+export function fuseFamousToStage(famousId: string, targetStage: 1 | 2, owned: Set<string>): PersonCard | null {
+  const snap = drawFamousStage(famousId, targetStage, owned);
+  if (!snap) return null;
+  return { ...buildCard(snap), packId: 'famous', drawnAt: Date.now() };
+}
+
+/** 融卡熔炼：消耗多张低稀有度卡，合成高一档稀有度卡 */
+export function fuseToRarity(targetRarity: Rarity, owned: Set<string>): PersonCard {
+  const tier = RARITY_ORDER.indexOf(targetRarity);
+  const snap = drawSnapshotOfTier(Math.max(1, tier), owned);
+  return { ...buildCard(snap), packId: targetRarity === 'SSR' ? 'gold' : 'rare', drawnAt: Date.now() };
 }
 
 const cardCache = new Map<string, PersonCard>();
@@ -265,7 +290,7 @@ function placeFor(region: RegionDef, era: EraDef, year: number, rng: () => numbe
   return pickOne(region.modernPlaces, rng);
 }
 
-function matchesWish(entry: WishEntry, snap: Snapshot, stage: AgeStage): boolean {
+function matchesWish(entry: WishEntry, snap: Snapshot, stage: AgeStage, birthplace: string): boolean {
   const { identity, age, year, occupation } = snap;
   if (entry.stages && !entry.stages.includes(stage)) return false;
   if (entry.minMonths !== undefined && age < entry.minMonths) return false;
@@ -274,16 +299,18 @@ function matchesWish(entry: WishEntry, snap: Snapshot, stage: AgeStage): boolean
   if (entry.maxYear !== undefined && year > entry.maxYear) return false;
   if (entry.eras && !entry.eras.includes(identity.era.id)) return false;
   if (entry.regions && !entry.regions.includes(identity.regionId)) return false;
+  if (entry.birthplaceInclude && !entry.birthplaceInclude.some((kw) => birthplace.includes(kw))) return false;
+  if (entry.birthplaceExclude && entry.birthplaceExclude.some((kw) => birthplace.includes(kw))) return false;
   if (entry.occupationKeywords && !entry.occupationKeywords.some((kw) => occupation.includes(kw))) return false;
   return true;
 }
 
-function pickWish(pool: WishEntry[], snap: Snapshot, stage: AgeStage, rng: () => number): string | null {
-  const matched = pool.filter((e) => matchesWish(e, snap, stage));
+function pickWish(pool: WishEntry[], snap: Snapshot, stage: AgeStage, birthplace: string, rng: () => number): string | null {
+  const matched = pool.filter((e) => matchesWish(e, snap, stage, birthplace));
   return matched.length > 0 ? pickOne(matched, rng).text : null;
 }
 
-function ordinaryWish(snap: Snapshot): string {
+function ordinaryWish(snap: Snapshot, birthplace: string): string {
   const { identity, age } = snap;
   const { era } = identity;
   const stage = ageStageOf(age);
@@ -293,37 +320,37 @@ function ordinaryWish(snap: Snapshot): string {
 
   if (stage === 'infant') {
     if (remaining <= 6 && !alive) {
-      return pickWish(INFANT_FRAGILE_WISHES, snap, stage, rng) ?? INFANT_FRAGILE_WISHES[0].text;
+      return pickWish(INFANT_FRAGILE_WISHES, snap, stage, birthplace, rng) ?? INFANT_FRAGILE_WISHES[0].text;
     }
-    return pickWish(INFANT_WISHES, snap, stage, rng) ?? INFANT_WISHES[0].text;
+    return pickWish(INFANT_WISHES, snap, stage, birthplace, rng) ?? INFANT_WISHES[0].text;
   }
 
   if (stage === 'child' || stage === 'teen') {
-    return pickWish(YOUTH_WISHES, snap, stage, rng) ?? pickOne(era.wishes, rng);
+    return pickWish(ALL_YOUTH_WISHES, snap, stage, birthplace, rng) ?? pickOne(era.wishes, rng);
   }
 
   const roll = rng();
 
   if (stage === 'elder') {
     if (roll < 0.72) {
-      const elderText = pickWish(ELDER_WISHES, snap, stage, rng);
+      const elderText = pickWish(ALL_ELDER_WISHES, snap, stage, birthplace, rng);
       if (elderText) return elderText;
     }
-    const regionalText = pickWish(REGIONAL_WISHES, snap, stage, rng);
+    const regionalText = pickWish(REGIONAL_WISHES, snap, stage, birthplace, rng);
     if (regionalText) return regionalText;
-    return pickWish(ERA_ADULT_WISHES, snap, stage, rng) ?? pickOne(era.wishes, rng);
+    return pickWish(ALL_ADULT_WISHES, snap, stage, birthplace, rng) ?? pickOne(era.wishes, rng);
   }
 
-  // adult: 约 32% 地域轻口音梗 + 约 23% 职业口语 + 其余按时代/精准年代口语池
-  if (roll < 0.32) {
-    const regionalText = pickWish(REGIONAL_WISHES, snap, stage, rng);
+  // adult: 约 25% 地域轻口音梗 + 约 20% 职业口语 + 55% 按时代/精准年代口语与历史梗大池
+  if (roll < 0.25) {
+    const regionalText = pickWish(REGIONAL_WISHES, snap, stage, birthplace, rng);
     if (regionalText) return regionalText;
-  } else if (roll < 0.55) {
-    const occText = pickWish(OCCUPATION_WISHES, snap, stage, rng);
+  } else if (roll < 0.45) {
+    const occText = pickWish(OCCUPATION_WISHES, snap, stage, birthplace, rng);
     if (occText) return occText;
   }
 
-  return pickWish(ERA_ADULT_WISHES, snap, stage, rng) ?? pickOne(era.wishes, rng);
+  return pickWish(ALL_ADULT_WISHES, snap, stage, birthplace, rng) ?? pickOne(era.wishes, rng);
 }
 
 function famousTexts(snap: Snapshot): { occupation: string; wish: string } {
@@ -377,18 +404,27 @@ export function buildCard(snap: Snapshot): PersonCard {
     return { id: def.id, name: def.name, rarity: TIER_KEYS[t.tier], rank: t.rank, desc: def.desc, domain: def.domain };
   });
 
-  const texts = famous ? famousTexts(snap) : { occupation: snap.occupation, wish: ordinaryWish(snap) };
+  const birthplace = famous ? famous.birthplace : placeFor(region, era, identity.birthYear, randomFor(id, 0x9a1c));
+  const texts = famous ? famousTexts(snap) : { occupation: snap.occupation, wish: ordinaryWish(snap, birthplace) };
+  const seed = ((id % 4294967296) ^ Math.imul(age + 1, 2654435761)) >>> 0;
+  const rarity = TIER_KEYS[tier];
+  const isFoil =
+    rarity === 'UR' ||
+    (rarity === 'SSR' && seed % 5 === 0) ||
+    (rarity === 'SR' && seed % 17 === 0) ||
+    seed % 47 === 0;
+  const famousStage = famous ? famousStageIndex(identity, age) : undefined;
 
   return {
     id: personKey(id, age),
     personId: id,
     serial: `NO. ${String(id).padStart(11, '0')}`,
-    seed: ((id % 4294967296) ^ Math.imul(age + 1, 2654435761)) >>> 0,
+    seed,
     name: identity.name,
     gender: identity.gender,
-    rarity: TIER_KEYS[tier],
+    rarity,
     score: snap.score,
-    rankText: RARITY_META[TIER_KEYS[tier]].cnTitle,
+    rankText: RARITY_META[rarity].cnTitle,
     rankNumber: rankForX(snap.x),
     eraId: famous ? famous.eraId : era.id,
     eraLabel: famous ? famous.eraLabel : eraLabelFor(era, identity.birthYear, identity.regionId, id),
@@ -411,7 +447,7 @@ export function buildCard(snap: Snapshot): PersonCard {
     lifeRank: lifeRank(life),
     lifeRarity: TIER_KEYS[lifespanTier(life)],
     regionId: identity.regionId,
-    birthplace: famous ? famous.birthplace : placeFor(region, era, identity.birthYear, randomFor(id, 0x9a1c)),
+    birthplace,
     occupation: texts.occupation,
     attributes,
     attributeRanks,
@@ -420,6 +456,8 @@ export function buildCard(snap: Snapshot): PersonCard {
     wish: texts.wish,
     isFamous: Boolean(famous),
     famousId: famous?.id,
+    famousStage,
+    isFoil,
     bio: famous?.bio,
     quote: famous?.quote
   };

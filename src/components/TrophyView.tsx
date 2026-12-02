@@ -1,16 +1,19 @@
 import React from 'react';
-import { Trophy } from 'lucide-react';
-import { GRADE_LABELS, evaluateTrophies } from '../data/trophies';
+import { Sparkles, Trophy } from 'lucide-react';
+import { GRADE_LABELS, evaluateHiddenBonds, evaluateTrophies } from '../data/trophies';
 import { PersonCard, SaveState } from '../types/game';
 
 interface TrophyViewProps {
   save: SaveState;
   cards: PersonCard[];
+  allEverCards: PersonCard[];
 }
 
-export const TrophyView: React.FC<TrophyViewProps> = ({ save, cards }) => {
-  const trophies = evaluateTrophies(save, cards);
+export const TrophyView: React.FC<TrophyViewProps> = ({ save, cards, allEverCards }) => {
+  const trophies = evaluateTrophies(save, cards, allEverCards);
+  const bonds = evaluateHiddenBonds(allEverCards);
   const unlockedCount = trophies.filter((t) => t.grade > 0).length;
+  const unlockedBonds = bonds.filter((b) => b.unlocked).length;
 
   return (
     <section className="panel-view">
@@ -83,6 +86,33 @@ export const TrophyView: React.FC<TrophyViewProps> = ({ save, cards }) => {
             </div>
           );
         })}
+      </div>
+
+      {/* 隐藏历史 CP / 双璧组合 */}
+      <div className="panel-head" style={{ marginTop: 18 }}>
+        <h2 style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <Sparkles size={16} color="#c97a10" /> 隐藏组合
+        </h2>
+        <span style={{ fontSize: 12, color: 'var(--ink-sub)' }}>
+          已点亮 {unlockedBonds} / {bonds.length} 组
+        </span>
+      </div>
+
+      <div className="bond-grid">
+        {bonds.map((b) => (
+          <div key={b.id} className={`bond-card ${b.unlocked ? 'unlocked' : ''}`}>
+            <div className="bond-top">
+              <strong>{b.unlocked ? b.title : '？？？'}</strong>
+              <span className={`bond-badge ${b.unlocked ? 'unlocked' : ''}`}>
+                {b.unlocked ? '已点亮' : `${b.ownedCount}/2`}
+              </span>
+            </div>
+            <div className="bond-members">
+              {b.unlocked ? `${b.memberNames[0]} × ${b.memberNames[1]}` : `线索：${b.clue}`}
+            </div>
+            {b.unlocked && <p className="bond-desc">{b.desc}</p>}
+          </div>
+        ))}
       </div>
     </section>
   );

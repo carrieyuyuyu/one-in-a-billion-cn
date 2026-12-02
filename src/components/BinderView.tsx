@@ -1,27 +1,42 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Heart, Share2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Flame, Heart, MapPin, Share2, Sparkles, X } from 'lucide-react';
+import { REGIONS } from '../data/regions';
 import { RARITY_ORDER } from '../engine/generator';
-import { PersonCard, Rarity } from '../types/game';
+import { PersonCard, Rarity, RegionId } from '../types/game';
 import { PersonCardView } from './PersonCardView';
 import { PixelPortrait } from './PixelPortrait';
 
 interface BinderViewProps {
   cards: PersonCard[];
   favorites: string[];
+  homeRegion: RegionId | null;
+  famousStageCounts: Record<string, number>;
+  onSelectHomeRegion: (region: RegionId | null) => void;
   onToggleFavorite: (id: string) => void;
   onShareCard: (card: PersonCard) => void;
+  onFuseRarity: (fromRarity: 'N' | 'R') => void;
+  onFuseFamousStage: (famousId: string, sourceCardId: string, targetStage: 1 | 2) => void;
 }
 
 const PAGE_SIZE = 12;
+type BinderTab = 'all' | 'fav' | 'fuse';
+
+const STAGE_LABEL = ['幼年', '青年', '巅峰'] as const;
 
 export const BinderView: React.FC<BinderViewProps> = ({
   cards,
   favorites,
+  homeRegion,
+  famousStageCounts,
+  onSelectHomeRegion,
   onToggleFavorite,
-  onShareCard
+  onShareCard,
+  onFuseRarity,
+  onFuseFamousStage
 }) => {
-  const [onlyFav, setOnlyFav] = useState(false);
+  const [subTab, setSubTab] = useState<BinderTab>('all');
   const [rarityFilter, setRarityFilter] = useState<Rarity | 'ALL'>('ALL');
+  const [onlyHometown, setOnlyHometown] = useState(false);
   const [page, setPage] = useState(1);
   const [inspectCard, setInspectCard] = useState<PersonCard | null>(null);
 
@@ -29,11 +44,45 @@ export const BinderView: React.FC<BinderViewProps> = ({
 
   const filtered = useMemo(() => {
     return cards.filter((c) => {
-      if (onlyFav && !favSet.has(c.id)) return false;
+      if (subTab === 'fav' && !favSet.has(c.id)) return false;
       if (rarityFilter !== 'ALL' && c.rarity !== rarityFilter) return false;
+      if (onlyHometown && homeRegion && c.regionId !== homeRegion) return false;
       return true;
     });
-  }, [cards, onlyFav, favSet, rarityFilter]);
+  }, [cards, subTab, favSet, rarityFilter, onlyHometown, homeRegion]);
+
+  // 可用于熔炼的非收藏卡统计（通用熔炼最高合成 SR）
+  const fusableByRarity = useMemo(() => {
+    const counts = { N: 0, R: 0 };
+    for (const c of cards) {
+      if (favSet.has(c.id)) continue;
+      if (c.rarity === 'N' || c.rarity === 'R') {
+        counts[c.rarity] += 1;
+      }
+    }
+    return counts;
+  }, [cards, favSet]);
+
+  // 可年龄进阶的历史名人（持有幼年或青年卡，且未收藏或可进阶）
+  const famousCandidates = useMemo(() => {
+    const map = new Map<string, { card: PersonCard; targetStage: 1 | 2 }>();
+    for (const c of cards) {
+      if (!c.isFamous || !c.famousId || c.famousStage === undefined || c.famousStage >= 2) continue;
+      if (favSet.has(c.id)) continue;
+      const targetStage = (c.famousStage + 1) as 1 | 2;
+      const existing = map.get(c.famousId);
+      if (!existing || (c.famousStage > (existing.card.famousStage ?? 0))) {
+        map.set(c.famousId, { card: c, targetStage });
+      }
+    }
+    return [...map.values()];
+  }, [cards, favSet]);
+
+  // 用于助推名人进阶的普通燃料卡数量（非收藏的 N / R 卡）
+  const fuelCount = useMemo(
+    () => cards.filter((c) => !favSet.has(c.id) && (c.rarity === 'N' || c.rarity === 'R')).length,
+    [cards, favSet]
+  );
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -41,16 +90,16 @@ export const BinderView: React.FC<BinderViewProps> = ({
 
   return (
     <section className="panel-view">
-      {/* 极简两行筛选：全部/已收藏 + 稀有度胶囊 */}
+      {/* 顶部三栏切换：全部 / 已收藏 / 融卡升阶 */}
       <div className="binder-filters-wrap">
         <div className="binder-seg" role="tablist" aria-label="图鉴分类">
           <button
             type="button"
             role="tab"
-            aria-selected={!onlyFav}
-            className={`binder-seg-btn ${!onlyFav ? 'active' : ''}`}
+            aria-selected={subTab === 'all'}
+            className={`binder-seg-btn ${subTab === 'all' ? 'active' : ''}`}
             onClick={() => {
-              setOnlyFav(false);
+              setSubTab('all');
               setPage(1);
             }}
           >
@@ -59,38 +108,171 @@ export const BinderView: React.FC<BinderViewProps> = ({
           <button
             type="button"
             role="tab"
-            aria-selected={onlyFav}
-            className={`binder-seg-btn ${onlyFav ? 'active' : ''}`}
+            aria-selected={subTab === 'fav'}
+            className={`binder-seg-btn ${subTab === 'fav' ? 'active' : ''}`}
             onClick={() => {
-              setOnlyFav(true);
+              setSubTab('fav');
               setPage(1);
             }}
           >
             已收藏
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === 'fuse'}
+            className={`binder-seg-btn ${subTab === 'fuse' ? 'active' : ''}`}
+            onClick={() => setSubTab('fuse')}
+          >
+            <Flame size={12} style={{ marginRight: 3, verticalAlign: -1 }} />
+            融卡升阶
+          </button>
         </div>
 
-        <div className="binder-rarity-bar">
-          {RARITY_ORDER.map((r) => {
-            const active = rarityFilter === r;
-            return (
-              <button
-                key={r}
-                type="button"
-                className={`rarity-filter-pill ${r} ${active ? 'active' : ''}`}
-                onClick={() => {
-                  setRarityFilter((prev) => (prev === r ? 'ALL' : r));
-                  setPage(1);
-                }}
-              >
-                {r}
-              </button>
-            );
-          })}
+        {/* 家乡选择器（点亮老乡卡） */}
+        <div className="hometown-bar">
+          <label className="hometown-select-wrap">
+            <MapPin size={12} />
+            <span>我的家乡</span>
+            <select
+              value={homeRegion ?? ''}
+              onChange={(e) => {
+                const v = (e.target.value || null) as RegionId | null;
+                onSelectHomeRegion(v);
+                if (!v) setOnlyHometown(false);
+              }}
+            >
+              <option value="">未设置</option>
+              {REGIONS.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.shortName}
+                </option>
+              ))}
+            </select>
+          </label>
+          {homeRegion && subTab !== 'fuse' && (
+            <button
+              type="button"
+              className={`hometown-filter-btn ${onlyHometown ? 'active' : ''}`}
+              onClick={() => {
+                setOnlyHometown((v) => !v);
+                setPage(1);
+              }}
+            >
+              只看老乡
+            </button>
+          )}
         </div>
+
+        {subTab !== 'fuse' && (
+          <div className="binder-rarity-bar">
+            {RARITY_ORDER.map((r) => {
+              const active = rarityFilter === r;
+              return (
+                <button
+                  key={r}
+                  type="button"
+                  className={`rarity-filter-pill ${r} ${active ? 'active' : ''}`}
+                  onClick={() => {
+                    setRarityFilter((prev) => (prev === r ? 'ALL' : r));
+                    setPage(1);
+                  }}
+                >
+                  {r}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
-      {pageItems.length === 0 ? (
+      {subTab === 'fuse' ? (
+        <div className="fuse-panel">
+          <div className="fuse-section">
+            <div className="fuse-head">
+              <h3>低阶卡保值熔炼（最高合成 SR）</h3>
+              <span>已收藏卡片自动锁定；SSR / UR 请通过抽卡或下方名人年龄升阶获取</span>
+            </div>
+            <div className="fuse-grid">
+              {(
+                [
+                  { from: 'N', to: 'R', desc: '5 张 N 卡 → 随机 1 张 R 卡' },
+                  { from: 'R', to: 'SR', desc: '5 张 R 卡 → 随机 1 张 SR 卡' }
+                ] as const
+              ).map((item) => {
+                const have = fusableByRarity[item.from];
+                const ready = have >= 5;
+                return (
+                  <div key={item.from} className="fuse-card">
+                    <div className="fuse-card-top">
+                      <span className={`rarity-chip ${item.from}`}>{item.from}</span>
+                      <span className="fuse-arrow">×5 →</span>
+                      <span className={`rarity-chip ${item.to}`}>{item.to}</span>
+                    </div>
+                    <p className="fuse-card-desc">{item.desc}</p>
+                    <div className="fuse-card-foot">
+                      <span className="fuse-stock">可用 {have} / 5</span>
+                      <button
+                        type="button"
+                        className={`fuse-action-btn ${ready ? 'ready' : ''}`}
+                        disabled={!ready}
+                        onClick={() => onFuseRarity(item.from)}
+                      >
+                        立即融合
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="fuse-section">
+            <div className="fuse-head">
+              <h3>历史名人 · 年龄升阶</h3>
+              <span>消耗该幼年/青年卡 + 4 张非收藏 N/R 卡，进阶下一年龄阶段并点亮完整传记</span>
+            </div>
+            {famousCandidates.length === 0 ? (
+              <div className="binder-empty" style={{ padding: '24px 12px' }}>
+                暂无可进阶的非收藏幼年/青年历史名人卡（抽到幼年或青年名人卡后可在此升阶）
+              </div>
+            ) : (
+              <div className="fuse-famous-list">
+                {famousCandidates.map(({ card, targetStage }) => {
+                  const cleanName = card.name.replace(/（[^）]*）/g, '').trim();
+                  const curStageLabel = STAGE_LABEL[card.famousStage ?? 0];
+                  const nextStageLabel = STAGE_LABEL[targetStage];
+                  const otherFuel = Math.max(0, fuelCount - (card.rarity === 'N' || card.rarity === 'R' ? 1 : 0));
+                  const canFuse = otherFuel >= 4;
+                  const unlockedStages = card.famousId ? famousStageCounts[card.famousId] ?? 1 : 1;
+
+                  return (
+                    <div key={card.id} className="fuse-famous-row">
+                      <div className="fuse-famous-info">
+                        <strong>
+                          {cleanName}{' '}
+                          <span className={`rarity-chip ${card.rarity}`}>{card.rarity}</span>
+                        </strong>
+                        <p>
+                          {curStageLabel}（{card.ageText}）→ 进阶 <strong>{nextStageLabel}</strong> · 传记进度 {unlockedStages}/3
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        className={`fuse-action-btn ${canFuse ? 'ready' : ''}`}
+                        disabled={!canFuse}
+                        onClick={() => onFuseFamousStage(card.famousId!, card.id, targetStage)}
+                      >
+                        {canFuse ? '升阶融合' : `缺燃料(${otherFuel}/4)`}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : pageItems.length === 0 ? (
         <div className="binder-empty">
           {cards.length === 0 ? '暂无图鉴卡片' : '暂无匹配卡片'}
         </div>
@@ -101,13 +283,15 @@ export const BinderView: React.FC<BinderViewProps> = ({
             const cleanName = card.name.replace(/（[^）]*）/g, '').trim();
             const cleanPlace = card.birthplace.replace(/（[^）]*）/g, '').trim();
             const ageShort = card.ageText || `${card.lifespan}岁`;
+            const isHometown = Boolean(homeRegion && card.regionId === homeRegion);
+            const stageUnlocked = card.famousId ? famousStageCounts[card.famousId] ?? 1 : 0;
 
             return (
               <div
                 key={card.id}
                 role="button"
                 tabIndex={0}
-                className={`binder-card rarity-${card.rarity}`}
+                className={`binder-card rarity-${card.rarity} ${card.isFoil ? 'is-foil' : ''}`}
                 onClick={() => setInspectCard(card)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -116,7 +300,20 @@ export const BinderView: React.FC<BinderViewProps> = ({
                   }
                 }}
               >
-                <PixelPortrait card={card} animated={false} compact />
+                <div className="binder-thumb-wrap">
+                  <PixelPortrait card={card} animated={false} compact />
+                  {card.isFoil && (
+                    <span className="foil-mini-badge" title="异彩闪卡">
+                      <Sparkles size={10} /> 闪
+                    </span>
+                  )}
+                  {isHometown && <span className="hometown-mini-badge">老乡</span>}
+                  {card.isFamous && (
+                    <span className={`stage-mini-badge ${stageUnlocked >= 3 ? 'done' : ''}`}>
+                      传记 {stageUnlocked}/3
+                    </span>
+                  )}
+                </div>
 
                 <div className="binder-card-footer">
                   <div className="binder-card-meta">
@@ -143,7 +340,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
         </div>
       )}
 
-      {totalPages > 1 && (
+      {subTab !== 'fuse' && totalPages > 1 && (
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 6 }}>
           <button
             type="button"
@@ -201,7 +398,11 @@ export const BinderView: React.FC<BinderViewProps> = ({
                 <X size={15} />
               </button>
             </div>
-            <PersonCardView card={inspectCard} />
+            <PersonCardView
+              card={inspectCard}
+              homeRegion={homeRegion}
+              famousStagesUnlocked={inspectCard.famousId ? famousStageCounts[inspectCard.famousId] : undefined}
+            />
           </div>
         </div>
       )}

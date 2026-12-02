@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { mulberry32, pickOne } from '../engine/rng';
-import { AgeStage, PersonCard } from '../types/game';
+import { AgeStage, EraId, PersonCard } from '../types/game';
 import {
   PortraitStyle,
   applyColorMap,
@@ -33,12 +33,23 @@ const mixHex = (a: string, b: string, f: number) => {
 type Biome =
   | 'prehistoric'
   | 'modern'
+  | 'modern_rural'
   | 'jiangnan'
+  | 'jingchu'
   | 'capital'
   | 'desert'
   | 'mountain'
   | 'snow'
   | 'coast';
+
+type EraCloth =
+  | 'prehistoric'
+  | 'han_tang'
+  | 'song_ming'
+  | 'qing'
+  | 'republic'
+  | 'modern_early'
+  | 'contemporary';
 
 type Headgear =
   | 'scholar_cap'
@@ -50,6 +61,16 @@ type Headgear =
   | 'monk'
   | 'high_bun_pin'
   | 'twin_buns'
+  | 'boy_bun'
+  | 'boy_cloth_band'
+  | 'toddler_tuft'
+  | 'tiger_cap'
+  | 'qing_cap'
+  | 'qing_woman'
+  | 'republic_hat'
+  | 'worker_cap'
+  | 'delivery_helmet'
+  | 'braids'
   | 'flower_bun'
   | 'cloth_scarf'
   | 'bob_hair'
@@ -69,7 +90,14 @@ type PropKind =
   | 'abacus'
   | 'lantern'
   | 'axe'
-  | 'book';
+  | 'book'
+  | 'pinwheel'
+  | 'tanghulu'
+  | 'rattle'
+  | 'basket'
+  | 'firewood'
+  | 'flute'
+  | 'cane';
 
 interface WoodcutPalette {
   sky: string;
@@ -79,29 +107,31 @@ interface WoodcutPalette {
   ground: string;
   arch: string;
   accent: string;
+  isNight?: boolean;
 }
 
+/** 统一收敛为中国传统画册色系（月白/天青/青绿/赭石/宣纸/朱砂，去除刺眼紫粉梦核风） */
 const PALETTES: WoodcutPalette[] = [
-  // 0 群青夜空 × 明黄星 × 松绿 × 樱粉案台 × 朱门
-  { sky: '#1a4c8a', star: '#f6d64a', hillFar: '#276b5b', hillNear: '#1a4d3f', ground: '#f59ab2', arch: '#d93d2b', accent: '#75c4a8' },
-  // 1 宋韵秋山 × 姜黄天 × 钴蓝峰 × 暖米地
-  { sky: '#f2c94c', star: '#1a4c8a', hillFar: '#2f6cb0', hillNear: '#1c4273', ground: '#f6eed9', arch: '#c94332', accent: '#48a88d' },
-  // 2 中式梦核 × 湖青空 × 鹅黄月 × 珊瑚地
-  { sky: '#5ec2c7', star: '#fff08a', hillFar: '#3a9b7e', hillNear: '#246b56', ground: '#f28c6b', arch: '#c73a32', accent: '#fae69e' },
-  // 3 海上花信 × 樱粉天 × 孔雀绿山 × 暖杏地
-  { sky: '#f6b3c3', star: '#fff6cc', hillFar: '#2c827d', hillNear: '#1b5754', ground: '#f6e1c3', arch: '#c82b3e', accent: '#f3d058' },
-  // 4 旷野暮色 × 深海蓝 × 赤赭土丘 × 暖沙地
-  { sky: '#134785', star: '#ffd97d', hillFar: '#b85334', hillNear: '#7d331d', ground: '#e6c89e', arch: '#e3643b', accent: '#8cc7bd' },
-  // 5 敦煌大漠 × 蜜杏天 × 赭石沙丘 × 碧绿洲
-  { sky: '#f7c98e', star: '#d94836', hillFar: '#c86c3b', hillNear: '#944320', ground: '#f3dfc1', arch: '#287872', accent: '#4eb39c' },
-  // 6 北国瑞雪 × 雾霾冰蓝 × 青灰远山 × 皑雪地
-  { sky: '#9ec5e6', star: '#fff8d4', hillFar: '#4c7499', hillNear: '#2b4d6e', ground: '#eef5fb', arch: '#c94136', accent: '#6db8a0' },
-  // 7 烟雨白墙 × 浅青天 × 墨绿远山 × 石板青灰地
-  { sky: '#bfe3dd', star: '#f6d64a', hillFar: '#337060', hillNear: '#1e4a3f', ground: '#e7e2d5', arch: '#2e3440', accent: '#f08398' },
-  // 8 宫阙金碧 × 晴空宝石蓝 × 黛青山 × 汉白玉地
-  { sky: '#2468b3', star: '#ffe073', hillFar: '#2c6473', hillNear: '#1d4552', ground: '#f5ebd6', arch: '#cc3528', accent: '#f2b73f' },
-  // 9 山岚薄暮 × 暮紫天 × 翡翠奇峰 × 落花淡粉地
-  { sky: '#7f6cb5', star: '#ffe680', hillFar: '#2d7d69', hillNear: '#195446', ground: '#f4c6cf', arch: '#d14b36', accent: '#82d1c3' }
+  // 0 宣纸清昼 × 天青空 × 远黛绿 × 暖米地 × 朱檐
+  { sky: '#cde3e0', star: '#f2c14e', hillFar: '#4c8274', hillNear: '#2e5d52', ground: '#f2e8d2', arch: '#b83b2e', accent: '#6fa89b' },
+  // 1 宋韵秋山 × 鹅黄天 × 石青峰 × 宣纸地
+  { sky: '#efe0b4', star: '#d65a3c', hillFar: '#437396', hillNear: '#294d69', ground: '#f5edd8', arch: '#b94132', accent: '#569c84' },
+  // 2 烟雨江南 × 月白青 × 青绿山 × 石青暖地
+  { sky: '#d8eae6', star: '#f0cc6c', hillFar: '#3f8470', hillNear: '#275c4d', ground: '#ece5d4', arch: '#39424e', accent: '#d97a6c' },
+  // 3 杏花春晓 × 淡杏暖空 × 翠微山 × 温润米地
+  { sky: '#f4dfcb', star: '#e88b5a', hillFar: '#4a8576', hillNear: '#2e5c52', ground: '#f5ead6', arch: '#b83c32', accent: '#e3b24c' },
+  // 4 旷野暮色 × 远山黛蓝 × 赤赭土丘 × 暖沙地
+  { sky: '#36587a', star: '#f7d881', hillFar: '#a85a3a', hillNear: '#753922', ground: '#e6cfa8', arch: '#c95a38', accent: '#7fb5ab', isNight: true },
+  // 5 敦煌大漠 × 蜜杏天 × 赭石沙丘 × 暖沙地
+  { sky: '#f3d4a4', star: '#d14c34', hillFar: '#c27442', hillNear: '#8f4c24', ground: '#efe0c2', arch: '#32706b', accent: '#58a38f' },
+  // 6 北国瑞雪 × 雾霭冰蓝 × 青灰远山 × 皑雪地
+  { sky: '#bfd4e6', star: '#fff4c4', hillFar: '#5a7b99', hillNear: '#3a5670', ground: '#eef3f7', arch: '#b53f35', accent: '#6fa896' },
+  // 7 江汉晴川 × 浅碧天 × 远岫青 × 浅沙岸
+  { sky: '#c9e2e8', star: '#f5c754', hillFar: '#4c7e8c', hillNear: '#2f5966', ground: '#eee6d3', arch: '#b83d2e', accent: '#d9a441' },
+  // 8 宫阙晴光 × 景泰浅蓝 × 黛青山 × 汉白玉地
+  { sky: '#8ab4d6', star: '#f7d469', hillFar: '#3c6e78', hillNear: '#264d57', ground: '#f3ead6', arch: '#bd3628', accent: '#e6ae3c' },
+  // 9 苍山幽谷 × 青岚淡天 × 苍翠山 × 暖宣地
+  { sky: '#c6d6df', star: '#f0cd6e', hillFar: '#3d7362', hillNear: '#244d40', ground: '#ede4d1', arch: '#b34634', accent: '#76b3a5' }
 ];
 
 /** 当代扁平风专用的清爽配色 */
@@ -130,112 +160,304 @@ const GARMENTS_MALE = [
   { main: '#7c5338', trim: '#e8c47a', sash: '#2e6f63' }
 ];
 
-function detectBiome(card: PersonCard): Biome {
-  if (card.eraId === 'prehistoric') return 'prehistoric';
-  if (card.year >= 1950) return 'modern';
-  const loc = `${card.birthplace} ${card.eraLabel}`;
-  if (/江南|江苏|浙江|苏州|杭州|无锡|南京|徽|安徽|上海|绍兴|嘉兴|湖州|扬州|太湖|闽|福建|福州/.test(loc)) {
-    return 'jiangnan';
-  }
-  if (/敦煌|西域|新疆|甘肃|宁夏|陕北|河西|青海|蒙古|草原|漠|朔方|榆林|吐鲁番|凉州/.test(loc)) {
-    return 'desert';
-  }
-  if (/东北|黑龙江|吉林|辽宁|河北|山西|幽燕|塞北|辽|晋|太原|大同|沈阳|哈尔滨|燕/.test(loc)) {
-    return 'snow';
-  }
-  if (/广东|广西|海南|台湾|泉州|厦门|潮州|广州|深圳|山东|青岛|烟台|威海|宁波|温州|岭南|南海/.test(loc)) {
-    return 'coast';
-  }
-  if (/四川|巴蜀|成都|重庆|云南|贵州|西藏|青藏|湖南|湖北|荆楚|长沙|武汉|三峡|巫山|蜀|滇/.test(loc)) {
-    return 'mountain';
-  }
-  if (/长安|洛阳|开封|北京|咸阳|西安|郑州|关中|中原|河南|京师/.test(loc)) {
-    return 'capital';
-  }
-  const fallbacks: Biome[] = ['jiangnan', 'capital', 'mountain', 'coast', 'desert', 'snow'];
-  return fallbacks[card.seed % fallbacks.length];
+const GARMENTS_BOY_LABOR = [
+  { main: '#8a6f52', trim: '#523e2b', sash: '#3e5c76' },
+  { main: '#5d7385', trim: '#364654', sash: '#8f5a38' },
+  { main: '#7a705c', trim: '#4a4235', sash: '#9c4e35' },
+  { main: '#4e6b5c', trim: '#2e4238', sash: '#a8743a' }
+];
+
+/** 根据抽到时的年份（currentYear）推算当前实际所处朝代，避免跨朝代人穿着出生时的旧朝服饰 */
+function effectiveEraOf(card: PersonCard): { eraId: EraId; year: number } {
+  if (card.eraId === 'prehistoric') return { eraId: 'prehistoric', year: card.year };
+  const y = card.currentYear ?? card.year;
+  if (y >= 2000) return { eraId: 'contemporary', year: y };
+  if (y >= 1949) return { eraId: 'modern_early', year: y };
+  if (y >= 1912) return { eraId: 'republic', year: y };
+  if (y >= 1644) return { eraId: 'qing', year: y };
+  if (y >= 1368) return { eraId: 'ming', year: y };
+  if (y >= 960) return { eraId: 'song_yuan', year: y };
+  if (y >= 907) return { eraId: 'wudai', year: y };
+  if (y >= 581) return { eraId: 'sui_tang', year: y };
+  if (y >= 220) return { eraId: 'weijin', year: y };
+  if (y >= -221) return { eraId: 'qin_han', year: y };
+  if (y >= -770) return { eraId: 'chunqiu_zhanguo', year: y };
+  if (y >= -2070) return { eraId: 'xia_shang_zhou', year: y };
+  return { eraId: card.eraId, year: y };
 }
 
-function pickPaletteForBiome(biome: Biome, rng: () => number): WoodcutPalette {
+function detectEraCloth(eraId: EraId): EraCloth {
+  if (eraId === 'prehistoric') return 'prehistoric';
+  if (eraId === 'qing') return 'qing';
+  if (eraId === 'republic') return 'republic';
+  if (eraId === 'modern_early') return 'modern_early';
+  if (eraId === 'contemporary') return 'contemporary';
+  if (eraId === 'song_yuan' || eraId === 'ming') return 'song_ming';
+  return 'han_tang';
+}
+
+function detectBiome(card: PersonCard, effectiveEraId: EraId, effectiveYear: number): Biome {
+  if (effectiveEraId === 'prehistoric') return 'prehistoric';
+  const occ = card.occupation || '';
+  const loc = `${card.birthplace} ${card.eraLabel}`;
+  if (effectiveYear >= 1950) {
+    if (effectiveYear < 1990 && /农|耕|拖拉机|赤脚医生|垦|牧|村|拾柴|放牛|乡下/.test(occ)) {
+      return 'modern_rural';
+    }
+    if (/黑龙江|吉林|辽宁|哈尔滨|沈阳|长春/.test(loc) || card.regionId === 'dongbei') {
+      return 'snow';
+    }
+    if (/敦煌|新疆|甘肃|宁夏|青海|乌鲁木齐|银川|西宁/.test(loc) || card.regionId === 'xibei') {
+      return 'desert';
+    }
+    return 'modern';
+  }
+  // 优先按具体地名 + regionId 精准对应，避免把湖北江夏等江汉平原画成锯齿高山
+  if (/敦煌|西域|新疆|甘肃|宁夏|陕北|河西|青海|蒙古|草原|漠|朔方|榆林|吐鲁番|凉州/.test(loc) || card.regionId === 'xibei') {
+    return 'desert';
+  }
+  if (/黑龙江|吉林|辽宁|哈尔滨|沈阳|长春|塞北|大同|张家口|幽燕/.test(loc) || card.regionId === 'dongbei') {
+    return 'snow';
+  }
+  if (/湖北|湖南|武汉|江夏|武昌|汉口|荆州|襄阳|宜昌|长沙|岳阳|衡阳|荆楚/.test(loc) || card.regionId === 'jingchu') {
+    return 'jingchu';
+  }
+  if (/江南|江苏|浙江|苏州|杭州|无锡|南京|徽|安徽|上海|绍兴|嘉兴|湖州|扬州|太湖|闽|福建|福州/.test(loc) || card.regionId === 'jiangnan') {
+    return 'jiangnan';
+  }
+  if (/广东|广西|海南|台湾|香港|澳门|泉州|厦门|潮州|广州|深圳|青岛|烟台|威海|宁波|温州|岭南|南海/.test(loc) || card.regionId === 'lingnan' || card.regionId === 'gangaotai') {
+    return 'coast';
+  }
+  if (/四川|巴蜀|成都|重庆|云南|贵州|西藏|青藏|三峡|巫山|蜀|滇/.test(loc) || card.regionId === 'bashu' || card.regionId === 'yungui') {
+    return 'mountain';
+  }
+  if (/长安|洛阳|开封|北京|咸阳|西安|郑州|关中|中原|河南|京师|邯郸|济南|曲阜/.test(loc) || card.regionId === 'zhongyuan' || card.regionId === 'guanzhong' || card.regionId === 'qilu' || card.regionId === 'yanzhao') {
+    return 'capital';
+  }
+  return 'capital';
+}
+
+function pickPaletteForBiome(biome: Biome, card: PersonCard, rng: () => number): WoodcutPalette {
+  const isChildLike = card.ageStage === 'infant' || card.ageStage === 'child';
   const map: Record<Biome, number[]> = {
-    prehistoric: [4, 5, 0],
-    modern: [0, 2, 3, 8],
-    jiangnan: [7, 2, 3],
-    capital: [8, 1, 0],
-    desert: [5, 4, 1],
+    prehistoric: [5, 1, 4],
+    modern: [0, 3, 7, 8],
+    modern_rural: [1, 3, 0],
+    jiangnan: [2, 0, 3],
+    jingchu: [7, 2, 0],
+    capital: [8, 1, 3],
+    desert: [5, 1, 4],
     mountain: [9, 2, 0],
-    snow: [6, 0, 7],
-    coast: [2, 8, 3]
+    snow: [6, 0, 9],
+    coast: [7, 8, 3]
   };
-  const choices = map[biome];
+  let choices = map[biome];
+  // 幼童和儿童绝不给黑夜星空盘，保持明朗清透的白天/晨光画册感
+  if (isChildLike) {
+    const daytime = choices.filter((i) => !PALETTES[i].isNight);
+    if (daytime.length > 0) choices = daytime;
+  }
   return PALETTES[choices[Math.floor(rng() * choices.length)]];
 }
 
-function pickHeadgearAndProp(card: PersonCard, biome: Biome, rng: () => number): {
+function pickHeadgearAndProp(card: PersonCard, biome: Biome, eraCloth: EraCloth, rng: () => number): {
   headgear: Headgear;
   prop: PropKind;
   hasGlasses: boolean;
 } {
   const isFemale = card.gender === '女';
-  const isModern = card.year >= 1950;
-  const isPrehistoric = card.eraId === 'prehistoric';
-  const occ = card.occupation;
+  const occ = card.occupation || '';
   const stage = card.ageStage || 'adult';
+  const isToddler = card.ageMonths < 72; // 2~5 岁幼童
 
-  if (isPrehistoric) {
+  if (eraCloth === 'prehistoric') {
     return {
-      headgear: 'bone_pin',
-      prop: rng() < 0.7 ? 'axe' : 'none',
+      headgear: isToddler ? (isFemale ? 'twin_buns' : 'toddler_tuft') : 'bone_pin',
+      prop: isToddler ? 'none' : rng() < 0.7 ? 'axe' : 'none',
       hasGlasses: false
     };
   }
 
-  if (isModern) {
-    const hasGlasses = /师|教授|学者|医|生|作家|设计|工程|科学/.test(occ) || rng() < 0.25;
+  // ---- 幼童（2~5岁）与学童（6~12岁）：严格按性别、年代、身份区分 ----
+  if (stage === 'child') {
+    if (eraCloth === 'modern_early' || eraCloth === 'contemporary') {
+      const hg: Headgear = isFemale
+        ? pickOne(['twin_tails', 'bob_hair'], rng)
+        : 'short_hair';
+      const prop: PropKind = isToddler
+        ? pickOne(['pinwheel', 'rattle', 'none'], rng)
+        : /学|书|童|小学|中学/.test(occ)
+          ? 'book'
+          : pickOne(['pinwheel', 'book', 'none'], rng);
+      return { headgear: hg, prop, hasGlasses: !isToddler && rng() < 0.12 };
+    }
+    if (eraCloth === 'qing') {
+      const hg: Headgear = isFemale
+        ? 'twin_buns'
+        : isToddler
+          ? pickOne(['tiger_cap', 'toddler_tuft'], rng)
+          : /拾柴|放牛|农|樵/.test(occ)
+            ? 'boy_cloth_band'
+            : 'qing_cap';
+      const prop: PropKind = isToddler
+        ? pickOne(['rattle', 'pinwheel', 'tanghulu'], rng)
+        : /拾柴|樵/.test(occ)
+          ? 'firewood'
+          : /放牛|牧/.test(occ)
+            ? 'flute'
+            : /私塾|书|学/.test(occ)
+              ? 'scroll'
+              : /菜|采/.test(occ)
+                ? 'basket'
+                : pickOne(['tanghulu', 'pinwheel', 'scroll'], rng);
+      return { headgear: hg, prop, hasGlasses: false };
+    }
+    // 古代 & 民国儿童：男童绝不画女娃双丸子，按学童/劳作/幼童区分发型与道具
+    const hg: Headgear = isFemale
+      ? eraCloth === 'republic'
+        ? pickOne(['braids', 'bob_hair'], rng)
+        : 'twin_buns'
+      : isToddler
+        ? pickOne(['tiger_cap', 'toddler_tuft'], rng)
+        : eraCloth === 'republic'
+          ? 'short_hair'
+          : /拾柴|放牛|农|樵/.test(occ)
+            ? 'boy_cloth_band'
+            : 'boy_bun';
+    let prop: PropKind;
+    if (isToddler) {
+      prop = pickOne(['rattle', 'pinwheel', 'tanghulu', 'none'], rng);
+    } else if (/拾柴|樵/.test(occ)) {
+      prop = 'firewood';
+    } else if (/放牛|牧/.test(occ)) {
+      prop = 'flute';
+    } else if (/农|菜|采/.test(occ)) {
+      prop = 'basket';
+    } else if (/书|学|诗|私塾|弟子/.test(occ)) {
+      prop = 'scroll';
+    } else {
+      prop = pickOne(['pinwheel', 'tanghulu', 'none'], rng);
+    }
+    return { headgear: hg, prop, hasGlasses: false };
+  }
+
+  // ---- 近现代（1949+）青少年/成年/老年 ----
+  if (eraCloth === 'modern_early' || eraCloth === 'contemporary') {
+    if (/外卖|骑手/.test(occ)) {
+      return { headgear: 'delivery_helmet', prop: 'none', hasGlasses: rng() < 0.2 };
+    }
+    const hasGlasses =
+      /师|教授|学者|医|生|作家|设计|工程|科学|软件|研发|数学|物理|天文学|中学|高中|大学/.test(occ) ||
+      (stage === 'elder' && rng() < 0.45) ||
+      rng() < 0.22;
     if (isFemale) {
       const hg: Headgear =
-        stage === 'child' || stage === 'teen'
-          ? pickOne(['twin_tails', 'bob_hair'], rng)
-          : pickOne(['bob_hair', 'sun_hat', 'twin_tails'], rng);
-      const prop: PropKind = /农|渔/.test(occ)
-        ? 'hoe'
-        : /医/.test(occ)
-          ? 'gourd'
-          : rng() < 0.55
-            ? 'book'
-            : 'none';
+        eraCloth === 'modern_early'
+          ? pickOne(['braids', 'bob_hair', 'worker_cap'], rng)
+          : stage === 'teen'
+            ? pickOne(['twin_tails', 'bob_hair'], rng)
+            : pickOne(['bob_hair', 'sun_hat'], rng);
+      const prop: PropKind =
+        stage === 'elder' && rng() < 0.4
+          ? 'cane'
+          : /农|渔|垦/.test(occ)
+            ? 'hoe'
+            : /医|学|师|中学|高中|大学/.test(occ)
+              ? 'book'
+              : rng() < 0.45
+                ? 'book'
+                : 'none';
       return { headgear: hg, prop, hasGlasses };
     }
-    const hg: Headgear = biome === 'coast' && rng() < 0.3 ? 'sun_hat' : 'short_hair';
-    const prop: PropKind = /渔/.test(occ)
-      ? 'rod'
-      : /农/.test(occ)
-        ? 'hoe'
-        : rng() < 0.5
-          ? 'book'
-          : 'none';
+    const hg: Headgear =
+      eraCloth === 'modern_early' && /工|农|拖拉机|铁路|石油|厂|兵/.test(occ)
+        ? 'worker_cap'
+        : biome === 'coast' && rng() < 0.25
+          ? 'sun_hat'
+          : 'short_hair';
+    const prop: PropKind =
+      stage === 'elder' && rng() < 0.45
+        ? 'cane'
+        : /渔/.test(occ)
+          ? 'rod'
+          : /农/.test(occ)
+            ? 'hoe'
+            : /学|师|中学|高中|大学|医|软件|工程/.test(occ)
+              ? 'book'
+              : rng() < 0.35
+                ? 'book'
+                : 'none';
     return { headgear: hg, prop, hasGlasses };
   }
 
-  // 古代各时代按职业、性别、年龄差异化
+  // ---- 民国（1912-1949）----
+  if (eraCloth === 'republic') {
+    const hasGlasses = /教授|作家|学者|教员|大学|学生|记者|校对|医|建筑|科学家/.test(occ) || rng() < 0.35;
+    if (isFemale) {
+      const hg: Headgear = stage === 'teen' ? 'braids' : pickOne(['bob_hair', 'braids'], rng);
+      const prop: PropKind = /学|教|作家|建筑|医/.test(occ) ? 'book' : pickOne(['fan', 'book', 'none'], rng);
+      return { headgear: hg, prop, hasGlasses };
+    }
+    const hg: Headgear = /教|学者|作家|商|老板|银行|建筑/.test(occ)
+      ? pickOne(['republic_hat', 'short_hair'], rng)
+      : 'short_hair';
+    const prop: PropKind =
+      stage === 'elder' && rng() < 0.45
+        ? 'cane'
+        : /教|学|作家|报|校对|大学/.test(occ)
+          ? 'book'
+          : pickOne(['book', 'fan', 'none'], rng);
+    return { headgear: hg, prop, hasGlasses };
+  }
+
+  // ---- 清朝（1644-1911）----
+  if (eraCloth === 'qing') {
+    if (isFemale) {
+      const hg: Headgear = /农|渔|村|织/.test(occ) ? 'cloth_scarf' : pickOne(['qing_woman', 'flower_bun'], rng);
+      const prop: PropKind = /诗|词|才女/.test(occ) ? 'fan' : rng() < 0.4 ? 'fan' : 'none';
+      return { headgear: hg, prop, hasGlasses: false };
+    }
+    let headgear: Headgear = 'qing_cap';
+    let prop: PropKind = 'none';
+    if (/将|军|兵|武|提督/.test(occ)) {
+      headgear = 'helmet';
+      prop = 'sword';
+    } else if (/农|渔|樵|垦/.test(occ)) {
+      headgear = 'straw_hat';
+      prop = /渔/.test(occ) ? 'rod' : 'hoe';
+    } else if (/僧/.test(occ)) {
+      headgear = 'monk';
+      prop = 'none';
+    } else if (/商|票号|掌柜|老板|银楼/.test(occ)) {
+      headgear = 'qing_cap';
+      prop = 'abacus';
+    } else {
+      headgear = 'qing_cap';
+      prop = stage === 'elder' && rng() < 0.35 ? 'cane' : pickOne(['scroll', 'fan', 'none'], rng);
+    }
+    return { headgear, prop, hasGlasses: false };
+  }
+
+  // ---- 古代（夏商周 ~ 明朝）----
   if (isFemale) {
     let headgear: Headgear;
-    if (stage === 'child') {
-      headgear = 'twin_buns';
-    } else if (/农|渔|樵|织|村/.test(occ)) {
+    if (stage === 'teen') {
+      headgear = pickOne(['twin_buns', 'flower_bun'], rng);
+    } else if (/农|渔|樵|织|村|采茶/.test(occ)) {
       headgear = rng() < 0.45 ? 'cloth_scarf' : 'flower_bun';
     } else if (/道|医|尼/.test(occ)) {
       headgear = /尼/.test(occ) ? 'monk' : 'high_bun_pin';
     } else {
-      headgear = pickOne(['high_bun_pin', 'flower_bun', 'twin_buns'], rng);
+      headgear = pickOne(['high_bun_pin', 'flower_bun'], rng);
     }
 
     let prop: PropKind = 'none';
     if (/诗|词|书|画|才女|贵族/.test(occ) || card.isFamous) prop = pickOne(['fan', 'scroll'], rng);
     else if (/医|药/.test(occ)) prop = 'gourd';
     else if (/侠|武|将/.test(occ)) prop = 'sword';
-    else if (/商|掌柜/.test(occ)) prop = 'lantern';
-    else if (rng() < 0.45) prop = pickOne(['fan', 'lantern', 'hoe'], rng);
+    else if (/采茶|织|农/.test(occ)) prop = 'basket';
+    else if (stage === 'elder' && rng() < 0.4) prop = 'cane';
+    else if (rng() < 0.4) prop = pickOne(['fan', 'lantern'], rng);
 
     return { headgear, prop, hasGlasses: false };
   }
@@ -244,36 +466,36 @@ function pickHeadgearAndProp(card: PersonCard, biome: Biome, rng: () => number):
   let headgear: Headgear = 'scholar_cap';
   let prop: PropKind = 'none';
 
-  if (/将|军|兵|武|侠|刺|骑|校尉/.test(occ)) {
-    headgear = rng() < 0.55 ? 'helmet' : 'headband';
+  if (/将|军|兵|武|侠|刺|骑|校尉|统帅|霸王/.test(occ)) {
+    headgear = rng() < 0.6 ? 'helmet' : 'headband';
     prop = 'sword';
-  } else if (/皇|帝|王|丞|相|官|御史|尚书|侍郎|刺史|太守/.test(occ)) {
+  } else if (/皇|帝|王|丞|相|官|御史|尚书|侍郎|刺史|太守|宰/.test(occ)) {
     headgear = 'official_hat';
     prop = rng() < 0.65 ? 'scroll' : 'fan';
-  } else if (/僧|禅|和尚/.test(occ)) {
+  } else if (/僧|禅|和尚|法师/.test(occ)) {
     headgear = 'monk';
-    prop = 'lantern';
-  } else if (/道|术士/.test(occ)) {
+    prop = 'scroll';
+  } else if (/道|术士|隐士/.test(occ)) {
     headgear = 'taoist_crown';
     prop = 'gourd';
-  } else if (/医|药/.test(occ)) {
+  } else if (/医|药|郎中/.test(occ)) {
     headgear = pickOne(['scholar_cap', 'taoist_crown'], rng);
     prop = 'gourd';
-  } else if (/渔|船|水手/.test(occ)) {
+  } else if (/渔|船|水手|漕运/.test(occ)) {
     headgear = 'straw_hat';
     prop = 'rod';
-  } else if (/农|佃|樵|牧|猎/.test(occ)) {
+  } else if (/农|佃|樵|牧|猎|垦/.test(occ)) {
     headgear = 'straw_hat';
     prop = 'hoe';
-  } else if (/商|贩|掌柜|货郎/.test(occ)) {
+  } else if (/商|贩|掌柜|货郎|老板/.test(occ)) {
     headgear = 'scholar_cap';
-    prop = rng() < 0.5 ? 'abacus' : 'lantern';
-  } else if (/诗|词|书|画|儒|秀才|举人|史/.test(occ) || card.isFamous) {
+    prop = 'abacus';
+  } else if (/诗|词|书|画|儒|秀才|举人|举子|监生|史|学者|先生/.test(occ) || card.isFamous) {
     headgear = pickOne(['scholar_cap', 'official_hat'], rng);
     prop = pickOne(['scroll', 'fan'], rng);
   } else {
-    headgear = pickOne(['scholar_cap', 'straw_hat', 'headband'], rng);
-    prop = pickOne(['none', 'lantern', 'hoe', 'scroll'], rng);
+    headgear = pickOne(['scholar_cap', 'headband'], rng);
+    prop = stage === 'elder' ? 'cane' : pickOne(['none', 'scroll', 'basket'], rng);
   }
 
   return { headgear, prop, hasGlasses: false };
@@ -281,6 +503,10 @@ function pickHeadgearAndProp(card: PersonCard, biome: Biome, rng: () => number):
 
 interface ScenePlan {
   style: PortraitStyle;
+  effectiveEraId: EraId;
+  effectiveYear: number;
+  /** 古代男性劳作/拾柴/放牛/工匠短打（上衣下裤分体，而非长袍） */
+  isShortTunic: boolean;
   /** 场景左右镜像 */
   flip: boolean;
   /** 人物水平偏移与缩放 */
@@ -291,6 +517,8 @@ interface ScenePlan {
   vocation: Vocation;
   sideX: number;
   biome: Biome;
+  eraCloth: EraCloth;
+  isToddler: boolean;
   pal: WoodcutPalette;
   discX: number;
   discY: number;
@@ -311,26 +539,42 @@ interface ScenePlan {
 
 function buildScenePlan(card: PersonCard): ScenePlan {
   const rng = mulberry32(card.seed ^ 0x9e3779b9);
-  const biome = detectBiome(card);
-  const style = styleForEra(card.eraId);
-  let pal = pickPaletteForBiome(biome, rng);
+  const { eraId: effectiveEraId, year: effectiveYear } = effectiveEraOf(card);
+  const biome = detectBiome(card, effectiveEraId, effectiveYear);
+  const eraCloth = detectEraCloth(effectiveEraId);
+  const style = styleForEra(effectiveEraId);
+  let pal = pickPaletteForBiome(biome, card, rng);
   if (style.key === 'flat') pal = FLAT_PALETTES[Math.floor(rng() * FLAT_PALETTES.length)];
   const stage: AgeStage = card.ageStage || 'adult';
+  const isToddler = stage === 'child' && card.ageMonths < 72;
   const isFemale = card.gender === '女';
-  const isModern = card.year >= 1950;
-  const isPrehistoric = card.eraId === 'prehistoric';
+  const isModern = eraCloth === 'modern_early' || eraCloth === 'contemporary';
+  const isPrehistoric = eraCloth === 'prehistoric';
+  const occ = card.occupation || '';
+  const isBoyLabor =
+    !isFemale &&
+    !isModern &&
+    !isPrehistoric &&
+    (stage === 'child' || stage === 'teen') &&
+    /拾柴|放牛|农|樵|学徒|牧/.test(occ);
+  const isShortTunic =
+    !isFemale &&
+    !isModern &&
+    !isPrehistoric &&
+    !isToddler &&
+    (isBoyLabor || /农|耕|佃|垦|樵|牧|渔|船|水手|挑夫|脚夫|匠|窑|铸|石器|拾柴|放牛/.test(occ));
 
   const discX = 64 + rng() * 292;
   const discY = 40 + rng() * 34;
-  const isCrescent = rng() < 0.22 && pal.sky !== '#f2c94c';
+  const isCrescent = Boolean(pal.isNight) && rng() < 0.4;
 
   const stars: ScenePlan['stars'] = [];
-  const starCount = biome === 'snow' || biome === 'desert' ? 8 : 6;
+  const starCount = pal.isNight ? 8 : 0;
   for (let i = 0; i < starCount; i++) {
     const x = 22 + rng() * (W - 44);
     const y = 14 + rng() * 78;
     if (Math.hypot(x - discX, y - discY) > 36) {
-      stars.push({ x, y, r: 4.5 + rng() * 4.5, phase: rng() * Math.PI * 2 });
+      stars.push({ x, y, r: 4 + rng() * 3.5, phase: rng() * Math.PI * 2 });
     }
   }
 
@@ -350,7 +594,7 @@ function buildScenePlan(card: PersonCard): ScenePlan {
   }));
 
   const skin = pickOne(['#fceddc', '#fae0c8', '#f2cca8', '#e5b88f', '#d6a074'], rng);
-  const hair = stage === 'elder' ? '#e5e9f0' : pickOne(['#1d1816', '#2b221e', '#151419'], rng);
+  const hair = stage === 'elder' ? '#dfe5ec' : pickOne(['#1d1816', '#2b221e', '#151419'], rng);
   const garm = isPrehistoric
     ? pickOne(
         [
@@ -359,17 +603,30 @@ function buildScenePlan(card: PersonCard): ScenePlan {
         ],
         rng
       )
-    : isFemale
-      ? pickOne(GARMENTS_FEMALE, rng)
-      : pickOne(GARMENTS_MALE, rng);
+    : isBoyLabor
+      ? pickOne(GARMENTS_BOY_LABOR, rng)
+      : eraCloth === 'modern_early'
+        ? pickOne(
+            [
+              { main: '#3c5d82', trim: '#294361', sash: '#c8452e' },
+              { main: '#5b6c57', trim: '#3f4f3c', sash: '#c8452e' },
+              { main: '#f0ece0', trim: '#3c5d82', sash: '#c8452e' }
+            ],
+            rng
+          )
+        : /外卖|骑手/.test(occ) && isModern
+          ? { main: '#f2c230', trim: '#222834', sash: '#e0703a' }
+          : isFemale
+            ? pickOne(GARMENTS_FEMALE, rng)
+            : pickOne(GARMENTS_MALE, rng);
 
-  const { headgear, prop, hasGlasses } = pickHeadgearAndProp(card, biome, rng);
+  const { headgear, prop, hasGlasses } = pickHeadgearAndProp(card, biome, eraCloth, rng);
 
   let beardStyle: ScenePlan['beardStyle'] = 'none';
-  if (!isFemale && stage !== 'infant' && stage !== 'child' && !isModern) {
+  if (!isFemale && stage !== 'infant' && stage !== 'child' && stage !== 'teen' && !isModern) {
     if (stage === 'elder') {
-      beardStyle = rng() < 0.6 ? 'long' : 'goatee';
-    } else if (stage === 'adult' && rng() < 0.55) {
+      beardStyle = eraCloth === 'republic' ? 'mustache' : rng() < 0.68 ? 'long' : 'goatee';
+    } else if (stage === 'adult' && eraCloth !== 'republic' && rng() < 0.45) {
       beardStyle = pickOne(['mustache', 'goatee'], rng);
     }
   }
@@ -380,7 +637,7 @@ function buildScenePlan(card: PersonCard): ScenePlan {
   const figScale = 0.9 + rng() * 0.22;
   const vocation = classifyVocation(card);
   const vocGarments = VOCATION_GARMENTS[vocation];
-  const garment = vocGarments && !isPrehistoric ? pickOne(vocGarments, rng) : garm;
+  const garment = vocGarments && !isPrehistoric && stage !== 'child' && !isBoyLabor ? pickOne(vocGarments, rng) : garm;
   const groundX = 210 + figX;
   const side = figX < 0 ? 1 : figX > 0 ? -1 : rng() < 0.5 ? -1 : 1;
   const sideX = Math.min(W - 58, Math.max(58, groundX + side * 118 * figScale));
@@ -399,6 +656,9 @@ function buildScenePlan(card: PersonCard): ScenePlan {
 
   return {
     style,
+    effectiveEraId,
+    effectiveYear,
+    isShortTunic,
     flip,
     figX,
     figScale,
@@ -406,6 +666,8 @@ function buildScenePlan(card: PersonCard): ScenePlan {
     vocation,
     sideX,
     biome,
+    eraCloth,
+    isToddler,
     pal,
     discX,
     discY,
@@ -469,7 +731,8 @@ function drawBiomeTerrainAndLandmarks(
   ctx: CanvasRenderingContext2D,
   biome: Biome,
   pal: WoodcutPalette,
-  t: number
+  t: number,
+  vocation: Vocation
 ) {
   ctx.lineWidth = 2.2;
   ctx.strokeStyle = INK;
@@ -707,6 +970,78 @@ function drawBiomeTerrainAndLandmarks(
     return;
   }
 
+  if (biome === 'modern_rural') {
+    // 1950-1985 乡村红砖瓦房 + 农田绿树
+    ctx.fillStyle = '#c46347';
+    ctx.fillRect(322, 124, 68, 36);
+    ctx.strokeRect(322, 124, 68, 36);
+    ctx.fillStyle = '#4c5664';
+    ctx.beginPath();
+    ctx.moveTo(314, 124);
+    ctx.lineTo(356, 104);
+    ctx.lineTo(398, 124);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fff1c9';
+    ctx.fillRect(334, 134, 12, 12);
+    ctx.strokeRect(334, 134, 12, 12);
+    ctx.fillRect(362, 134, 12, 12);
+    ctx.strokeRect(362, 134, 12, 12);
+    // 左侧村口大树
+    ctx.fillStyle = '#468259';
+    ctx.beginPath();
+    ctx.arc(48, 126, 18, 0, Math.PI * 2);
+    ctx.arc(66, 132, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    return;
+  }
+
+  if (biome === 'jingchu') {
+    // 荆楚江汉：大江烟波 + 飞檐江阁（黄鹤楼意象）+ 远帆芦苇
+    ctx.fillStyle = '#538fa6';
+    ctx.fillRect(0, 142, W, 18);
+    ctx.strokeRect(0, 142, W, 18);
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = 1.4;
+    for (let wx = 20; wx < W - 20; wx += 54) {
+      const shift = Math.sin(t * 1.6 + wx) * 4;
+      ctx.beginPath();
+      ctx.moveTo(wx + shift, 151);
+      ctx.quadraticCurveTo(wx + 12 + shift, 148, wx + 24 + shift, 151);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    // 右侧重檐江阁
+    ctx.fillStyle = '#f4ead2';
+    ctx.fillRect(330, 108, 52, 42);
+    ctx.strokeRect(330, 108, 52, 42);
+    ctx.fillStyle = '#d99e32';
+    for (const [ey, ew] of [[108, 36], [126, 40]] as const) {
+      ctx.beginPath();
+      ctx.moveTo(356 - ew, ey);
+      ctx.quadraticCurveTo(356, ey - 14, 356 + ew, ey);
+      ctx.lineTo(356 + ew - 10, ey - 10);
+      ctx.lineTo(356 - ew + 10, ey - 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    // 左侧江岸小帆
+    const sailY = 142 + Math.sin(t * 1.5) * 1.5;
+    ctx.fillStyle = '#fff5dc';
+    ctx.beginPath();
+    ctx.moveTo(56, sailY - 26);
+    ctx.lineTo(72, sailY - 4);
+    ctx.lineTo(56, sailY - 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    return;
+  }
+
   if (biome === 'jiangnan') {
     // 右侧粉墙黛瓦徽派民居
     ctx.fillStyle = '#fdfaf0';
@@ -744,26 +1079,47 @@ function drawBiomeTerrainAndLandmarks(
   }
 
   if (biome === 'capital') {
-    // 飞檐红墙宫阙
-    ctx.fillStyle = pal.arch;
-    ctx.fillRect(318, 118, 72, 42);
-    ctx.strokeRect(318, 118, 72, 42);
-    ctx.fillStyle = '#e8b638';
-    ctx.beginPath();
-    ctx.moveTo(306, 118);
-    ctx.quadraticCurveTo(354, 104, 402, 118);
-    ctx.lineTo(386, 102);
-    ctx.lineTo(322, 102);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    // 宫灯轻晃
-    const lampSway = Math.sin(t * 2.4) * 2;
-    ctx.fillStyle = '#ff5940';
-    ctx.beginPath();
-    ctx.ellipse(326 + lampSway, 130, 5, 7, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    const isPalace = vocation === 'royal' || vocation === 'official';
+    if (isPalace) {
+      // 皇室/官宦：飞檐红墙宫阙
+      ctx.fillStyle = pal.arch;
+      ctx.fillRect(318, 118, 72, 42);
+      ctx.strokeRect(318, 118, 72, 42);
+      ctx.fillStyle = '#e8b638';
+      ctx.beginPath();
+      ctx.moveTo(306, 118);
+      ctx.quadraticCurveTo(354, 104, 402, 118);
+      ctx.lineTo(386, 102);
+      ctx.lineTo(322, 102);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      const lampSway = Math.sin(t * 2.4) * 2;
+      ctx.fillStyle = '#ff5940';
+      ctx.beginPath();
+      ctx.ellipse(326 + lampSway, 130, 5, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      // 普通中原/北方百姓：青砖灰瓦北方院落 + 树影
+      ctx.fillStyle = '#e6decb';
+      ctx.fillRect(322, 122, 66, 38);
+      ctx.strokeRect(322, 122, 66, 38);
+      ctx.fillStyle = '#5a636e';
+      ctx.beginPath();
+      ctx.moveTo(312, 124);
+      ctx.lineTo(355, 104);
+      ctx.lineTo(398, 124);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // 格栅木窗
+      ctx.fillStyle = '#9c6e44';
+      ctx.fillRect(334, 134, 14, 14);
+      ctx.strokeRect(334, 134, 14, 14);
+      ctx.fillRect(362, 134, 14, 14);
+      ctx.strokeRect(362, 134, 14, 14);
+    }
     return;
   }
 
@@ -878,7 +1234,7 @@ function drawScenery(ctx: CanvasRenderingContext2D, plan: ScenePlan, t: number) 
   }
 
   // 地域景观
-  drawBiomeTerrainAndLandmarks(ctx, biome, pal, t);
+  drawBiomeTerrainAndLandmarks(ctx, biome, pal, t, plan.vocation);
 
   if (style.sky === 'mist') {
     // 宋画留白：山腰云雾
@@ -1097,6 +1453,127 @@ function drawProp(ctx: CanvasRenderingContext2D, prop: PropKind, pal: WoodcutPal
     ctx.strokeRect(24, -36, 20, 22);
     ctx.fillStyle = '#fff9ee';
     ctx.fillRect(28, -32, 12, 4);
+  } else if (prop === 'pinwheel') {
+    // 幼童风车
+    ctx.strokeStyle = '#6e4526';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(26, -18);
+    ctx.lineTo(34, -50);
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(34, -50);
+    ctx.rotate(t * 2.4);
+    const blades = ['#d94a38', '#f2c14e', '#4c9a84', '#4e7eb8'];
+    for (let i = 0; i < 4; i++) {
+      ctx.rotate(Math.PI / 2);
+      ctx.fillStyle = blades[i];
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(10, -4);
+      ctx.lineTo(6, -11);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  } else if (prop === 'tanghulu') {
+    // 冰糖葫芦
+    ctx.strokeStyle = '#7a502c';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(26, -18);
+    ctx.lineTo(35, -56);
+    ctx.stroke();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.fillStyle = '#d63a2f';
+    for (let k = 0; k < 4; k++) {
+      ctx.beginPath();
+      ctx.arc(30 + k * 1.4, -34 - k * 6.5, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (prop === 'rattle') {
+    // 拨浪鼓
+    ctx.strokeStyle = '#7a502c';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(26, -18);
+    ctx.lineTo(34, -40);
+    ctx.stroke();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.8;
+    ctx.fillStyle = '#f2c14e';
+    ctx.beginPath();
+    ctx.arc(34, -44, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#d63a2f';
+    ctx.beginPath();
+    ctx.arc(24, -42, 2.4, 0, Math.PI * 2);
+    ctx.arc(44, -46, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (prop === 'basket') {
+    // 采茶/采菜小竹篮
+    ctx.fillStyle = '#c99a5b';
+    ctx.beginPath();
+    ctx.moveTo(22, -26);
+    ctx.lineTo(44, -26);
+    ctx.lineTo(40, -10);
+    ctx.lineTo(26, -10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(33, -26, 9, Math.PI, 0);
+    ctx.stroke();
+  } else if (prop === 'firewood') {
+    // 拾柴/樵夫怀抱或肩扛的一捆干柴
+    ctx.save();
+    ctx.translate(32, -26);
+    ctx.rotate(-0.32);
+    ctx.fillStyle = '#9c6334';
+    for (const dy of [-7, -2, 3, 8]) {
+      ctx.beginPath();
+      ctx.roundRect(-14, dy - 2.5, 28, 5, 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    // 捆柴草绳
+    ctx.fillStyle = '#d9b44a';
+    ctx.fillRect(-3, -10, 6, 21);
+    ctx.strokeRect(-3, -10, 6, 21);
+    ctx.restore();
+  } else if (prop === 'flute') {
+    // 放牛娃竹笛
+    ctx.save();
+    ctx.strokeStyle = INK;
+    ctx.fillStyle = '#7ea864';
+    ctx.translate(28, -26);
+    ctx.rotate(-0.55);
+    ctx.beginPath();
+    ctx.roundRect(-4, -20, 6, 34, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = INK;
+    for (const fy of [-12, -6, 0, 6]) {
+      ctx.beginPath();
+      ctx.arc(-1, fy, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  } else if (prop === 'cane') {
+    // 老人木拐杖
+    ctx.strokeStyle = '#6b4226';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(32, 0);
+    ctx.lineTo(32, -46);
+    ctx.arc(37, -46, 5, Math.PI, 0);
+    ctx.stroke();
   }
   ctx.restore();
 }
@@ -1154,6 +1631,7 @@ function drawHeadgear(
     ctx.fill();
     ctx.stroke();
   } else if (headgear === 'twin_buns') {
+    // 古代女童/少女双丫髻
     ctx.fillStyle = hair;
     ctx.beginPath();
     ctx.arc(0, -90, 22, Math.PI * 1.04, Math.PI * 1.96);
@@ -1161,13 +1639,191 @@ function drawHeadgear(
     ctx.fill();
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(-19, -104, 8, 0, Math.PI * 2);
-    ctx.arc(19, -104, 8, 0, Math.PI * 2);
+    ctx.arc(-17, -104, 8, 0, Math.PI * 2);
+    ctx.arc(17, -104, 8, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#e84a5f';
-    ctx.fillRect(-21, -99, 5, 3);
-    ctx.fillRect(16, -99, 5, 3);
+    ctx.fillRect(-19, -99, 5, 3);
+    ctx.fillRect(14, -99, 5, 3);
+  } else if (headgear === 'boy_bun') {
+    // 古代男童/私塾小童：干练齐整前发 + 头顶正中单个束发小髻与青布发带
+    ctx.fillStyle = hair;
+    ctx.beginPath();
+    ctx.arc(0, -90, 22.5, Math.PI * 1.0, Math.PI * 2.0);
+    ctx.lineTo(16, -94);
+    ctx.lineTo(6, -90);
+    ctx.lineTo(0, -95);
+    ctx.lineTo(-8, -90);
+    ctx.lineTo(-16, -94);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // 顶髻
+    ctx.beginPath();
+    ctx.roundRect(-7, -118, 14, 11, 5);
+    ctx.fill();
+    ctx.stroke();
+    // 素青束发带
+    ctx.fillStyle = '#3c6e8a';
+    ctx.fillRect(-8, -110, 16, 4);
+    ctx.strokeRect(-8, -110, 16, 4);
+  } else if (headgear === 'boy_cloth_band') {
+    // 古代农家/拾柴/放牛男童：利落短发 + 靛青/深褐粗布束额头巾
+    ctx.fillStyle = hair;
+    ctx.beginPath();
+    ctx.arc(0, -90, 22.5, Math.PI * 1.0, Math.PI * 2.0);
+    ctx.lineTo(17, -94);
+    ctx.lineTo(7, -89);
+    ctx.lineTo(-2, -94);
+    ctx.lineTo(-11, -89);
+    ctx.lineTo(-17, -94);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // 粗布头巾（靛青或深褐，绝非女娃红头绳）
+    ctx.fillStyle = '#365872';
+    ctx.beginPath();
+    ctx.roundRect(-22, -101, 44, 7, 2);
+    ctx.fill();
+    ctx.stroke();
+    // 侧边小布结
+    ctx.beginPath();
+    ctx.moveTo(21, -98);
+    ctx.lineTo(27, -102);
+    ctx.lineTo(26, -94);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (headgear === 'toddler_tuft') {
+    // 2~5 岁男幼童：圆润小脑门 + 头顶一撮俏皮冲天小发（非双丸子）
+    ctx.fillStyle = hair;
+    ctx.beginPath();
+    ctx.arc(0, -94, 18, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.quadraticCurveTo(6, -98, 0, -94);
+    ctx.quadraticCurveTo(-6, -98, -16, -98);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-4, -109);
+    ctx.quadraticCurveTo(0, -122, 6, -114);
+    ctx.quadraticCurveTo(2, -109, 4, -108);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (headgear === 'delivery_helmet') {
+    // 当代外卖骑手安全头盔
+    ctx.fillStyle = '#f2c230';
+    ctx.beginPath();
+    ctx.arc(0, -91, 24.5, Math.PI * 0.96, Math.PI * 2.04);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // 护目镜
+    ctx.fillStyle = 'rgba(42, 66, 92, 0.72)';
+    ctx.beginPath();
+    ctx.roundRect(-18, -96, 36, 9, 4);
+    ctx.fill();
+    ctx.stroke();
+  } else if (headgear === 'tiger_cap') {
+    // 幼童虎头帽
+    ctx.fillStyle = '#e88b35';
+    ctx.beginPath();
+    ctx.arc(0, -90, 24, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(-16, -109, 6.5, 0, Math.PI * 2);
+    ctx.arc(16, -109, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // 额头“王”字小纹
+    ctx.strokeStyle = '#241b16';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-5, -103);
+    ctx.lineTo(5, -103);
+    ctx.moveTo(-4, -99);
+    ctx.lineTo(4, -99);
+    ctx.moveTo(0, -103);
+    ctx.lineTo(0, -95);
+    ctx.stroke();
+  } else if (headgear === 'qing_cap') {
+    // 清代瓜皮帽
+    ctx.fillStyle = '#222834';
+    ctx.beginPath();
+    ctx.arc(0, -91, 23, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#c8342a';
+    ctx.beginPath();
+    ctx.arc(0, -114, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (headgear === 'qing_woman') {
+    // 清代两把头/旗头
+    ctx.fillStyle = hair;
+    ctx.beginPath();
+    ctx.arc(0, -90, 22, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(-26, -116, 52, 13, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#e0536b';
+    ctx.beginPath();
+    ctx.arc(-14, -109, 4, 0, Math.PI * 2);
+    ctx.arc(14, -109, 4, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (headgear === 'republic_hat') {
+    // 民国礼帽
+    ctx.fillStyle = '#4a433d';
+    ctx.beginPath();
+    ctx.ellipse(0, -99, 30, 6.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(-18, -117, 36, 18, [8, 8, 2, 2]);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#26211e';
+    ctx.fillRect(-18, -104, 36, 4);
+  } else if (headgear === 'worker_cap') {
+    // 1950-1980 工人/解放帽
+    ctx.fillStyle = '#3c5d82';
+    ctx.beginPath();
+    ctx.arc(0, -92, 23, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, -93, 25, 5, 0, 0, Math.PI);
+    ctx.fill();
+    ctx.stroke();
+  } else if (headgear === 'braids') {
+    // 民国/建国双麻花辫
+    ctx.fillStyle = hair;
+    ctx.beginPath();
+    ctx.arc(0, -90, 22, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    for (const sx of [-22, 22]) {
+      for (let k = 0; k < 3; k++) {
+        ctx.beginPath();
+        ctx.arc(sx, -80 + k * 9, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#d9453b';
+      ctx.fillRect(sx - 3, -55, 6, 3);
+      ctx.fillStyle = hair;
+    }
   } else if (headgear === 'cloth_scarf') {
     ctx.fillStyle = garmTrim;
     ctx.beginPath();
@@ -1298,8 +1954,8 @@ function drawFigure(ctx: CanvasRenderingContext2D, card: PersonCard, plan: Scene
   const cx = 210;
   const stage: AgeStage = card.ageStage || 'adult';
   const isFemale = card.gender === '女';
-  const isModern = card.year >= 1950;
-  const isPrehistoric = card.eraId === 'prehistoric';
+  const isModern = plan.eraCloth === 'modern_early' || plan.eraCloth === 'contemporary';
+  const isPrehistoric = plan.eraCloth === 'prehistoric';
   const {
     pal,
     skin,
@@ -1310,7 +1966,8 @@ function drawFigure(ctx: CanvasRenderingContext2D, card: PersonCard, plan: Scene
     hasGlasses,
     beardStyle,
     blinkOffset,
-    tigerCap
+    tigerCap,
+    isShortTunic
   } = plan;
 
   const breath = Math.sin(t * 2.2) * 1.6;
@@ -1363,11 +2020,30 @@ function drawFigure(ctx: CanvasRenderingContext2D, card: PersonCard, plan: Scene
       ctx.arc(cx + 15, headY - 19, 6, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-    } else {
-      ctx.fillStyle = isFemale ? '#f05d78' : '#3574b8';
+    } else if (isFemale) {
+      // 女婴小花软帽
+      ctx.fillStyle = '#f08098';
       ctx.beginPath();
-      ctx.arc(cx - 14, headY - 16, 6, 0, Math.PI * 2);
-      ctx.arc(cx + 14, headY - 16, 6, 0, Math.PI * 2);
+      ctx.arc(cx, headY - 4, 20.5, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffd966';
+      ctx.beginPath();
+      ctx.arc(cx, headY - 22, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      // 男婴小布帽
+      ctx.fillStyle = '#4c7ba8';
+      ctx.beginPath();
+      ctx.arc(cx, headY - 4, 20.5, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f0cf7b';
+      ctx.beginPath();
+      ctx.arc(cx, headY - 23, 3.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
@@ -1400,16 +2076,18 @@ function drawFigure(ctx: CanvasRenderingContext2D, card: PersonCard, plan: Scene
     return;
   }
 
-  // 身高与头身比例
-  const scale = stage === 'child' ? 0.78 : stage === 'teen' ? 0.9 : 1;
+  // 身高与头身比例：2~5岁幼童更矮更萌，6~12岁学童次之，13~17岁清秀，成年/老年自然
+  const { eraCloth, isToddler } = plan;
+  const isChild = stage === 'child';
+  const scale = isToddler ? 0.68 : isChild ? 0.8 : stage === 'teen' ? 0.91 : 1;
   ctx.translate(cx, 172 + breath);
   ctx.scale(scale, scale);
 
   // ================= 2. 后发轮廓 =================
-  if ((isFemale && headgear !== 'monk') || isPrehistoric) {
+  if ((isFemale && headgear !== 'monk' && headgear !== 'braids') || isPrehistoric) {
     ctx.fillStyle = hair;
     ctx.beginPath();
-    if (isFemale && !isModern && !isPrehistoric) {
+    if (isFemale && !isModern && !isPrehistoric && eraCloth !== 'republic') {
       ctx.ellipse(-22, -88, 12, 18, -0.2, 0, Math.PI * 2);
       ctx.ellipse(22, -88, 12, 18, 0.2, 0, Math.PI * 2);
     } else if (isFemale) {
@@ -1421,67 +2099,171 @@ function drawFigure(ctx: CanvasRenderingContext2D, card: PersonCard, plan: Scene
     ctx.stroke();
   }
 
-  // ================= 3. 身体与服饰 =================
-  const shoulderW = isFemale ? 28 : 34;
-  const waistW = isFemale ? 20 : 30;
-  ctx.fillStyle = garm.main;
-  ctx.beginPath();
-  ctx.moveTo(-shoulderW, -56);
-  ctx.quadraticCurveTo(0, -64, shoulderW, -56);
-  ctx.lineTo(waistW + 8, 0);
-  ctx.lineTo(-waistW - 8, 0);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = garm.trim;
-  if (isFemale && !isModern) {
-    ctx.fillRect(-20, -40, 40, 12);
-    ctx.strokeRect(-20, -40, 40, 12);
-    ctx.fillStyle = garm.sash;
+  // ================= 3. 身体与分时代服饰 =================
+  const shoulderW = isToddler ? 24 : isChild ? (isFemale ? 25 : 28) : isFemale ? 28 : 34;
+  const waistW = isToddler ? 20 : isChild ? (isFemale ? 20 : 24) : isFemale ? 20 : 30;
+  if (isShortTunic) {
+    // 古代男性劳作/拾柴/放牛/工匠短打（裋褐）：粗布短上衣 + 分叉深色裤腿
+    ctx.fillStyle = garm.trim;
+    // 左裤腿
     ctx.beginPath();
-    ctx.moveTo(-8, -28);
-    ctx.lineTo(-14, 0);
-    ctx.moveTo(8, -28);
-    ctx.lineTo(14, 0);
+    ctx.roundRect(-waistW + 1, -22, waistW - 3, 22, [0, 0, 3, 3]);
+    ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = skin;
+    // 右裤腿
     ctx.beginPath();
-    ctx.moveTo(-11, -59);
-    ctx.lineTo(0, -44);
-    ctx.lineTo(11, -59);
+    ctx.roundRect(2, -22, waistW - 3, 22, [0, 0, 3, 3]);
+    ctx.fill();
+    ctx.stroke();
+    // 短上衣
+    ctx.fillStyle = garm.main;
+    ctx.beginPath();
+    ctx.moveTo(-shoulderW, -56);
+    ctx.quadraticCurveTo(0, -64, shoulderW, -56);
+    ctx.lineTo(waistW + 4, -18);
+    ctx.lineTo(-waistW - 4, -18);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-  } else if (!isModern) {
+    // 交领粗布领口
+    ctx.fillStyle = garm.trim;
     ctx.beginPath();
-    ctx.moveTo(-13, -59);
-    ctx.lineTo(6, -34);
-    ctx.lineTo(13, -59);
+    ctx.moveTo(-12, -59);
+    ctx.lineTo(5, -36);
+    ctx.lineTo(12, -59);
     ctx.lineTo(4, -59);
-    ctx.lineTo(0, -45);
-    ctx.lineTo(-7, -59);
+    ctx.lineTo(0, -47);
+    ctx.lineTo(-6, -59);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    // 粗布腰带
     ctx.fillStyle = garm.sash;
-    ctx.fillRect(-30, -24, 60, 8);
-    ctx.strokeRect(-30, -24, 60, 8);
+    ctx.fillRect(-waistW - 3, -27, (waistW + 3) * 2, 7);
+    ctx.strokeRect(-waistW - 3, -27, (waistW + 3) * 2, 7);
   } else {
-    ctx.fillStyle = garm.sash;
-    if (isFemale) {
+    ctx.fillStyle = garm.main;
+    ctx.beginPath();
+    ctx.moveTo(-shoulderW, -56);
+    ctx.quadraticCurveTo(0, -64, shoulderW, -56);
+    ctx.lineTo(waistW + 8, 0);
+    ctx.lineTo(-waistW - 8, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = garm.trim;
+    if (isToddler && !isModern) {
+      // 古代幼童：吉祥小肚兜/盘扣小褂
+      ctx.fillStyle = isFemale ? '#e05268' : '#c84836';
       ctx.beginPath();
-      ctx.arc(0, -50, 5, 0, Math.PI * 2);
+      ctx.moveTo(-14, -50);
+      ctx.lineTo(14, -50);
+      ctx.lineTo(18, -22);
+      ctx.lineTo(0, -14);
+      ctx.lineTo(-18, -22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (eraCloth === 'qing') {
+      // 清代立领大襟马褂 + 盘扣
+      ctx.fillRect(-10, -61, 20, 7);
+      ctx.strokeRect(-10, -61, 20, 7);
+      ctx.beginPath();
+      ctx.moveTo(0, -54);
+      ctx.lineTo(0, -10);
+      ctx.stroke();
+      ctx.fillStyle = garm.sash;
+      for (const py of [-46, -36, -26]) {
+        ctx.fillRect(-5, py, 10, 2.5);
+      }
+    } else if (eraCloth === 'republic') {
+      // 民国长衫/学生装/立领旗袍
+      ctx.fillStyle = isFemale ? '#4f7ea8' : garm.trim;
+      ctx.fillRect(-9, -61, 18, 6);
+      ctx.strokeRect(-9, -61, 18, 6);
+      ctx.beginPath();
+      ctx.moveTo(-9, -55);
+      ctx.quadraticCurveTo(10, -48, 12, -32);
+      ctx.stroke();
+    } else if (eraCloth === 'modern_early') {
+      // 1949-1999 工装/中山装四兜（学童配红领巾）
+      if (isChild) {
+        ctx.fillStyle = '#d93829';
+        ctx.beginPath();
+        ctx.moveTo(-12, -57);
+        ctx.lineTo(12, -57);
+        ctx.lineTo(0, -40);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.strokeRect(-22, -44, 13, 12);
+        ctx.strokeRect(9, -44, 13, 12);
+        ctx.beginPath();
+        ctx.moveTo(0, -58);
+        ctx.lineTo(0, -4);
+        ctx.stroke();
+      }
+    } else if (eraCloth === 'contemporary') {
+      // 当代极简休闲衣
+      if (isChild) {
+        ctx.fillStyle = '#d93829';
+        ctx.beginPath();
+        ctx.moveTo(-10, -57);
+        ctx.lineTo(10, -57);
+        ctx.lineTo(0, -42);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (isFemale) {
+        ctx.fillStyle = garm.sash;
+        ctx.beginPath();
+        ctx.arc(0, -50, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-12, -59);
+        ctx.lineTo(-4, -44);
+        ctx.lineTo(0, -52);
+        ctx.lineTo(4, -44);
+        ctx.lineTo(12, -59);
+        ctx.stroke();
+      }
+    } else if (isFemale) {
+      ctx.fillRect(-20, -40, 40, 12);
+      ctx.strokeRect(-20, -40, 40, 12);
+      ctx.fillStyle = garm.sash;
+      ctx.beginPath();
+      ctx.moveTo(-8, -28);
+      ctx.lineTo(-14, 0);
+      ctx.moveTo(8, -28);
+      ctx.lineTo(14, 0);
+      ctx.stroke();
+      ctx.fillStyle = skin;
+      ctx.beginPath();
+      ctx.moveTo(-11, -59);
+      ctx.lineTo(0, -44);
+      ctx.lineTo(11, -59);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
     } else {
+      // 古代汉唐/宋明交领右衽
       ctx.beginPath();
-      ctx.moveTo(-12, -59);
-      ctx.lineTo(-4, -44);
-      ctx.lineTo(0, -52);
-      ctx.lineTo(4, -44);
-      ctx.lineTo(12, -59);
+      ctx.moveTo(-13, -59);
+      ctx.lineTo(6, -34);
+      ctx.lineTo(13, -59);
+      ctx.lineTo(4, -59);
+      ctx.lineTo(0, -45);
+      ctx.lineTo(-7, -59);
+      ctx.closePath();
+      ctx.fill();
       ctx.stroke();
+      ctx.fillStyle = garm.sash;
+      ctx.fillRect(-28, -24, 56, 8);
+      ctx.strokeRect(-28, -24, 56, 8);
     }
   }
 
@@ -1498,7 +2280,9 @@ function drawFigure(ctx: CanvasRenderingContext2D, card: PersonCard, plan: Scene
     }
   }
 
-  drawVocationBody(ctx, plan.vocation, garm, isModern, isFemale);
+  if (!isChild) {
+    drawVocationBody(ctx, plan.vocation, garm, isModern, isFemale);
+  }
   ctx.lineWidth = 2.4;
 
   const handOffset = Math.sin(t * 2.2 - 0.5) * 1.2;
@@ -1509,13 +2293,23 @@ function drawFigure(ctx: CanvasRenderingContext2D, card: PersonCard, plan: Scene
   ctx.fill();
   ctx.stroke();
 
-  // 职业专属手持器物
+  // 职业/年龄专属手持器物
   drawProp(ctx, prop, pal, t);
 
-  // ================= 4. 头部与五官 =================
+  // ================= 4. 头部与分年龄、分性别五官 =================
   ctx.fillStyle = skin;
   ctx.beginPath();
-  if (isFemale) {
+  if (isToddler) {
+    // 2~5 岁幼童：圆润幼态脸型
+    ctx.ellipse(0, -82, 23, 22, 0, 0, Math.PI * 2);
+  } else if (isChild) {
+    // 6~12 岁学童：男孩略带硬朗圆方下颌，女孩柔和鹅蛋脸
+    if (isFemale) {
+      ctx.ellipse(0, -82, 21, 22.5, 0, 0, Math.PI * 2);
+    } else {
+      ctx.roundRect(-21, -103, 42, 44, [18, 18, 15, 15]);
+    }
+  } else if (isFemale) {
     ctx.ellipse(0, -82, 21, 23, 0, 0, Math.PI * 2);
   } else {
     ctx.roundRect(-22, -104, 44, 46, [18, 18, 14, 14]);
@@ -1523,13 +2317,118 @@ function drawFigure(ctx: CanvasRenderingContext2D, card: PersonCard, plan: Scene
   ctx.fill();
   ctx.stroke();
 
-  if (isFemale) {
-    ctx.fillStyle = 'rgba(242, 95, 130, 0.48)';
+  if (isToddler || isChild) {
+    if (isFemale) {
+      // 女童五官：双颊粉红腮红 + 弯弯细眉 + 亮眼小睫毛 + 甜美微笑
+      ctx.fillStyle = isToddler ? 'rgba(242, 108, 134, 0.52)' : 'rgba(242, 108, 134, 0.36)';
+      ctx.beginPath();
+      ctx.ellipse(-11, -76, 5, 3, 0, 0, Math.PI * 2);
+      ctx.ellipse(11, -76, 5, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(-8, -87, 4.5, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(8, -87, 4.5, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+
+      if (isBlinking) {
+        ctx.beginPath();
+        ctx.moveTo(-11, -82);
+        ctx.quadraticCurveTo(-8, -80, -5, -82);
+        ctx.moveTo(5, -82);
+        ctx.quadraticCurveTo(8, -80, 11, -82);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = INK;
+        const eyeR = isToddler ? 2.7 : 2.4;
+        ctx.beginPath();
+        ctx.arc(-8, -82, eyeR, 0, Math.PI * 2);
+        ctx.arc(8, -82, eyeR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-9, -83, 0.9, 0, Math.PI * 2);
+        ctx.arc(7, -83, 0.9, 0, Math.PI * 2);
+        ctx.fill();
+        // 细小眼睫毛
+        ctx.beginPath();
+        ctx.moveTo(-12, -83);
+        ctx.lineTo(-10, -82);
+        ctx.moveTo(12, -83);
+        ctx.lineTo(10, -82);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.arc(0, -72, 4, 0.15, Math.PI - 0.15);
+      ctx.stroke();
+    } else {
+      // 男童五官：无浓粉腮红（仅幼童留极淡暖苹果肌）+ 英气短直粗眉 + 精神双眼 + 爽朗小笑
+      if (isToddler) {
+        ctx.fillStyle = 'rgba(232, 132, 112, 0.22)';
+        ctx.beginPath();
+        ctx.ellipse(-11, -76, 4.2, 2.4, 0, 0, Math.PI * 2);
+        ctx.ellipse(11, -76, 4.2, 2.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 英气短直粗眉（区别于女童弯弯柳叶眉）
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = isToddler ? 2.0 : 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-13, -89);
+      ctx.lineTo(-4, -87.5);
+      ctx.moveTo(4, -87.5);
+      ctx.lineTo(13, -89);
+      ctx.stroke();
+
+      if (isBlinking) {
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-11, -82);
+        ctx.quadraticCurveTo(-8, -80, -5, -82);
+        ctx.moveTo(5, -82);
+        ctx.quadraticCurveTo(8, -80, 11, -82);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = INK;
+        const eyeR = isToddler ? 2.5 : 2.3;
+        ctx.beginPath();
+        ctx.arc(-8, -82, eyeR, 0, Math.PI * 2);
+        ctx.arc(8, -82, eyeR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-8.8, -82.8, 0.8, 0, Math.PI * 2);
+        ctx.arc(7.2, -82.8, 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 小鼻点 + 爽朗微笑
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      if (!isToddler) {
+        ctx.moveTo(0, -80);
+        ctx.lineTo(-0.8, -76);
+      }
+      ctx.moveTo(-4.5, -70);
+      ctx.quadraticCurveTo(0, -67, 4.5, -70);
+      ctx.stroke();
+    }
+  } else if (isFemale) {
+    ctx.fillStyle = 'rgba(242, 95, 130, 0.42)';
     ctx.beginPath();
     ctx.ellipse(-11, -76, 5, 3, 0, 0, Math.PI * 2);
     ctx.ellipse(11, -76, 5, 3, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    ctx.strokeStyle = stage === 'elder' ? '#b8bec8' : INK;
     ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.arc(-8, -86, 5, Math.PI * 1.15, Math.PI * 1.85);
@@ -1537,6 +2436,7 @@ function drawFigure(ctx: CanvasRenderingContext2D, card: PersonCard, plan: Scene
     ctx.beginPath();
     ctx.arc(8, -86, 5, Math.PI * 1.15, Math.PI * 1.85);
     ctx.stroke();
+    ctx.strokeStyle = INK;
 
     if (isBlinking) {
       ctx.beginPath();
@@ -1559,18 +2459,20 @@ function drawFigure(ctx: CanvasRenderingContext2D, card: PersonCard, plan: Scene
       ctx.stroke();
     }
 
-    ctx.fillStyle = '#d93d4c';
+    ctx.fillStyle = stage === 'elder' ? '#b85a5e' : '#d93d4c';
     ctx.beginPath();
     ctx.ellipse(0, -70, 3.5, 2.2, 0, 0, Math.PI * 2);
     ctx.fill();
   } else {
-    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = stage === 'elder' ? '#c2c8d2' : INK;
+    ctx.lineWidth = stage === 'teen' ? 2 : 2.5;
     ctx.beginPath();
     ctx.moveTo(-14, -89);
     ctx.lineTo(-4, -87);
     ctx.moveTo(4, -87);
     ctx.lineTo(14, -89);
     ctx.stroke();
+    ctx.strokeStyle = INK;
 
     if (isBlinking) {
       ctx.lineWidth = 2;
@@ -1597,7 +2499,8 @@ function drawFigure(ctx: CanvasRenderingContext2D, card: PersonCard, plan: Scene
     ctx.stroke();
 
     if (beardStyle !== 'none') {
-      ctx.fillStyle = hair;
+      ctx.strokeStyle = stage === 'elder' ? '#d4dae3' : hair;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(-8, -72);
       ctx.quadraticCurveTo(0, -75, 8, -72);
@@ -1607,7 +2510,21 @@ function drawFigure(ctx: CanvasRenderingContext2D, card: PersonCard, plan: Scene
         ctx.lineTo(4, -64);
       }
       ctx.stroke();
+      ctx.strokeStyle = INK;
     }
+  }
+
+  // 老年人慈祥眼角纹
+  if (stage === 'elder') {
+    ctx.strokeStyle = 'rgba(80, 62, 50, 0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-15, -81);
+    ctx.lineTo(-12, -80);
+    ctx.moveTo(15, -81);
+    ctx.lineTo(12, -80);
+    ctx.stroke();
+    ctx.strokeStyle = INK;
   }
 
   // 现代圆框眼镜
@@ -1667,7 +2584,9 @@ export const PixelPortrait: React.FC<PixelPortraitProps> = ({
         fx: groundX,
         fs: plan.figScale,
         sx: plan.sideX,
-        t
+        t,
+        isModern: plan.eraCloth === 'modern_early' || plan.eraCloth === 'contemporary',
+        isToddler: plan.isToddler
       });
       ctx.save();
       ctx.translate(groundX, 172);
@@ -1712,7 +2631,7 @@ export const PixelPortrait: React.FC<PixelPortraitProps> = ({
         width={W}
         height={H}
         className="pixel-portrait-canvas"
-        aria-label={`${card.name}的${styleForEra(card.eraId).label}风插画`}
+        aria-label={`${card.name}的${styleForEra(effectiveEraOf(card).eraId).label}风插画`}
       />
       {compact ? (
         <>

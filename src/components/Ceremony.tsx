@@ -11,8 +11,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { soundEngine } from '../engine/audio';
 import { Rarity } from '../types/game';
 
-export const REVEAL_PRESENT: Record<Rarity, number> = { N: 0, R: 0, SR: 700, SSR: 2600, UR: 4000 };
-export const REVEAL_DONE: Record<Rarity, number> = { N: 650, R: 1250, SR: 2600, SSR: 4700, UR: 7000 };
+export const REVEAL_PRESENT: Record<Rarity, number> = { N: 0, R: 0, SR: 450, SSR: 3300, UR: 4200 };
+export const REVEAL_DONE: Record<Rarity, number> = { N: 550, R: 1100, SR: 1850, SSR: 5400, UR: 7200 };
 
 export const TIER_COLORS: Record<Rarity, string[]> = {
   N: ['#e8e1d2', '#f7f2e7', '#c9bfa9'],
@@ -325,48 +325,56 @@ export const Ceremony: React.FC<{ event: CeremonyEvent | null }> = ({ event }) =
       return;
     }
     if (rarity === 'SR') {
-      setDim(0.5);
+      // SR 保持轻盈紫藤浮光，不做重暗场，避免与 SSR/UR 混淆预期
+      setDim(0.24);
       soundEngine.sfx('swell');
-      band(['#efe4ff', '#b98cff', '#8b4dff', '#efe4ff'], { dur: 1.7, thick: 0.45, amp: 18, alpha: 0.55, y: 0.42 });
-      band(['#fbf6ff', '#d9c2ff', '#fbf6ff'], { dur: 1.9, thick: 0.28, amp: 12, alpha: 0.42, delay: 0.2, y: 0.58 });
-      bubbles(W / 2, H + 10, 30, colors, W * 0.5, [120, 260], 1.2);
-      at(700, () => soundEngine.sfx('flip'));
-      at(2000, () => {
+      band(['#efe4ff', '#b98cff', '#8b4dff', '#efe4ff'], { dur: 1.2, thick: 0.36, amp: 14, alpha: 0.45, y: 0.46 });
+      bubbles(W / 2, H + 10, 22, colors, W * 0.45, [120, 240], 0.9);
+      at(450, () => soundEngine.sfx('flip'));
+      at(1250, () => {
         soundEngine.playReveal('SR');
         const c = cardCenter();
-        ripples(c.x, c.y, colors, 4, big * 0.85, 2.1, 0.3);
-        floatDots(c.x, c.y, colors, 70, (c.r?.width ?? 300) * 1.2);
+        ripples(c.x, c.y, colors, 3, big * 0.72, 1.8, 0.28);
+        floatDots(c.x, c.y, colors, 54, (c.r?.width ?? 300) * 1.1);
       });
-      [2100, 2300, 2520, 2800, 3080].forEach((d) => at(d, () => soundEngine.sfx('bloop', 2)));
-      at(5400, () => setDim(0));
+      [1350, 1550, 1760].forEach((d) => at(d, () => soundEngine.sfx('bloop', 2)));
+      at(3400, () => setDim(0));
       return;
     }
     if (rarity === 'SSR') {
-      setDim(0.72);
+      // SSR：先蓄力暗场 + 编钟渐起，再停顿盖下朱红印章，拉满仪式感
+      setDim(0.76);
       soundEngine.sfx('gong');
       const gold = ['#fff1cc', '#ffd36b', '#f5a623', '#ff7a1a', '#ffd36b', '#fff1cc'];
-      band(gold, { dur: 2.7, thick: 1.35, amp: 26, alpha: 0.82, y: 0.45 });
-      band(gold.slice().reverse(), { dur: 2.9, thick: 0.6, amp: 18, alpha: 0.45, delay: 0.25, y: 0.55 });
-      bubbles(W / 2, H + 10, 60, colors, W * 0.55, [140, 320], 2);
-      at(380, () => {
+      band(gold, { dur: 3.4, thick: 1.35, amp: 26, alpha: 0.82, y: 0.45 });
+      band(gold.slice().reverse(), { dur: 3.6, thick: 0.6, amp: 18, alpha: 0.45, delay: 0.35, y: 0.55 });
+      bubbles(W / 2, H + 10, 65, colors, W * 0.55, [130, 300], 2.5);
+      at(480, () => {
+        ring(W / 2, H * 0.46, '#ffd36b', big * 0.45, 1.0);
+        soundEngine.sfx('beat');
+      });
+      at(980, () => {
         setRays('SSR');
         setSplash({ id: event.id, rarity });
       });
-      at(560, () => soundEngine.sfx('stamp'));
-      at(2600, () => {
+      at(1180, () => {
+        soundEngine.sfx('stamp');
+        ring(W / 2, H * 0.46, '#e2492f', big * 0.6, 1.1);
+      });
+      at(3300, () => {
         setSplash(null);
         soundEngine.sfx('flip');
       });
-      at(4100, () => {
+      at(4450, () => {
         soundEngine.playReveal('SSR');
         const c = cardCenter();
         ripples(c.x, c.y, colors, 6, big, 2.5, 0.26);
-        floatDots(c.x, c.y, colors, 80, (c.r?.width ?? 300) * 1.4);
+        floatDots(c.x, c.y, colors, 85, (c.r?.width ?? 300) * 1.4);
       });
-      [4200, 4380, 4560, 4820, 5100, 5440].forEach((d) => at(d, () => soundEngine.sfx('bloop', 3)));
-      for (let k = 0; k < 16; k++) at(5600 + k * 150, () => floatDots(Math.random() * W, H * (0.3 + Math.random() * 0.6), colors, 2, 40));
-      at(6000, () => setRays(null));
-      at(8400, () => setDim(0));
+      [4550, 4740, 4940, 5200, 5480, 5800].forEach((d) => at(d, () => soundEngine.sfx('bloop', 3)));
+      for (let k = 0; k < 16; k++) at(5900 + k * 150, () => floatDots(Math.random() * W, H * (0.3 + Math.random() * 0.6), colors, 2, 40));
+      at(6600, () => setRays(null));
+      at(9000, () => setDim(0));
       return;
     }
     // ---------- UR ----------

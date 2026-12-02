@@ -108,6 +108,11 @@ export const LevelBar: React.FC<LevelBarProps> = ({
                 );
               })}
             </div>
+            <div className="odds-rule-box">
+              <div><strong>UR 至臻标准</strong>：改变文明进程的千古巨擘（如孔子、秦始皇、李白、蔡伦等）或百亿人前百名传奇。</div>
+              <div><strong>真人年龄机制</strong>：历史名人分「幼年 / 青年 / 巅峰」三阶段，幼年最低为 R/SR；可在图鉴中<strong>融卡升阶</strong>，集齐三阶段解锁完整传记。</div>
+              <div><strong>基础包说明</strong>：基础包永久无限供应，支持单抽、五连抽与十连抽。</div>
+            </div>
           </div>
         </div>
       )}

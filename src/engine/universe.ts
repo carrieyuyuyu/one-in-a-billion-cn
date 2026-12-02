@@ -358,11 +358,13 @@ const LIVING_FAMOUS = new Set(['tuyouyou', 'fan_jinshi', 'zhang_guimei']); // �
 export const FAMOUS_POOL = FAMOUS_PEOPLE.filter((f) => !LIVING_FAMOUS.has(f.id));
 const FAMOUS_BY_ID = new Map<number, FamousPersonDef>();
 const FAMOUS_ID_OF = new Map<string, number>();
+const FAMOUS_NAME_SET = new Set<string>();
 for (const def of FAMOUS_POOL) {
   let id = TOTAL + 1 + (hashString(def.id) % 900_000);
   while (FAMOUS_BY_ID.has(id)) id++;
   FAMOUS_BY_ID.set(id, def);
   FAMOUS_ID_OF.set(def.id, id);
+  FAMOUS_NAME_SET.add(def.name.replace(/（[^）]*）/g, '').trim());
 }
 export const isFamousId = (id: number) => FAMOUS_BY_ID.has(id);
 export const famousIdOf = (defId: string) => FAMOUS_ID_OF.get(defId);
@@ -400,7 +402,11 @@ function ordinaryIdentity(id: number): Identity {
   const rng = randomFor(id, 0x243f6a88);
   const regionId = weighted(REGION_WEIGHTS[era.id], rng);
   const gender: '男' | '女' = rng() < era.maleRatio ? '男' : '女';
-  const name = generateChineseName(era.id, gender, randomFor(id, 0x6e47a1c3), undefined, birthYear);
+  let name = generateChineseName(era.id, gender, randomFor(id, 0x6e47a1c3), undefined, birthYear);
+  // 避免普通人随机撞名历史名人导致玩家误以为“同名名人短命/时代错配”
+  for (let retry = 1; retry <= 4 && FAMOUS_NAME_SET.has(name); retry++) {
+    name = generateChineseName(era.id, gender, randomFor(id, 0x6e47a1c3 ^ (retry * 0x9e3779b1)), undefined, birthYear);
+  }
 
   const base = ERA_LIFE[eraIndex];
   const { crisis } = detectHistoricalEvent(era.id, birthYear, regionId);
@@ -847,14 +853,21 @@ function famousStages(identity: Identity): number[] {
   const rise = 12 * Math.max(16, Math.min(30, Math.round(lifeYears * 0.45)));
   return [0, Math.min(168, identity.life - 2), Math.min(rise, identity.life - 1), identity.life];
 }
+export function famousStageIndex(identity: Identity, age: number): 0 | 1 | 2 {
+  const [, child, rise] = famousStages(identity);
+  if (age < child) return 0;
+  if (age < rise) return 1;
+  return 2;
+}
 function famousTarget(def: FamousPersonDef) {
   return def.rarity === 'UR' ? 4 : 3;
 }
 function famousStageTier(identity: Identity, age: number): number {
   const target = famousTarget(identity.famous!);
-  const [, child, rise] = famousStages(identity);
-  if (age < child) return Math.max(0, target - 3);
-  if (age < rise) return target - 1;
+  const st = famousStageIndex(identity, age);
+  // 历史名人幼年最低为 R（UR 巨擘幼年为 SR），青年为 SR/SSR，巅峰为 SSR/UR
+  if (st === 0) return Math.max(1, target - 2);
+  if (st === 1) return target - 1;
   return target;
 }
 
@@ -1029,7 +1042,25 @@ function drawRareByInversion(owned: Set<string>, filter?: DrawFilter): Snapshot 
   return snap.tier === 1 && !owned.has(personKey(id, snap.age)) ? snap : null;
 }
 
-const FAMOUS_SHARE = [0, 0.00002, 0.002, 0.05, 0.75];
+/** 精准抽取某位历史名人的指定人生阶段切片（供融卡升阶使用） */
+export function drawFamousStage(famousId: string, stageIdx: 0 | 1 | 2, owned: Set<string>): Snapshot | null {
+  const id = FAMOUS_ID_OF.get(famousId);
+  if (!id) return null;
+  const identity = identityOf(id);
+  const b = famousStages(identity);
+  const start = b[stageIdx];
+  const end = Math.max(start + 1, b[stageIdx + 1]);
+  const span = Math.max(1, end - start);
+  for (let n = 0; n < 30; n++) {
+    const age = start + Math.floor(secureRandom() * span);
+    const snap = snapshot(id, age);
+    if (!owned.has(personKey(id, snap.age))) return snap;
+  }
+  return snapshot(id, start + Math.floor(span / 2));
+}
+
+// 大幅提升 R/SR/SSR/UR 中历史名人的出现比例，增强代入感与年龄融卡体验
+const FAMOUS_SHARE = [0, 0.06, 0.28, 0.62, 0.9];
 
 export function drawSnapshotOfTier(tier: number, owned: Set<string>, filter?: DrawFilter): Snapshot {
   for (let t = tier; t >= 0; t--) {

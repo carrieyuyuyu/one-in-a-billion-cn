@@ -10,19 +10,25 @@ interface PackStageProps {
   selectedPack: PackId;
   inventory: Record<PackId, number>;
   levelBar?: React.ReactNode;
+  /** 连续开包/再来多连时，自动立即播放 3D 撕包动画并开包，无需用户再次点击 */
+  autoOpen?: { count: number; id: number } | null;
   onSelectPack: (id: PackId) => void;
   /** 撕开完成；origin 为卡包中心（屏幕坐标），供揭晓仪式从这里炸开 */
   onOpenPack: (origin: { x: number; y: number }) => void;
-  /** 开始撕的一刻预先抽好这包的卡（松手回弹也不会重抽），返回其稀有度 */
-  onTearStart: () => Rarity | null;
+  /** 批量开包撕开完成 */
+  onOpenMultiPack: (count: number, origin?: { x: number; y: number }) => void;
+  /** 开始撕的一刻预先抽好单包或多包的卡（松手回弹也不会重抽），返回其中最高稀有度以驱动撕口透光 */
+  onTearStart: (count?: number) => Rarity | null;
 }
 
 export const PackStage: React.FC<PackStageProps> = ({
   selectedPack,
   inventory,
   levelBar,
+  autoOpen = null,
   onSelectPack,
   onOpenPack,
+  onOpenMultiPack,
   onTearStart
 }) => {
   const pack = PACK_MAP[selectedPack] ?? PACK_MAP.standard;
@@ -41,8 +47,8 @@ export const PackStage: React.FC<PackStageProps> = ({
   const tearRef = useRef(0);
   tearRef.current = tear;
 
-  const startTear = () => {
-    const tier = onTearStart();
+  const startTear = (count = 1) => {
+    const tier = onTearStart(count);
     setGlowTier(tier);
   };
 
@@ -55,22 +61,24 @@ export const PackStage: React.FC<PackStageProps> = ({
     lastTear: number;
   } | null>(null);
   const animRef = useRef<number>(0);
+  const lastAutoIdRef = useRef<number>(0);
 
   useEffect(() => {
     return () => cancelAnimationFrame(animRef.current);
   }, []);
 
-  const runFinishAnimation = (from: number) => {
+  const runFinishAnimation = (from: number, count = 1) => {
     if (isOpening) return;
-    if (selectedPack !== 'standard' && qty <= 0) return;
+    if (selectedPack !== 'standard' && qty < count) return;
 
     setIsOpening(true);
     setHasInteracted(true);
-    startTear();
-    soundEngine.playTear();
+    startTear(count);
+    if (count > 1) soundEngine.playMultiOpen(count);
+    else soundEngine.playTear();
 
     const t0 = performance.now();
-    const tearDuration = Math.max(160, (1 - from) * 760);
+    const tearDuration = Math.max(160, (1 - from) * (count > 1 ? 660 : 760));
     const flyDuration = 430;
     let burst = 0;
 
@@ -99,7 +107,11 @@ export const PackStage: React.FC<PackStageProps> = ({
       }
 
       const r = packRef.current?.getBoundingClientRect();
-      onOpenPack(r ? { x: r.x + r.width / 2, y: r.y + r.height * 0.45 } : { x: window.innerWidth / 2, y: window.innerHeight / 2 });
+      const origin = r
+        ? { x: r.x + r.width / 2, y: r.y + r.height * 0.45 }
+        : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+      if (count > 1) onOpenMultiPack(count, origin);
+      else onOpenPack(origin);
       setTear(0);
       setFly(0);
       setAlpha(1);
@@ -111,6 +123,15 @@ export const PackStage: React.FC<PackStageProps> = ({
 
     animRef.current = requestAnimationFrame(step);
   };
+
+  useEffect(() => {
+    if (!autoOpen || autoOpen.id === lastAutoIdRef.current) return;
+    lastAutoIdRef.current = autoOpen.id;
+    const raf = requestAnimationFrame(() => {
+      runFinishAnimation(0, autoOpen.count);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [autoOpen]);
 
   /** 撕到一半松手：封口弹回去 */
   const springBack = () => {
@@ -273,6 +294,28 @@ export const PackStage: React.FC<PackStageProps> = ({
         {selectedPack !== 'standard' && (
           <span className="stage-qty-pill">×{qty}</span>
         )}
+      </div>
+
+      {/* 批量开包快捷栏：完整走 3D 撕包 + 透光炸裂动画 */}
+      <div className="multi-pull-bar" aria-label="批量开包">
+        <button
+          type="button"
+          className="multi-pull-btn"
+          disabled={isOpening || (selectedPack !== 'standard' && qty < 5)}
+          onClick={() => runFinishAnimation(0, 5)}
+        >
+          五连抽
+          {selectedPack !== 'standard' && qty < 5 ? <small>需5包</small> : null}
+        </button>
+        <button
+          type="button"
+          className="multi-pull-btn primary"
+          disabled={isOpening || (selectedPack !== 'standard' && qty < 10)}
+          onClick={() => runFinishAnimation(0, 10)}
+        >
+          十连抽
+          {selectedPack !== 'standard' && qty < 10 ? <small>需10包</small> : null}
+        </button>
       </div>
 
       {switchablePacks.length > 0 && (

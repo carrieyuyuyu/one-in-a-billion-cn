@@ -17,10 +17,10 @@ let resetting = false;
 
 export const INITIAL_INVENTORY: Record<PackId, number> = {
   standard: 999,
-  rare: 0,
+  rare: 2,
   famous: 0,
   gold: 0,
-  prehistoric: 0
+  prehistoric: 1
 };
 
 export function generateMarketOffers(seed: number): MarketOffer[] {
@@ -59,7 +59,10 @@ export function createInitialSave(): SaveState {
     marketExpiresAt: now + MARKET_DURATION_MS,
     marketFreeClaimed: false,
     marketOffers: generateMarketOffers(marketSeed),
-    unlockedTrophies: {}
+    unlockedTrophies: {},
+    everOwnedKeys: [],
+    fusions: 0,
+    homeRegion: null
   };
 }
 
@@ -101,6 +104,9 @@ export function loadSave(): SaveState {
         ? parsed.selectedPack
         : 'standard';
     const level = Number.isSafeInteger(parsed.level) && (parsed.level as number) >= 1 ? (parsed.level as number) : 1;
+    const everOwnedKeys = Array.isArray(parsed.everOwnedKeys)
+      ? [...new Set([...keys, ...parsed.everOwnedKeys.filter((k): k is string => typeof k === 'string' && parseKey(k) !== null)])]
+      : [...keys];
     const merged: SaveState = {
       ...fresh,
       ...parsed,
@@ -113,7 +119,10 @@ export function loadSave(): SaveState {
       packInventory: inv,
       selectedPack,
       unlockedTrophies: { ...(parsed.unlockedTrophies || {}) },
-      marketOffers: readOffers(parsed.marketOffers, fresh.marketOffers)
+      marketOffers: readOffers(parsed.marketOffers, fresh.marketOffers),
+      everOwnedKeys,
+      fusions: Number.isFinite(parsed.fusions) ? Math.max(0, Math.floor(Number(parsed.fusions))) : 0,
+      homeRegion: parsed.homeRegion ?? null
     };
     return refreshMarketIfNeeded(merged);
   } catch {

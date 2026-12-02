@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   Gift,
@@ -15,20 +15,30 @@ import { InkCanvas } from './components/InkCanvas';
 import { LevelBar } from './components/LevelBar';
 import { LevelUpModal } from './components/LevelUpModal';
 import { MarketView } from './components/MarketView';
+import { MultiPullView } from './components/MultiPullView';
 import { PackStage } from './components/PackStage';
 import { PersonCardView } from './components/PersonCardView';
 import { TrophyView } from './components/TrophyView';
 import { MARKET_UNLOCK_LEVEL, PACK_MAP, marketUnlockLevelFor } from './data/packs';
-import { GRADE_LABELS, evaluateTrophies } from './data/trophies';
+import { GRADE_LABELS, countFamousStages, evaluateTrophies } from './data/trophies';
 import { soundEngine } from './engine/audio';
-import { RARITY_META, drawCard, drawCardOfTier, loadCard, xpForLevel } from './engine/generator';
+import {
+  RARITY_META,
+  drawCard,
+  drawCardOfTier,
+  fuseFamousToStage,
+  fuseToRarity,
+  loadCard,
+  tierIndex,
+  xpForLevel
+} from './engine/generator';
 import {
   loadSave,
   refreshMarketIfNeeded,
   rollChestReward,
   saveGame
 } from './engine/storage';
-import { CardMeta, PackId, PersonCard, Rarity, SaveState, TrophyGrade } from './types/game';
+import { CardMeta, PackId, PersonCard, Rarity, RegionId, SaveState, TrophyGrade } from './types/game';
 
 type Tab = 'home' | 'binder' | 'trophy' | 'market';
 
@@ -37,11 +47,11 @@ const DEV_FORCE_TIER: Rarity | null = import.meta.env.DEV
   ? ((new URLSearchParams(window.location.search).get('tier') as Rarity | null) ?? null)
   : null;
 
-function cardsOf(state: SaveState): PersonCard[] {
+function cardsOfKeys(keys: string[], cardMeta: Record<string, CardMeta>): PersonCard[] {
   const out: PersonCard[] = [];
-  for (const key of state.keys) {
+  for (const key of keys) {
     const card = loadCard(key);
-    if (card) out.push({ ...card, ...state.cardMeta[key] });
+    if (card) out.push({ ...card, ...cardMeta[key] });
   }
   return out;
 }
@@ -55,8 +65,16 @@ export function App() {
 
   const [tab, setTab] = useState<Tab>('home');
   // 存档只保存 key，卡片内容由宇宙确定性还原（带缓存）
-  const cards = useMemo(() => cardsOf(save), [save.keys, save.cardMeta]);
+  const cards = useMemo(() => cardsOfKeys(save.keys, save.cardMeta), [save.keys, save.cardMeta]);
+  const allEverKeys = useMemo(
+    () => (save.everOwnedKeys && save.everOwnedKeys.length >= save.keys.length ? save.everOwnedKeys : save.keys),
+    [save.everOwnedKeys, save.keys]
+  );
+  const allEverCards = useMemo(() => cardsOfKeys(allEverKeys, save.cardMeta), [allEverKeys, save.cardMeta]);
+  const famousStageCounts = useMemo(() => countFamousStages(allEverCards), [allEverCards]);
+
   const [revealedCard, setRevealedCard] = useState<PersonCard | null>(null);
+  const [multiRevealed, setMultiRevealed] = useState<{ cards: PersonCard[]; packId: PackId } | null>(null);
   const [shareTarget, setShareTarget] = useState<PersonCard | null>(null);
   const [giftModalOpen, setGiftModalOpen] = useState(false);
   const [lastChestReward, setLastChestReward] = useState<{ packId: PackId; count: number } | null>(null);
@@ -65,14 +83,18 @@ export function App() {
   const [toastText, setToastText] = useState<string | null>(null);
   const [ceremony, setCeremony] = useState<CeremonyEvent | null>(null);
   const [revealLocked, setRevealLocked] = useState(false);
-  // 开始撕包时就预先抽好的卡（每种卡包一张）；撕到一半松手不会重抽
+  const [autoOpen, setAutoOpen] = useState<{ count: number; id: number } | null>(null);
+  // 开始撕包时就预先抽好的卡（单抽每种卡包一张，多连按 packId+count 缓存）；撕到一半松手不会重抽
   const pendingRef = useRef<Partial<Record<PackId, PersonCard>>>({});
+  const pendingMultiRef = useRef<{ packId: PackId; count: number; cards: PersonCard[] } | null>(null);
+  const lockTimerRef = useRef<number | null>(null);
 
-  const startCeremony = (rarity: Rarity, origin?: { x: number; y: number }) => {
+  const startCeremony = useCallback((rarity: Rarity, origin?: { x: number; y: number }) => {
     setCeremony({ id: Date.now(), rarity, origin });
     setRevealLocked(true);
-    window.setTimeout(() => setRevealLocked(false), REVEAL_DONE[rarity]);
-  };
+    if (lockTimerRef.current) window.clearTimeout(lockTimerRef.current);
+    lockTimerRef.current = window.setTimeout(() => setRevealLocked(false), REVEAL_DONE[rarity]);
+  }, []);
 
   const prepareCard = (packId: PackId): PersonCard => {
     const owned = new Set(save.keys);
@@ -81,6 +103,24 @@ export function App() {
     const card = DEV_FORCE_TIER ? drawCardOfTier(DEV_FORCE_TIER, owned) : drawCard(packId, save.level, owned);
     pendingRef.current[packId] = card;
     return card;
+  };
+
+  const prepareMultiCards = (packId: PackId, count: number): PersonCard[] => {
+    const existing = pendingMultiRef.current;
+    if (existing && existing.packId === packId && existing.count === count) {
+      return existing.cards;
+    }
+    const owned = new Set(save.keys);
+    const drawn: PersonCard[] = [];
+    for (let i = 0; i < count; i++) {
+      const card = DEV_FORCE_TIER
+        ? drawCardOfTier(DEV_FORCE_TIER, owned)
+        : drawCard(packId, save.level, owned);
+      owned.add(card.id);
+      drawn.push(card);
+    }
+    pendingMultiRef.current = { packId, count, cards: drawn };
+    return drawn;
   };
 
   useEffect(() => {
@@ -102,7 +142,9 @@ export function App() {
   };
 
   const applyTrophyCheck = (nextState: SaveState): SaveState => {
-    const progress = evaluateTrophies(nextState, cardsOf(nextState));
+    const nextCards = cardsOfKeys(nextState.keys, nextState.cardMeta);
+    const nextEver = cardsOfKeys(nextState.everOwnedKeys ?? nextState.keys, nextState.cardMeta);
+    const progress = evaluateTrophies(nextState, nextCards, nextEver);
     const updatedMap: Record<string, TrophyGrade> = { ...nextState.unlockedTrophies };
     const newlyUnlocked: string[] = [];
 
@@ -114,6 +156,7 @@ export function App() {
     }
 
     if (newlyUnlocked.length > 0) {
+      soundEngine.playTrophy();
       showToast(`解锁新奖杯：${newlyUnlocked[0]}`);
     }
 
@@ -123,34 +166,52 @@ export function App() {
     };
   };
 
-  /** 收下一张卡：充能经验（按等级递增门槛，每级一个宝箱） */
-  const withCard = (prev: SaveState, card: PersonCard, meta: CardMeta): SaveState => {
-    let xp = prev.xp + RARITY_META[card.rarity].xp;
+  /** 收下多张卡：充能经验（按等级递增门槛，每级一个宝箱） */
+  const withCards = (prev: SaveState, items: Array<{ card: PersonCard; meta: CardMeta }>): SaveState => {
+    let xp = prev.xp;
     let level = prev.level;
     let chests = prev.chestsAvailable;
-    while (xp >= xpForLevel(level)) {
-      xp -= xpForLevel(level);
-      level += 1;
-      chests += 1;
+    const nextMeta = { ...prev.cardMeta };
+    const addedKeys: string[] = [];
+
+    for (const { card, meta } of items) {
+      xp += RARITY_META[card.rarity].xp;
+      while (xp >= xpForLevel(level)) {
+        xp -= xpForLevel(level);
+        level += 1;
+        chests += 1;
+      }
+      addedKeys.push(card.id);
+      nextMeta[card.id] = meta;
     }
+
+    const addedSet = new Set(addedKeys);
+    const nextKeys = [...addedKeys.reverse(), ...prev.keys.filter((k) => !addedSet.has(k))];
+    const prevEver = prev.everOwnedKeys ?? prev.keys;
+    const nextEver = [...new Set([...addedKeys, ...prevEver])];
+
     return {
       ...prev,
       xp,
       level,
       chestsAvailable: chests,
-      keys: [card.id, ...prev.keys.filter((k) => k !== card.id)],
-      cardMeta: { ...prev.cardMeta, [card.id]: meta }
+      keys: nextKeys,
+      everOwnedKeys: nextEver,
+      cardMeta: nextMeta
     };
   };
 
-  const handleOpenPack = (origin?: { x: number; y: number }) => {
-    const packId = save.selectedPack;
+  const withCard = (prev: SaveState, card: PersonCard, meta: CardMeta): SaveState =>
+    withCards(prev, [{ card, meta }]);
+
+  const handleOpenPack = (origin?: { x: number; y: number }, overridePack?: PackId) => {
+    const packId = overridePack ?? save.selectedPack;
     if (packId !== 'standard' && (save.packInventory[packId] || 0) <= 0) {
-      showToast('卡包已用完');
+      showToast('卡包已用完，已切换为基础包');
+      setSave((prev) => ({ ...prev, selectedPack: 'standard' }));
       return;
     }
 
-    // 完全相同的“人+月龄”不会重复出现；同一个人的不同年龄可以再抽到
     const card = prepareCard(packId);
     delete pendingRef.current[packId];
     startCeremony(card.rarity, origin);
@@ -172,8 +233,131 @@ export function App() {
       setPendingLevelUp({ fromLevel: save.level, toLevel: next.level });
     }
     setSave(next);
+    setMultiRevealed(null);
     setRevealedCard(card);
     setTab('home');
+  };
+
+  const handleOpenMultiPack = (count: number, origin?: { x: number; y: number }, overridePack?: PackId) => {
+    const packId = overridePack ?? save.selectedPack;
+    if (packId !== 'standard' && (save.packInventory[packId] || 0) < count) {
+      showToast(`${PACK_MAP[packId]?.name ?? '卡包'}不足 ${count} 包`);
+      return;
+    }
+
+    const drawn = prepareMultiCards(packId, count);
+    pendingMultiRef.current = null;
+    delete pendingRef.current[packId];
+    // 批量开包改为叠放逐张揭晓，由 MultiPullView 翻到每张卡时分别触发各自揭晓仪式
+    void origin;
+
+    const nextInv = { ...save.packInventory };
+    let nextSelected = save.selectedPack;
+    if (packId !== 'standard') {
+      nextInv[packId] = Math.max(0, (nextInv[packId] || 0) - count);
+      if (nextInv[packId] <= 0 && nextSelected === packId) nextSelected = 'standard';
+    }
+
+    const now = Date.now();
+    const next = applyTrophyCheck({
+      ...withCards(
+        save,
+        drawn.map((card, idx) => ({ card, meta: { packId, drawnAt: now + idx } }))
+      ),
+      draws: save.draws + count,
+      packInventory: nextInv,
+      selectedPack: nextSelected
+    });
+
+    if (next.level > save.level) {
+      soundEngine.playLevelUp();
+      setPendingLevelUp({ fromLevel: save.level, toLevel: next.level });
+    }
+
+    setSave(next);
+    setRevealedCard(null);
+    setMultiRevealed({ cards: drawn, packId });
+    setTab('home');
+  };
+
+  /** 低阶卡 5 合 1 升阶熔炼（最高合成 SR） */
+  const handleFuseRarity = (fromRarity: 'N' | 'R') => {
+    const favSet = new Set(save.favorites);
+    const materials = cards.filter((c) => !favSet.has(c.id) && c.rarity === fromRarity).slice(0, 5);
+    if (materials.length < 5) {
+      showToast(`可用非收藏 ${fromRarity} 卡不足 5 张`);
+      return;
+    }
+    const targetRarity: Rarity = fromRarity === 'N' ? 'R' : 'SR';
+    const consumedIds = new Set(materials.map((m) => m.id));
+    const owned = new Set(save.keys);
+    const result = fuseToRarity(targetRarity, owned);
+
+    soundEngine.playFuse();
+    startCeremony(result.rarity);
+
+    const trimmedState: SaveState = {
+      ...save,
+      keys: save.keys.filter((k) => !consumedIds.has(k)),
+      fusions: (save.fusions ?? 0) + 1
+    };
+    const next = applyTrophyCheck(
+      withCard(trimmedState, result, { packId: result.packId ?? 'rare', drawnAt: Date.now() })
+    );
+    if (next.level > save.level) {
+      soundEngine.playLevelUp();
+      setPendingLevelUp({ fromLevel: save.level, toLevel: next.level });
+    }
+    setSave(next);
+    setMultiRevealed(null);
+    setRevealedCard(result);
+    setTab('home');
+    showToast(`融卡成功：5 张 ${fromRarity} 融合出 ${result.rarity}「${result.name}」`);
+  };
+
+  /** 历史名人年龄升阶融合（消耗该幼年/青年卡 + 4 张非收藏 N/R 燃料卡） */
+  const handleFuseFamousStage = (famousId: string, sourceCardId: string, targetStage: 1 | 2) => {
+    const favSet = new Set(save.favorites);
+    const fuels = cards
+      .filter((c) => c.id !== sourceCardId && !favSet.has(c.id) && (c.rarity === 'N' || c.rarity === 'R'))
+      .slice(0, 4);
+    if (fuels.length < 4) {
+      showToast('非收藏 N/R 燃料卡不足 4 张');
+      return;
+    }
+    const result = fuseFamousToStage(famousId, targetStage, new Set(save.keys));
+    if (!result) {
+      showToast('融合失败，请稍后重试');
+      return;
+    }
+
+    const consumedIds = new Set([sourceCardId, ...fuels.map((f) => f.id)]);
+    soundEngine.playFuse();
+    startCeremony(result.rarity);
+
+    const trimmedState: SaveState = {
+      ...save,
+      keys: save.keys.filter((k) => !consumedIds.has(k)),
+      fusions: (save.fusions ?? 0) + 1
+    };
+    const next = applyTrophyCheck(
+      withCard(trimmedState, result, { packId: 'famous', drawnAt: Date.now() })
+    );
+    if (next.level > save.level) {
+      soundEngine.playLevelUp();
+      setPendingLevelUp({ fromLevel: save.level, toLevel: next.level });
+    }
+    const nextStages = countFamousStages(cardsOfKeys(next.everOwnedKeys ?? next.keys, next.cardMeta));
+    const stageTotal = nextStages[famousId] ?? 1;
+    setSave(next);
+    setMultiRevealed(null);
+    setRevealedCard(result);
+    setTab('home');
+    showToast(
+      stageTotal >= 3
+        ? `年龄升阶成功！已集齐「${result.name}」三阶段，解锁完整传记`
+        : `年龄升阶成功：「${result.name}」进阶为 ${result.rarity}（${result.ageText}）`
+    );
   };
 
   const handleToggleMute = () => {
@@ -182,6 +366,12 @@ export function App() {
       soundEngine.muted = muted;
       return { ...prev, muted };
     });
+  };
+
+  const handleSelectHomeRegion = (region: RegionId | null) => {
+    soundEngine.playClick();
+    setSave((prev) => ({ ...prev, homeRegion: region }));
+    if (region) showToast('已设置家乡，抽到同乡人物将亮起「老乡」印章');
   };
 
   const handleToggleFavorite = (cardId: string) => {
@@ -243,6 +433,7 @@ export function App() {
     const next = applyTrophyCheck(withCard(save, card, { packId: 'standard', drawnAt: Date.now(), gifted: true }));
     if (next.level > save.level) setPendingLevelUp({ fromLevel: save.level, toLevel: next.level });
     setSave(next);
+    setMultiRevealed(null);
     setRevealedCard({ ...card, gifted: true });
     setTab('home');
     showToast(`已收下：${card.name}`);
@@ -250,7 +441,7 @@ export function App() {
 
   const currentPackQty =
     save.selectedPack === 'standard' ? 999 : save.packInventory[save.selectedPack] || 0;
-  const isResultPage = tab === 'home' && Boolean(revealedCard);
+  const isResultPage = tab === 'home' && Boolean(revealedCard || multiRevealed);
   const unclaimedMarketCount =
     save.level < MARKET_UNLOCK_LEVEL
       ? 0
@@ -265,13 +456,31 @@ export function App() {
     }
   };
 
-  const handleReplayPack = () => {
+  const handleBackToStage = () => {
     soundEngine.playClick();
+    setAutoOpen(null);
     if (currentPackQty <= 0 && save.selectedPack !== 'standard') {
       setSave((prev) => ({ ...prev, selectedPack: 'standard' }));
     }
     setRevealedCard(null);
+    setMultiRevealed(null);
     flushPendingLevelUp();
+  };
+
+  /** 连续开包 / 再来多连：自动播 3D 撕包 + 透光炸裂动画后再揭晓，不跳过动画 */
+  const handleContinuePack = (count = 1, overridePack?: PackId) => {
+    const targetPack: PackId = overridePack ?? save.selectedPack;
+    const finalPack: PackId =
+      targetPack !== 'standard' && (save.packInventory[targetPack] || 0) < count
+        ? 'standard'
+        : targetPack;
+    if (finalPack !== save.selectedPack) {
+      setSave((prev) => ({ ...prev, selectedPack: finalPack }));
+    }
+    setRevealedCard(null);
+    setMultiRevealed(null);
+    setTab('home');
+    setAutoOpen({ count, id: Date.now() });
   };
 
   return (
@@ -287,10 +496,11 @@ export function App() {
 
       <div className={`app-shell ${isResultPage ? 'result-only' : ''}`}>
         <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-          {tab === 'home' && !revealedCard && (
+          {tab === 'home' && !revealedCard && !multiRevealed && (
             <PackStage
               selectedPack={save.selectedPack}
               inventory={save.packInventory}
+              autoOpen={autoOpen}
               levelBar={
                 <LevelBar
                   level={save.level}
@@ -304,11 +514,26 @@ export function App() {
               }
               onSelectPack={(id) => {
                 soundEngine.playClick();
+                setAutoOpen(null);
                 setSave((prev) => ({ ...prev, selectedPack: id }));
               }}
-              onOpenPack={(origin) => handleOpenPack(origin)}
-              onTearStart={() => {
-                if (save.selectedPack !== 'standard' && (save.packInventory[save.selectedPack] || 0) <= 0) return null;
+              onOpenPack={(origin) => {
+                setAutoOpen(null);
+                handleOpenPack(origin);
+              }}
+              onOpenMultiPack={(count, origin) => {
+                setAutoOpen(null);
+                handleOpenMultiPack(count, origin);
+              }}
+              onTearStart={(count = 1) => {
+                if (save.selectedPack !== 'standard' && (save.packInventory[save.selectedPack] || 0) < count) return null;
+                if (count > 1) {
+                  const list = prepareMultiCards(save.selectedPack, count);
+                  return list.reduce<Rarity>(
+                    (best, c) => (tierIndex(c.rarity) > tierIndex(best) ? c.rarity : best),
+                    'N'
+                  );
+                }
                 return prepareCard(save.selectedPack).rarity;
               }}
             />
@@ -322,34 +547,77 @@ export function App() {
                 animateReveal
                 presentAt={REVEAL_PRESENT[revealedCard.rarity]}
                 foil={revealedCard.rarity === 'UR'}
+                homeRegion={save.homeRegion ?? null}
+                famousStagesUnlocked={
+                  revealedCard.famousId ? famousStageCounts[revealedCard.famousId] : undefined
+                }
               />
 
               <div className="result-actions">
                 <button
                   type="button"
-                  className={`btn-primary ${revealLocked ? 'waiting' : ''}`}
-                  onClick={handleReplayPack}
+                  className="btn-secondary"
+                  onClick={handleBackToStage}
                   disabled={revealLocked}
                 >
-                  继续开下一包
+                  返回卡台
+                </button>
+                <button
+                  type="button"
+                  className={`btn-primary ${revealLocked ? 'waiting' : ''}`}
+                  onClick={() => handleContinuePack(1)}
+                  disabled={revealLocked}
+                >
+                  再开一包{save.selectedPack !== 'standard' && currentPackQty > 0 ? ` (余${currentPackQty})` : ''}
                 </button>
               </div>
             </section>
+          )}
+
+          {tab === 'home' && multiRevealed && (
+            <MultiPullView
+              cards={multiRevealed.cards}
+              packId={multiRevealed.packId}
+              remainingQty={
+                multiRevealed.packId === 'standard'
+                  ? 999
+                  : save.packInventory[multiRevealed.packId] || 0
+              }
+              favorites={save.favorites}
+              homeRegion={save.homeRegion ?? null}
+              famousStageCounts={famousStageCounts}
+              revealLocked={revealLocked}
+              onRevealCard={(rarity) => startCeremony(rarity)}
+              onToggleFavorite={handleToggleFavorite}
+              onShareCard={(c) => {
+                setShareTarget(c);
+                setGiftModalOpen(true);
+              }}
+              onPullAgain={(count) => handleContinuePack(count, multiRevealed.packId)}
+              onBackToStage={handleBackToStage}
+            />
           )}
 
           {tab === 'binder' && (
             <BinderView
               cards={cards}
               favorites={save.favorites}
+              homeRegion={save.homeRegion ?? null}
+              famousStageCounts={famousStageCounts}
+              onSelectHomeRegion={handleSelectHomeRegion}
               onToggleFavorite={handleToggleFavorite}
               onShareCard={(c) => {
                 setShareTarget(c);
                 setGiftModalOpen(true);
               }}
+              onFuseRarity={handleFuseRarity}
+              onFuseFamousStage={handleFuseFamousStage}
             />
           )}
 
-          {tab === 'trophy' && <TrophyView save={save} cards={cards} />}
+          {tab === 'trophy' && (
+            <TrophyView save={save} cards={cards} allEverCards={allEverCards} />
+          )}
 
           {tab === 'market' && (
             <MarketView
@@ -371,6 +639,7 @@ export function App() {
               onClick={() => {
                 soundEngine.playClick();
                 setRevealedCard(null);
+                setMultiRevealed(null);
                 setTab('home');
                 flushPendingLevelUp();
               }}

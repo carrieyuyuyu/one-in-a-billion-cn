@@ -203,6 +203,27 @@ class SoundEngine {
       this.playTone(f, 0.45, i * 0.08, 'sine', 0.09);
     });
   }
+
+  public playMultiOpen(count: number) {
+    this.playTear();
+    const n = Math.min(count, 5);
+    for (let i = 0; i < n; i++) {
+      this.pluck(SoundEngine.PENTA[i % SoundEngine.PENTA.length], 0.08 + i * 0.06, 0.055);
+    }
+  }
+
+  public playFuse() {
+    this.thump(140, 55, 0.35, 0, 0.24);
+    [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => {
+      this.pluck(f, 0.06 + i * 0.065, 0.075);
+    });
+  }
+
+  public playTrophy() {
+    [783.99, 1046.5, 1318.51].forEach((f, i) => {
+      this.playTone(f, 0.55, i * 0.07, 'triangle', 0.075);
+    });
+  }
 }
 
 export const soundEngine = new SoundEngine();

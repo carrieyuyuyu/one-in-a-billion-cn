@@ -103,6 +103,10 @@ export interface PersonCard {
   wish: string;
   isFamous: boolean;
   famousId?: string;
+  /** 名人人生阶段：0 幼年 / 1 青年 / 2 巅峰 */
+  famousStage?: 0 | 1 | 2;
+  /** 异彩闪卡 */
+  isFoil?: boolean;
   bio?: string;
   quote?: string;
   packId?: PackId;
@@ -247,4 +251,10 @@ export interface SaveState {
   marketFreeClaimed: boolean;
   marketOffers: MarketOffer[];
   unlockedTrophies: Record<string, TrophyGrade>;
+  /** 历史曾拥有过的全部卡片 key（用于融卡消耗后仍保留三阶段传记/图鉴成就） */
+  everOwnedKeys?: string[];
+  /** 累计融卡次数 */
+  fusions?: number;
+  /** 玩家自选家乡地域，用于标记「老乡卡」 */
+  homeRegion?: RegionId | null;
 }

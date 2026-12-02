@@ -41,7 +41,10 @@ const RULES: Array<[Vocation, RegExp]> = [
 export function classifyVocation(card: PersonCard): Vocation {
   const stage: AgeStage = card.ageStage || 'adult';
   if (stage === 'infant') return 'none';
-  if (stage === 'child') return 'child';
+  if (stage === 'child') {
+    if (card.eraId === 'prehistoric') return 'none';
+    return 'child';
+  }
   const job = card.occupation || '';
   for (const [v, re] of RULES) if (re.test(job)) return v;
   return 'none';
@@ -115,6 +118,10 @@ export interface BackdropArgs {
   /** 侧边道具的 x */
   sx: number;
   t: number;
+  /** 是否近现代（1950+） */
+  isModern?: boolean;
+  /** 是否 2~5 岁幼童 */
+  isToddler?: boolean;
 }
 
 /* ---------------------------------------------------------------- 小工具 */
@@ -227,31 +234,59 @@ function flags(ctx: CanvasRenderingContext2D, a: BackdropArgs) {
     ctx.lineTo(sx + 56, y);
   }
   ctx.stroke();
-  // 旌旗
-  const poles: Array<[number, number, string, string]> = [
-    [-34, 34, '#c8241f', '#f2c230'],
-    [26, 50, '#f2c230', '#c8241f']
+  // 中式古战旗（朱红帅旗 + 墨青牙旗，锯齿火焰边与菱形金纹，避免圆点歧义）
+  const poles: Array<[number, number, string, string, string]> = [
+    [-34, 34, '#b8241c', '#f2c230', '帅'],
+    [26, 50, '#1f3f6e', '#e8c25a', '军']
   ];
-  for (const [dx, top, cloth, edge] of poles) {
+  for (const [dx, top, cloth, edge, glyph] of poles) {
     const x = sx + dx;
     ctx.lineWidth = 2.6;
     ctx.beginPath();
     ctx.moveTo(x, 112);
     ctx.lineTo(x, top);
     ctx.stroke();
-    ctx.lineWidth = 2;
-    const wave = (k: number) => Math.sin(t * 3 + k + dx) * 3;
+    // 旗杆顶红缨矛头
+    ctx.beginPath();
+    ctx.moveTo(x, top - 6);
+    ctx.lineTo(x + 3.5, top + 1);
+    ctx.lineTo(x - 3.5, top + 1);
+    ctx.closePath();
+    fillStroke(ctx, edge);
+
+    ctx.lineWidth = 1.8;
+    const wave = (k: number) => Math.sin(t * 3 + k + dx) * 2.5;
+    // 传统燕尾/锯齿边中式战旗
     ctx.beginPath();
     ctx.moveTo(x, top + 2);
-    ctx.quadraticCurveTo(x + 18, top + wave(0), x + 36, top + 4 + wave(1));
-    ctx.lineTo(x + 30, top + 18 + wave(2));
+    ctx.quadraticCurveTo(x + 17, top + wave(0), x + 36, top + 4 + wave(1));
+    ctx.lineTo(x + 31, top + 11 + wave(1.5));
+    ctx.lineTo(x + 36, top + 18 + wave(2));
+    ctx.lineTo(x + 31, top + 25 + wave(1.5));
     ctx.lineTo(x + 36, top + 32 + wave(1));
-    ctx.quadraticCurveTo(x + 18, top + 28 + wave(0), x, top + 34);
+    ctx.quadraticCurveTo(x + 17, top + 29 + wave(0), x, top + 34);
     ctx.closePath();
     fillStroke(ctx, cloth);
+
+    // 金色中式菱形框 + 书法字
+    const cx = x + 15;
+    const cy = top + 18 + wave(0) * 0.45;
+    ctx.save();
+    ctx.strokeStyle = edge;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(x + 15, top + 18 + wave(0) * 0.5, 5.5, 0, Math.PI * 2);
-    fillStroke(ctx, edge);
+    ctx.moveTo(cx, cy - 8);
+    ctx.lineTo(cx + 8, cy);
+    ctx.lineTo(cx, cy + 8);
+    ctx.lineTo(cx - 8, cy);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fillStyle = edge;
+    ctx.font = '900 10px "Noto Serif SC", "Songti SC", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(glyph, cx, cy + 0.5);
+    ctx.restore();
   }
 }
 
@@ -699,6 +734,110 @@ function desk(ctx: CanvasRenderingContext2D, a: BackdropArgs) {
   fillStroke(ctx, '#5f9a6a');
 }
 
+function firewoodStack(ctx: CanvasRenderingContext2D, a: BackdropArgs) {
+  const { sx } = a;
+  // 树桩
+  rect(ctx, sx - 28, GROUND - 16, 22, 16, '#8a5a3a');
+  ctx.beginPath();
+  ctx.ellipse(sx - 17, GROUND - 16, 11, 4, 0, 0, Math.PI * 2);
+  fillStroke(ctx, '#d9b482');
+  // 捆扎好的干柴垛（横截圆木叠放 + 麻绳）
+  const logs: Array<[number, number]> = [
+    [6, -6], [16, -6], [26, -6],
+    [11, -14], [21, -14],
+    [16, -22]
+  ];
+  for (const [dx, dy] of logs) {
+    ctx.beginPath();
+    ctx.arc(sx + dx, GROUND + dy, 5.2, 0, Math.PI * 2);
+    fillStroke(ctx, '#a86e3c');
+    ctx.beginPath();
+    ctx.arc(sx + dx, GROUND + dy, 2.2, 0, Math.PI * 2);
+    fillStroke(ctx, '#e2c290');
+  }
+  // 捆柴草绳
+  ctx.save();
+  ctx.strokeStyle = '#d9b44a';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(sx + 4, GROUND - 18);
+  ctx.quadraticCurveTo(sx + 16, GROUND - 26, sx + 28, GROUND - 18);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function oxMeadow(ctx: CanvasRenderingContext2D, a: BackdropArgs) {
+  const { sx } = a;
+  // 远处吃草的小水牛剪影
+  const y = GROUND - 16;
+  ctx.beginPath();
+  ctx.ellipse(sx, y, 22, 13, 0, 0, Math.PI * 2);
+  fillStroke(ctx, '#5c5552');
+  // 牛腿
+  ctx.lineWidth = 3;
+  for (const dx of [-13, -6, 7, 14]) {
+    ctx.beginPath();
+    ctx.moveTo(sx + dx, y + 8);
+    ctx.lineTo(sx + dx, GROUND);
+    ctx.stroke();
+  }
+  ctx.lineWidth = 2;
+  // 牛头与弯角
+  ctx.beginPath();
+  ctx.ellipse(sx - 23, y - 4, 8, 7, -0.2, 0, Math.PI * 2);
+  fillStroke(ctx, '#5c5552');
+  ctx.beginPath();
+  ctx.moveTo(sx - 25, y - 10);
+  ctx.quadraticCurveTo(sx - 32, y - 18, sx - 24, y - 20);
+  ctx.moveTo(sx - 20, y - 10);
+  ctx.quadraticCurveTo(sx - 16, y - 18, sx - 21, y - 20);
+  ctx.stroke();
+}
+
+function schoolBoard(ctx: CanvasRenderingContext2D, a: BackdropArgs) {
+  const { sx } = a;
+  // 现代校园小黑板
+  rect(ctx, sx - 36, GROUND - 66, 72, 44, '#2d5a46');
+  ctx.save();
+  ctx.strokeStyle = '#a86e3c';
+  ctx.lineWidth = 3.5;
+  ctx.strokeRect(sx - 36, GROUND - 66, 72, 44);
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+  ctx.lineWidth = 1.6;
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.moveTo(sx - 26, GROUND - 54 + i * 10);
+    ctx.lineTo(sx + 10 - i * 8, GROUND - 54 + i * 10);
+    ctx.stroke();
+  }
+  ctx.restore();
+  // 黑板支架
+  for (const dx of [-24, 24]) {
+    ctx.beginPath();
+    ctx.moveTo(sx + dx, GROUND - 22);
+    ctx.lineTo(sx + dx, GROUND);
+    ctx.stroke();
+  }
+}
+
+function studyDesk(ctx: CanvasRenderingContext2D, a: BackdropArgs) {
+  const { sx } = a;
+  // 古代私塾小书案 + 线装书 + 笔山
+  rect(ctx, sx - 34, GROUND - 26, 68, 6, '#8a5a3a');
+  for (const dx of [-28, 24]) rect(ctx, sx + dx, GROUND - 20, 4, 20, '#6e4526');
+  // 书本叠放
+  rect(ctx, sx - 22, GROUND - 34, 22, 8, '#3a6fa8');
+  rect(ctx, sx - 20, GROUND - 40, 18, 6, '#f3e4c4');
+  // 笔筒
+  rect(ctx, sx + 12, GROUND - 40, 10, 14, '#c99a5b');
+  ctx.beginPath();
+  ctx.moveTo(sx + 15, GROUND - 40);
+  ctx.lineTo(sx + 13, GROUND - 50);
+  ctx.moveTo(sx + 19, GROUND - 40);
+  ctx.lineTo(sx + 21, GROUND - 49);
+  ctx.stroke();
+}
+
 function kite(ctx: CanvasRenderingContext2D, a: BackdropArgs) {
   const { fx, fs, t } = a;
   const side = fx > W / 2 ? -1 : 1;
@@ -753,14 +892,27 @@ export function drawVocationBackdrop(ctx: CanvasRenderingContext2D, a: BackdropA
       flags(ctx, a);
       break;
     case 'scholar':
-      moonWindow(ctx, a);
-      bookshelf(ctx, a);
+      if (a.isModern) {
+        schoolBoard(ctx, a);
+      } else {
+        moonWindow(ctx, a);
+        bookshelf(ctx, a);
+      }
       break;
     case 'religious':
       incense(ctx, a);
       break;
     case 'doctor':
-      cabinet(ctx, a);
+      if (a.isModern) {
+        // 现代医院/诊所标识牌
+        rect(ctx, a.sx - 26, GROUND - 58, 52, 42, '#f4f1ea');
+        ctx.fillStyle = '#d63a2f';
+        ctx.fillRect(a.sx - 5, GROUND - 49, 10, 24);
+        ctx.fillRect(a.sx - 12, GROUND - 42, 24, 10);
+        rect(ctx, a.sx - 4, GROUND - 16, 8, 16, '#8fa3b8');
+      } else {
+        cabinet(ctx, a);
+      }
       break;
     case 'farmer':
       field(ctx, a);
@@ -789,7 +941,17 @@ export function drawVocationBackdrop(ctx: CanvasRenderingContext2D, a: BackdropA
       desk(ctx, a);
       break;
     case 'child':
-      kite(ctx, a);
+      if (/拾柴|樵/.test(a.job)) {
+        firewoodStack(ctx, a);
+      } else if (/放牛|牧/.test(a.job)) {
+        oxMeadow(ctx, a);
+      } else if (/私塾|书/.test(a.job)) {
+        studyDesk(ctx, a);
+      } else if (/小学|中学|高中|学/.test(a.job) && a.isModern) {
+        schoolBoard(ctx, a);
+      } else if (!a.isToddler) {
+        kite(ctx, a);
+      }
       break;
     case 'none':
       break;

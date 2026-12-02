@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, Sparkles } from 'lucide-react';
 import { RARITY_META, formatRank } from '../engine/generator';
 import { exceededPercent } from '../engine/universe';
-import { PersonCard } from '../types/game';
+import { PersonCard, RegionId } from '../types/game';
 import { PixelPortrait } from './PixelPortrait';
 import { RadarChart } from './RadarChart';
 
@@ -13,7 +13,13 @@ interface PersonCardViewProps {
   presentAt?: number;
   /** UR：翻开时裹着全息箔，随后化光剥落 */
   foil?: boolean;
+  /** 玩家自选家乡，用于高亮「老乡」印章 */
+  homeRegion?: RegionId | null;
+  /** 该历史名人已解锁的年龄阶段数（1~3） */
+  famousStagesUnlocked?: number;
 }
+
+const FAMOUS_STAGE_LABELS = ['幼年', '青年', '巅峰'] as const;
 
 type Phase = 'hold' | 'flip' | 'shown';
 
@@ -21,7 +27,9 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
   card,
   animateReveal = false,
   presentAt = 0,
-  foil = false
+  foil = false,
+  homeRegion = null,
+  famousStagesUnlocked
 }) => {
   const ceremonial = animateReveal && card.rarity !== 'N';
   const [phase, setPhase] = useState<Phase>(ceremonial ? (presentAt > 0 ? 'hold' : 'flip') : 'shown');
@@ -89,6 +97,11 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
     restTimerRef.current = window.setTimeout(() => setResting(false), 480);
   };
 
+  const isHometown = Boolean(homeRegion && card.regionId === homeRegion);
+  const stageCount = card.isFamous ? Math.max(1, Math.min(3, famousStagesUnlocked ?? 1)) : 0;
+  const fullBioUnlocked = stageCount >= 3;
+  const famousStageTag = card.isFamous && card.famousStage !== undefined ? FAMOUS_STAGE_LABELS[card.famousStage] : null;
+
   return (
     <div className={`card-stage ${card.rarity}`}>
       {(card.rarity === 'SR' || card.rarity === 'SSR' || card.rarity === 'UR') && (
@@ -97,7 +110,7 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
       <div className="aura" aria-hidden="true" />
 
       <div
-        className={`card rarity-frame ${card.rarity} ${animateReveal && !ceremonial ? 'reveal' : ''} ${phase !== 'shown' ? phase : ''} ${foilState} ${tilting ? 'tilting' : ''} ${resting ? 'rest' : ''}`}
+        className={`card rarity-frame ${card.rarity} ${card.isFoil ? 'foil-card' : ''} ${animateReveal && !ceremonial ? 'reveal' : ''} ${phase !== 'shown' ? phase : ''} ${foilState} ${tilting ? 'tilting' : ''} ${resting ? 'rest' : ''}`}
         style={
           {
             '--rx': tiltVars.rx,
@@ -141,14 +154,29 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
               <div className="name-row">
                 <span className={`rarity-chip ${card.rarity}`}>{card.rarity}</span>
                 <h2 className="card-person-name">{cleanName}</h2>
+                {famousStageTag && (
+                  <span className={`stage-chip stage-${card.famousStage}`} title="历史名人人生阶段">
+                    {famousStageTag}
+                  </span>
+                )}
+                {card.isFoil && (
+                  <span className="foil-chip" title="异彩闪卡">
+                    <Sparkles size={10} /> 闪
+                  </span>
+                )}
+                {isHometown && (
+                  <span className="hometown-chip" title="与你来自同一家乡">
+                    老乡
+                  </span>
+                )}
                 {card.bio && (
                   <button
                     type="button"
-                    className={`bio-toggle-btn ${showBio ? 'active' : ''}`}
+                    className={`bio-toggle-btn ${showBio ? 'active' : ''} ${fullBioUnlocked ? 'unlocked' : ''}`}
                     onClick={() => setShowBio((v) => !v)}
-                    title="查看生平"
+                    title={fullBioUnlocked ? '查看完整传记' : `已收集 ${stageCount}/3 阶段`}
                   >
-                    <BookOpen size={11} /> 传记
+                    <BookOpen size={11} /> {fullBioUnlocked ? '全传' : `传记 ${stageCount}/3`}
                   </button>
                 )}
                 <button
@@ -185,11 +213,25 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
                 </div>
               )}
 
-              {/* 名人可折叠小传浮层，不撑高默认一屏 */}
+              {/* 名人可折叠小传浮层：集齐三阶段解锁完整传记与隐藏名言 */}
               {showBio && card.bio && (
                 <div className="bio-popover" onClick={() => setShowBio(false)}>
-                  <p>{card.bio}</p>
-                  {card.quote && <p className="bio-popover-quote">「{card.quote}」</p>}
+                  <div className="bio-stage-bar">
+                    <span>人生阶段收集：{stageCount} / 3</span>
+                    <strong>{fullBioUnlocked ? '完整传记已解锁' : '集齐幼年·青年·巅峰解锁全传'}</strong>
+                  </div>
+                  <p>
+                    {fullBioUnlocked || card.bio.length <= 58
+                      ? card.bio
+                      : `${card.bio.slice(0, 56)}……（收集更多年龄阶段或在图鉴融卡升阶解锁全文）`}
+                  </p>
+                  {card.quote && (
+                    fullBioUnlocked ? (
+                      <p className="bio-popover-quote">「{card.quote}」</p>
+                    ) : (
+                      <p className="bio-popover-locked">隐藏名言：集齐 3 个年龄阶段后开启</p>
+                    )
+                  )}
                 </div>
               )}
 

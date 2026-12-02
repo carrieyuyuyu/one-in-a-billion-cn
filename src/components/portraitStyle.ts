@@ -112,14 +112,14 @@ const STYLES: Record<StyleKey, PortraitStyle> = {
   },
   nianhua: {
     key: 'nianhua',
-    label: '年画',
-    ink: '#1d1917',
-    paper: '#f3e6cc',
-    map: { kind: 'none', sat: 1.15 },
+    label: '画册',
+    ink: '#26201c',
+    paper: '#f5ecd9',
+    map: { kind: 'tint', toward: '#f4e6c8', amount: 0.14, sat: 0.94, contrast: 0.98 },
     texture: 'woodblock',
     border: 'double',
-    sky: 'flat',
-    stars: true,
+    sky: 'gradient',
+    stars: false,
     clouds: true
   },
   calendar: {
