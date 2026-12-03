@@ -22,6 +22,10 @@ interface PackStageProps {
   onOpenMultiPack: (count: number, origin?: { x: number; y: number }) => void;
   /** 开始撕的一刻预先抽好单包或多包的卡（松手回弹也不会重抽），返回其中最高稀有度以驱动撕口透光 */
   onTearStart: (count?: number) => Rarity | null;
+  /** 同名之缘包：本包要找的名字（还没输入时为 null） */
+  namesakeName?: string | null;
+  /** 同名之缘包还没输入名字时，点包/撕包改为弹出输入框 */
+  onRequestName?: () => void;
 }
 
 export const PackStage: React.FC<PackStageProps> = ({
@@ -35,10 +39,13 @@ export const PackStage: React.FC<PackStageProps> = ({
   onNotify,
   onOpenPack,
   onOpenMultiPack,
-  onTearStart
+  onTearStart,
+  namesakeName = null,
+  onRequestName
 }) => {
   const pack = PACK_MAP[selectedPack] ?? PACK_MAP.standard;
   const qty = selectedPack === 'standard' ? 999 : inventory[selectedPack] || 0;
+  const needsName = selectedPack === 'namesake' && !namesakeName;
 
   const [tear, setTear] = useState(0);
   const [fly, setFly] = useState(0);
@@ -78,6 +85,10 @@ export const PackStage: React.FC<PackStageProps> = ({
     if (isOpening) return;
     if (selectedPack !== 'standard' && qty < count) {
       onNotify?.(`目前卡包数量不够（当前仅剩 ${qty} 包）`);
+      return;
+    }
+    if (needsName) {
+      onRequestName?.();
       return;
     }
 
@@ -161,6 +172,11 @@ export const PackStage: React.FC<PackStageProps> = ({
     if (selectedPack !== 'standard' && qty < pullCount) {
       soundEngine.playClick();
       onNotify?.(`目前卡包数量不够（当前仅剩 ${qty} 包）`);
+      return;
+    }
+    if (needsName) {
+      soundEngine.playClick();
+      onRequestName?.();
       return;
     }
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -309,6 +325,21 @@ export const PackStage: React.FC<PackStageProps> = ({
         <div className="stage-pull-dock">
           {selectedPack !== 'standard' && (
             <span className="stage-stock-pill">余 {qty} 包</span>
+          )}
+          {selectedPack === 'namesake' && (
+            <button
+              type="button"
+              className="namesake-name-pill"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (isOpening) return;
+                soundEngine.playClick();
+                onRequestName?.();
+              }}
+            >
+              {namesakeName ? <>寻找「{namesakeName}」 · 改名</> : '点此输入名字'}
+            </button>
           )}
           <div className="stage-mult-switcher" role="group" aria-label="单次开启包数">
             {([1, 5, 10] as const).map((n) => {

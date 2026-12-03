@@ -1,5 +1,5 @@
 /**
- * 游戏层：稀有度、等级概率、按卡包抽卡、把宇宙快照组装成卡片、分享码。
+ * 游戏层：稀有度、等级概率、按卡包抽卡、把宇宙快照组装成卡片。
  * 人物本身由 ./universe 决定，这里不再“先定稀有度再凑属性”。
  */
 import { REGION_MAP } from '../data/regions';
@@ -37,7 +37,7 @@ import {
   RegionDef,
   RegionId
 } from '../types/game';
-import { hashString, pickOne } from './rng';
+import { pickOne } from './rng';
 import {
   ATTR_KEYS,
   DrawFilter,
@@ -47,19 +47,22 @@ import {
 
   ageStageOf,
   detectHistoricalEvent,
+  drawFamousNamesake,
   drawFamousOfTiers,
   drawFamousStage,
+  drawNamesakeSnapshot,
+  famousIdByName,
   drawSnapshotOfTier,
   famousStageIndex,
   famousStageList,
   lifeRank,
   lifespanTier,
-  legacyNameForPerson,
   parseKey,
   personKey,
   randomFor,
   rankForX,
-  snapshot
+  snapshot,
+  identityOf
 } from './universe';
 import { rememberedPersonName, rememberPersonName, validPersonName } from '../data/names';
 import { careerContext, getCareerProfile } from '../data/occupationModel';
@@ -124,6 +127,14 @@ export function levelWeights(level: number): number[] {
   return [1 - rare - high.reduce((s, p) => s + p, 0), rare, ...high];
 }
 
+/**
+ * 同名之缘包：参照原站 NAME_PACK_WEIGHTS（N 占三分之二，其余保持基础包比例）。
+ * 本作 SSR / UR 只给真实历史名人，普通同名人最多到 SR，所以 SSR+UR 的份额并入 SR。
+ */
+const NAMESAKE_WEIGHTS = [1222, 500, 111, 0, 0];
+/** 输入的名字恰好是某位历史名人时，有这么大概率直接遇到本人（原站 1%，再加上并入的 SSR/UR 份额） */
+const NAMESAKE_FAMOUS_CHANCE = 0.016;
+
 type PackRule =
   | { kind: 'tiers'; weights: (level: number) => number[]; filter?: DrawFilter }
   | { kind: 'famous'; tiers: number[]; urChance: number };
@@ -133,7 +144,8 @@ const PACK_RULES: Record<PackId, PackRule> = {
   rare: { kind: 'tiers', weights: () => [0, 500, 100, 10, 1] },
   prehistoric: { kind: 'tiers', weights: levelWeights, filter: { eras: ['prehistoric', 'xia_shang_zhou'] } },
   famous: { kind: 'famous', tiers: [1, 2, 3], urChance: 0.01 },
-  gold: { kind: 'famous', tiers: [3], urChance: 0.05 }
+  gold: { kind: 'famous', tiers: [3], urChance: 0.05 },
+  namesake: { kind: 'tiers', weights: () => NAMESAKE_WEIGHTS }
 };
 
 /** 各稀有度概率（百分比） */
@@ -170,6 +182,32 @@ export function drawCard(packId: PackId, level: number, owned: Set<string>): Per
   }
   snap ??= drawSnapshotOfTier(rollTier(rule.kind === 'tiers' ? rule.weights(level) : [1, 1, 1, 1, 0]), owned, rule.kind === 'tiers' ? rule.filter : undefined);
   return { ...buildCard(snap), packId, drawnAt: Date.now() };
+}
+
+/**
+ * 同名之缘：随机找到一个历史上和你同名同姓的人。
+ * 人物本身来自宇宙（只挑活过 50 岁的普通人），卡面换成玩家输入的名字。
+ */
+export function drawNamesakeCard(name: string, gender: '男' | '女' | null, owned: Set<string>): PersonCard {
+  const famousId = famousIdByName(name);
+  if (famousId && (!gender || identityOf(famousId).gender === gender) && Math.random() < NAMESAKE_FAMOUS_CHANCE) {
+    const snap = drawFamousNamesake(famousId, owned);
+    // 名人本人同名：保留原卡面，只记下同名，计入同名成就
+    if (snap) return { ...buildCard(snap), packId: 'namesake', drawnAt: Date.now(), namesake: name };
+  }
+  const snap = drawNamesakeSnapshot(rollTier(NAMESAKE_WEIGHTS), owned, gender);
+  return withNamesake({ ...buildCard(snap), packId: 'namesake', drawnAt: Date.now() }, name);
+}
+
+/** 卡面上的同名覆盖：人物原名留在快照里，展示时换成玩家当时输入的名字 */
+export const withNamesake = (card: PersonCard, namesake?: string): PersonCard =>
+  namesake ? { ...card, name: namesake, nameKind: undefined, namesake } : card;
+
+/** 存进图鉴时，快照与人名记忆保存人物原名，同名只记在 meta.namesake 上 */
+export function collectedCardMetaOf(card: PersonCard, meta: CardMeta): CardMeta {
+  if (!card.namesake) return collectedCardMeta(card, meta);
+  const base = loadCard(card.id) ?? card;
+  return { ...collectedCardMeta({ ...card, name: base.name, nameKind: base.nameKind, nameVersion: base.nameVersion }, meta), namesake: card.namesake };
 }
 
 /** 开发调试用：直接抽指定稀有度的一张卡 */
@@ -219,7 +257,7 @@ export function restoreCollectedCard(key: string, meta?: CardMeta): PersonCard |
     drawnAt: meta?.drawnAt ?? card.drawnAt,
     gifted: meta?.gifted ?? card.gifted
   };
-  return { ...restored, rankText: RARITY_META[restored.rarity].cnTitle };
+  return withNamesake({ ...restored, rankText: RARITY_META[restored.rarity].cnTitle }, meta?.namesake);
 }
 
 export function snapshotCard(card: PersonCard): CardSnapshot {
@@ -450,6 +488,24 @@ function ordinaryWishFromPool(snap: Snapshot, birthplace: string): string {
   return pickWish(ALL_ADULT_WISHES, snap, stage, birthplace, rng) ?? pickOne(era.wishes, rng);
 }
 
+const FAMOUS_INFANT_WISHES = [
+  '咿咿呀呀抓着大人的衣角不撒手，只盼今晚能舒舒服服睡个安稳觉。',
+  '刚学会扶着门槛站稳，眼前这方小小院子里的每片叶子都觉得新奇。',
+  '听见外头鸟叫就咯咯笑出声，只想早点再长大一点点，能自己到处跑。'
+];
+
+const FAMOUS_PRESCHOOL_WISHES_ANCIENT = [
+  '真想快点过年，能穿上新布鞋，还能吃上热乎乎的甜点心。',
+  '院门口那棵树上的果子再晒两天应该就能甜了吧，真想摘一个尝尝。',
+  '谁把我的小木马藏哪儿了？等会儿还得在院子里多玩一会儿呢。'
+];
+
+const FAMOUS_PRESCHOOL_WISHES_MODERN = [
+  '真希望今天天气暖和点，大人能带我出去公园滑滑梯、看小鸭子。',
+  '好想快点长高一点，就能自己够到桌子上那盒彩色的糖果啦。',
+  '今天不想午睡，只想蹲在地上搭一座高高的积木城堡。'
+];
+
 const FAMOUS_CHILD_WISHES_PREHISTORIC = [
   '想捡一块最圆最顺手的石头，打水漂能比谁都漂得远。',
   '盼着今晚火堆上的烤肉多给我留一块带油星的。',
@@ -473,34 +529,123 @@ const FAMOUS_CHILD_WISHES_MODERN = [
   '好想赶紧长大，去看看书里画的那些远方到底长什么样。'
 ];
 
+const FAMOUS_YOUTH_WISHES_PREHISTORIC = [
+  '趁着腿脚利索多跟长辈学几手打制和辨路的本事，好帮部落多找些吃的。',
+  '山那边究竟还有多远？等开春雪化了，我真想跟着队伍出去闯一闯。'
+];
+
+const FAMOUS_YOUTH_WISHES_ANCIENT = [
+  '趁着年轻精力足，多读几卷书、多走几处地方，总想早日闯出一番自己的名堂。',
+  '眼下正是长本事的好年纪，先把手里这点学问和手艺磨扎实了再说。',
+  '外头的天地那么大，我可不想一辈子窝在原地，总得出去见见世面！'
+];
+
+const FAMOUS_YOUTH_WISHES_MODERN = [
+  '眼下正是长本事的好时候，把想学的专业和本领扎扎实实啃下来再说。',
+  '趁着年轻有股冲劲，多看几本好书、多跑几个地方，早晚能干出点像样的事来！',
+  '心里有那么多新念头想试试，哪怕开头笨拙一点，也得先迈出第一步。'
+];
+
 function famousTexts(snap: Snapshot): { occupation: string; wish: string } {
   const def = snap.identity.famous!;
   const ageYears = snap.age / 12;
   const lifeYears = snap.identity.life / 12;
-  const stageWish = (def.stageWishes ?? [])
-    .filter((w) => w.ageYears <= ageYears + 0.5)
-    .sort((a, b) => b.ageYears - a.ageYears)[0];
-  if (ageYears < 14 && (!stageWish || stageWish.ageYears >= 14)) {
+  const stageIdx = famousStageIndex(snap.identity, snap.age);
+  const rng = randomFor(snap.identity.id, 0x51a7 ^ Math.floor(ageYears));
+  const wishes = def.stageWishes ?? [];
+
+  // 1. 婴幼儿期（< 3 岁）：不复用童年或成年 stageWish，避免 1 岁宝宝说背书/练字
+  if (ageYears < 3) {
+    return {
+      occupation:
+        def.eraId === 'prehistoric'
+          ? `幼婴 · ${def.name.split('（')[0]}`
+          : `幼婴 · 未来将成「${def.occupation.split('·')[0]}」`,
+      wish: pickOne(FAMOUS_INFANT_WISHES, rng)
+    };
+  }
+
+  // 2. 童年期（3~13 岁）：只匹配同为童年（< 14 岁）且年龄差 <= 4 岁的 stageWish
+  if (ageYears < 14) {
+    const childCandidates = wishes
+      .filter((w) => w.ageYears < 14 && Math.abs(w.ageYears - ageYears) <= 4)
+      .sort((a, b) => Math.abs(a.ageYears - ageYears) - Math.abs(b.ageYears - ageYears));
+    const matchedChild = childCandidates[0];
+    if (matchedChild) {
+      return {
+        occupation: matchedChild.stageLabel
+          ? `${matchedChild.stageLabel} · ${def.occupation}`
+          : def.eraId === 'prehistoric'
+            ? `幼年 · ${def.name.split('（')[0]}`
+            : `幼年 · 未来将成「${def.occupation.split('·')[0]}」`,
+        wish: matchedChild.wish
+      };
+    }
     const childPool =
       def.eraId === 'prehistoric'
         ? FAMOUS_CHILD_WISHES_PREHISTORIC
-        : def.year >= 1912
-          ? FAMOUS_CHILD_WISHES_MODERN
-          : FAMOUS_CHILD_WISHES_ANCIENT;
+        : ageYears < 6
+          ? (def.year >= 1912 ? FAMOUS_PRESCHOOL_WISHES_MODERN : FAMOUS_PRESCHOOL_WISHES_ANCIENT)
+          : (def.year >= 1912 ? FAMOUS_CHILD_WISHES_MODERN : FAMOUS_CHILD_WISHES_ANCIENT);
     return {
       occupation:
         def.eraId === 'prehistoric'
           ? `幼年 · ${def.name.split('（')[0]}`
           : `幼年 · 未来将成「${def.occupation.split('·')[0]}」`,
-      wish: stageWish?.wish ?? pickOne(childPool, randomFor(snap.identity.id, 0x51a7))
+      wish: pickOne(childPool, rng)
     };
   }
-  const label = stageWish?.stageLabel;
+
+  // 3. 青年 / 壮年 / 晚年期（>= 14 岁）：严禁复用童年（<14）stageWish，只在合理时间窗口内就近匹配
+  const adultCandidates = wishes
+    .filter((w) => {
+      if (w.ageYears < 14) return false;
+      // 不提前剧透超过 4 年以后的事，也不延用超过 10 年以前的旧事
+      if (w.ageYears > ageYears + 4) return false;
+      if (ageYears - w.ageYears > 10) return false;
+      // 防止青年期（<25）与中晚年（>=40）互相错配
+      if (ageYears >= 40 && w.ageYears < 25) return false;
+      if (ageYears < 25 && w.ageYears >= 35) return false;
+      return true;
+    })
+    .sort((a, b) => Math.abs(a.ageYears - ageYears) - Math.abs(b.ageYears - ageYears));
+
+  const stageWish = adultCandidates[0];
+  const rawLabel = stageWish?.stageLabel;
+  const isChildLabel = Boolean(
+    rawLabel && /幼年|幼童|神童|奇童|商童|书童|骑射童|孩童|稚童|垂髫|孩子|童$/.test(rawLabel)
+  );
+  const isYouthLabel = Boolean(
+    rawLabel && /(青年|少年)/.test(rawLabel) && !rawLabel.includes('新青年')
+  );
+  const label =
+    rawLabel &&
+    !(isChildLabel && ageYears >= 15) &&
+    !(isYouthLabel && ageYears >= 38)
+      ? rawLabel
+      : undefined;
+
   let occupation = def.occupation;
   if (label) occupation = `${label} · ${def.occupation}`;
   else if (ageYears < 26) occupation = `青年时期 · ${def.occupation}`;
   else if (ageYears >= lifeYears * 0.82) occupation = `晚年 · ${def.occupation}`;
-  return { occupation, wish: stageWish?.wish ?? def.wish };
+
+  if (stageWish) {
+    return { occupation, wish: stageWish.wish };
+  }
+
+  // 无时间窗口内的 stageWish：青年阶段用时代青年心愿，避免直接套用中晚年巅峰 wish
+  if (stageIdx === 1) {
+    const youthPool =
+      def.eraId === 'prehistoric'
+        ? FAMOUS_YOUTH_WISHES_PREHISTORIC
+        : def.year >= 1912
+          ? FAMOUS_YOUTH_WISHES_MODERN
+          : FAMOUS_YOUTH_WISHES_ANCIENT;
+    return { occupation, wish: pickOne(youthPool, rng) };
+  }
+
+  return { occupation, wish: def.wish };
 }
 
 export function buildCard(snap: Snapshot): PersonCard {
@@ -588,57 +733,4 @@ export function buildCard(snap: Snapshot): PersonCard {
     bio: famous?.bio,
     quote: famous?.quote
   };
-}
-
-// ==================== 分享码 ====================
-// 只编码“编号 + 月龄”，带 20 位校验；卡片内容全部由宇宙重新推出，无法自制属性。
-
-const CODE_ALPHA = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-const CODE_SALT = 'hx100yi';
-
-function codeChecksum(value: bigint): number {
-  return hashString(CODE_SALT + value.toString(36)) & 0xfffff;
-}
-
-export function encodeCardCode(card: Pick<PersonCard, 'personId' | 'ageMonths'> & Partial<Pick<PersonCard, 'nameVersion'>>): string {
-  const value = BigInt(card.personId) * 2048n + BigInt(card.ageMonths);
-  let all = (value << 20n) | BigInt(codeChecksum(value));
-  let out = '';
-  for (let i = 0; i < 13; i++) {
-    out = CODE_ALPHA[Number(all & 31n)] + out;
-    all >>= 5n;
-  }
-  return `N${card.nameVersion ?? 1}-` + out.replace(/(.{5})(?=.)/g, '$1-');
-}
-
-/** 返回卡片 key，无效则返回 null。容错：大小写、空格、O/0、I/1 混淆 */
-export function decodeCardCode(text: string): string | null {
-  const clean = text.trim().replace(/^N[01][-: ]/i, '')
-    .toUpperCase()
-    .replace(/O/g, '0')
-    .replace(/[^0-9A-Z]/g, '')
-    .replace(/0/g, 'Q')
-    .replace(/[1I]/g, 'J');
-  if (clean.length !== 13) return null;
-  let all = 0n;
-  for (const ch of clean) {
-    const k = CODE_ALPHA.indexOf(ch);
-    if (k < 0) return null;
-    all = (all << 5n) | BigInt(k);
-  }
-  const value = all >> 20n;
-  if (Number(all & 0xfffffn) !== codeChecksum(value)) return null;
-  const key = personKey(Number(value / 2048n), Number(value % 2048n));
-  return parseKey(key) ? key : null;
-}
-
-/** 跨设备导入时携带命名版本；已收集过同一人物时优先沿用本地已固定的姓名。 */
-export function decodeSharedCard(code: string): PersonCard | null {
-  const key = decodeCardCode(code);
-  if (!key) return null;
-  const card = loadCard(key);
-  if (!card) return null;
-  const known = rememberedPersonName(card.personId);
-  const naming = known ?? (/^\s*N1[-: ]/i.test(code) ? { name: card.name, kind: card.nameKind ?? 'formal', version: 1 as const } : legacyNameForPerson(card.personId));
-  return { ...card, name: naming.name, nameKind: naming.kind, nameVersion: naming.version };
 }

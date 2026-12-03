@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Flame, Heart, MapPin, Share2, X } from 'lucide-react';
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, ChevronLeft, ChevronRight, Flame, Heart, MapPin, X } from 'lucide-react';
 import { REGIONS } from '../data/regions';
-import { RARITY_ORDER } from '../engine/generator';
-import { PersonCard, Rarity, RegionId } from '../types/game';
+import { formatMonthsAge, RARITY_ORDER } from '../engine/generator';
+import { AttributeKey, PersonCard, Rarity, RegionId } from '../types/game';
 import { PersonCardView } from './PersonCardView';
 import { PixelPortrait } from './PixelPortrait';
 
@@ -15,7 +15,6 @@ interface BinderViewProps {
   famousStageCounts: Record<string, number>;
   onSelectHomeRegion: (region: RegionId | null) => void;
   onToggleFavorite: (id: string) => void;
-  onShareCard: (card: PersonCard) => void;
   onFuseRarity: (fromRarity: 'N' | 'R', count?: number) => void;
   onFuseFamousStage: (famousId: string, sourceCardId: string, targetStage: 1 | 2) => void;
   onFuseFamousBatch: () => void;
@@ -23,6 +22,24 @@ interface BinderViewProps {
 
 const PAGE_SIZE = 12;
 type BinderTab = 'all' | 'fav' | 'fuse';
+type SortKey = 'score' | 'lifespan' | AttributeKey;
+
+const SORT_OPTIONS: { key: SortKey; label: string }[] = [
+  { key: 'score', label: '评分' },
+  { key: 'lifespan', label: '一生寿命' },
+  { key: 'body', label: '体质' },
+  { key: 'mind', label: '智力' },
+  { key: 'joy', label: '幸福' },
+  { key: 'fame', label: '名气' },
+  { key: 'charm', label: '相貌' },
+  { key: 'luck', label: '运气' }
+];
+
+function sortValue(card: PersonCard, key: SortKey): number {
+  if (key === 'score') return card.score;
+  if (key === 'lifespan') return card.lifespanMonths;
+  return card.attributes[key];
+}
 
 const STAGE_LABEL = ['幼年', '青年', '巅峰'] as const;
 
@@ -35,7 +52,6 @@ export const BinderView: React.FC<BinderViewProps> = ({
   famousStageCounts,
   onSelectHomeRegion,
   onToggleFavorite,
-  onShareCard,
   onFuseRarity,
   onFuseFamousStage,
   onFuseFamousBatch
@@ -43,6 +59,8 @@ export const BinderView: React.FC<BinderViewProps> = ({
   const [subTab, setSubTab] = useState<BinderTab>('all');
   const [rarityFilter, setRarityFilter] = useState<Rarity | 'ALL'>('ALL');
   const [onlyHometown, setOnlyHometown] = useState(false);
+  const [sortKey, setSortKey] = useState<SortKey>('score');
+  const [sortAscending, setSortAscending] = useState(false);
   const [page, setPage] = useState(1);
 
   const favSet = useMemo(() => new Set(favorites), [favorites]);
@@ -55,6 +73,13 @@ export const BinderView: React.FC<BinderViewProps> = ({
       return true;
     });
   }, [cards, subTab, favSet, rarityFilter, onlyHometown, homeRegion]);
+
+  // 排序整个筛选结果后再分页；只调整展示顺序，不改变持有卡片或熔炼顺序。
+  const sorted = useMemo(() => {
+    const direction = sortAscending ? 1 : -1;
+    return [...filtered].sort((a, b) => direction * (sortValue(a, sortKey) - sortValue(b, sortKey)));
+  }, [filtered, sortKey, sortAscending]);
+  const sortLabel = SORT_OPTIONS.find((option) => option.key === sortKey)!.label;
 
   // 可用于熔炼的非收藏卡统计（通用熔炼最高合成 SR）
   const fusableByRarity = useMemo(() => {
@@ -121,7 +146,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
-  const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const pageItems = sorted.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   return (
     <section className="panel-view">
@@ -175,6 +200,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
                 const v = (e.target.value || null) as RegionId | null;
                 onSelectHomeRegion(v);
                 if (!v) setOnlyHometown(false);
+                setPage(1);
               }}
             >
               <option value="">未设置</option>
@@ -217,6 +243,38 @@ export const BinderView: React.FC<BinderViewProps> = ({
                 </button>
               );
             })}
+          </div>
+        )}
+
+        {subTab !== 'fuse' && (
+          <div className="binder-sort-bar">
+            <label className="binder-sort-select">
+              <span>排序</span>
+              <select
+                aria-label="排序依据"
+                value={sortKey}
+                onChange={(e) => {
+                  setSortKey(e.target.value as SortKey);
+                  setPage(1);
+                }}
+              >
+                {SORT_OPTIONS.map((option) => (
+                  <option key={option.key} value={option.key}>{option.label}</option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              className="binder-sort-direction"
+              aria-label={`排序方向：${sortAscending ? '从低到高' : '从高到低'}`}
+              onClick={() => {
+                setSortAscending((value) => !value);
+                setPage(1);
+              }}
+            >
+              {sortAscending ? <ArrowUpNarrowWide size={15} /> : <ArrowDownWideNarrow size={15} />}
+              {sortAscending ? '从低到高' : '从高到低'}
+            </button>
           </div>
         )}
       </div>
@@ -374,6 +432,14 @@ export const BinderView: React.FC<BinderViewProps> = ({
                     <div className="binder-card-sub">
                       {cleanPlace} · {ageShort}
                     </div>
+                    <div className="binder-card-sort-value">
+                      <span>{sortLabel}</span>
+                      <strong>
+                        {sortKey === 'lifespan'
+                          ? formatMonthsAge(card.lifespanMonths)
+                          : `${sortValue(card, sortKey)} 分`}
+                      </strong>
+                    </div>
                   </div>
                   <button
                     type="button"
@@ -394,7 +460,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
       )}
 
       {subTab !== 'fuse' && totalPages > 1 && (
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 6 }}>
+        <div className="fg-row" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 6, ['--g' as string]: '12px' }}>
           <button
             type="button"
             className="icon-pill"
@@ -424,7 +490,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <div style={{ display: 'flex', gap: 8 }}>
+              <div className="fg-row" style={{ display: 'flex', gap: 8, ['--g' as string]: '8px' }}>
                 <button
                   type="button"
                   className="icon-pill"
@@ -433,13 +499,6 @@ export const BinderView: React.FC<BinderViewProps> = ({
                 >
                   <Heart size={13} fill={favSet.has(inspectCard.id) ? 'currentColor' : 'none'} />
                   {favSet.has(inspectCard.id) ? '已收藏' : '收藏'}
-                </button>
-                <button
-                  type="button"
-                  className="icon-pill"
-                  onClick={() => onShareCard(inspectCard)}
-                >
-                  <Share2 size={13} /> 分享码
                 </button>
               </div>
               <button

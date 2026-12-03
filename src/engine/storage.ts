@@ -1,12 +1,16 @@
 import { PACK_MAP } from '../data/packs';
+import { kvGet, kvRemove, kvSet } from './kv';
 import { CardMeta, MarketOffer, PackId, SaveState } from '../types/game';
 import { RARITY_ORDER, collectedCardMeta, loadCard, packCardSnapshot, validatedCardSnapshot, xpForLevel } from './generator';
 import { CAREER_MODEL_VERSION } from '../data/occupationModel';
 import { HAPPINESS_MODEL_VERSION } from './happiness';
 import { mulberry32, pickOne, randomSeed } from './rng';
-import { identityOf, legacyNameForPerson, parseKey } from './universe';
+import { identityOf, isFamousId, legacyNameForPerson, parseKey } from './universe';
 import { NAME_MODEL_VERSION, rememberedPersonName, rememberPersonName, validPersonName } from '../data/names';
 import type { PersonName } from '../data/names';
+
+/** 已移出名人库的在世人物，若旧存档曾抽到，加载时自动清除并落盘 */
+const REMOVED_LIVING_FAMOUS_NAMES = new Set(['屠呦呦', '樊锦诗', '张桂梅']);
 
 const STORAGE_KEY = 'huaxia_10b_universe_v5';
 const OLD_STORAGE_KEYS = [
@@ -16,6 +20,28 @@ const OLD_STORAGE_KEYS = [
   'huaxia_1b_cards_v1',
   'huaxia_10b_cards_v2_backup'
 ];
+/** 启动时需要载入内存的全部存档 key */
+const NAMESAKE_KEY = 'huaxia_10b_namesake';
+export const SAVE_STORAGE_KEYS = [STORAGE_KEY, `${STORAGE_KEY}_before_career_v2`, NAMESAKE_KEY, ...OLD_STORAGE_KEYS];
+
+export interface NamesakePref {
+  name: string | null;
+  gender: '男' | '女' | null;
+}
+/** 同名包上次输入的名字与性别，下次打开直接沿用，玩家想换时再改 */
+export function loadNamesakePref(): NamesakePref {
+  try {
+    const raw = JSON.parse(kvGet(NAMESAKE_KEY) ?? 'null');
+    const name = typeof raw?.name === 'string' ? raw.name.trim().slice(0, 20) : '';
+    const gender = raw?.gender === '男' || raw?.gender === '女' ? raw.gender : null;
+    return { name: name || null, gender };
+  } catch {
+    return { name: null, gender: null };
+  }
+}
+export function saveNamesakePref(pref: NamesakePref): void {
+  kvSet(NAMESAKE_KEY, JSON.stringify(pref));
+}
 const MARKET_DURATION_MS = 15 * 60 * 1000;
 let resetting = false;
 
@@ -24,7 +50,8 @@ export const INITIAL_INVENTORY: Record<PackId, number> = {
   rare: 2,
   famous: 0,
   gold: 0,
-  prehistoric: 1
+  prehistoric: 1,
+  namesake: 1
 };
 
 export function generateMarketOffers(seed: number): MarketOffer[] {
@@ -33,6 +60,7 @@ export function generateMarketOffers(seed: number): MarketOffer[] {
     { packId: 'rare', tag: '精选', min: 2, max: 4 },
     { packId: 'famous', tag: '名人', min: 1, max: 2 },
     { packId: 'prehistoric', tag: '远古', min: 2, max: 5 },
+    { packId: 'namesake', tag: '同名', min: 1, max: 1 },
     { packId: 'gold', tag: '黄金', min: 1, max: 1 }
   ];
 
@@ -86,24 +114,40 @@ function readInventory(raw: unknown): Record<PackId, number> {
   return inv;
 }
 
-function readOffers(raw: unknown, fallback: MarketOffer[]): MarketOffer[] {
-  return Array.isArray(raw) && raw.length === 4 && raw.every((o) => o && PACK_MAP[(o as MarketOffer).packId])
-    ? (raw as MarketOffer[])
-    : fallback;
+function readOffers(raw: unknown, seed: unknown, fallback: MarketOffer[]): MarketOffer[] {
+  if (!Array.isArray(raw) || !raw.every((o) => o && PACK_MAP[(o as MarketOffer).packId])) return fallback;
+  const saved = raw as MarketOffer[];
+  // 旧存档的货架少了新加的礼包：按原种子重建，并沿用已领取状态，避免重复领取
+  const base = typeof seed === 'number' && Number.isFinite(seed) ? generateMarketOffers(seed) : fallback;
+  if (saved.length === base.length) return saved;
+  return base.map((o) => {
+    const old = saved.find((x) => x.packId === o.packId);
+    return old ? { ...o, count: Number(old.count) || o.count, claimed: old.claimed === true } : o;
+  });
 }
 
 export function loadSave(): SaveState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = kvGet(STORAGE_KEY);
     if (!raw) return createInitialSave();
     const parsed = JSON.parse(raw) as Partial<SaveState>;
     const fresh = createInitialSave();
-    const keys = Array.isArray(parsed.keys)
-      ? [...new Set(parsed.keys.filter((k): k is string => typeof k === 'string' && parseKey(k) !== null))]
-      : [];
-    const everOwnedKeys = Array.isArray(parsed.everOwnedKeys)
-      ? [...new Set([...keys, ...parsed.everOwnedKeys.filter((k): k is string => typeof k === 'string' && parseKey(k) !== null)])]
-      : [...keys];
+    const isRemovedLivingFamous = (k: string): boolean => {
+      const parsedKey = parseKey(k);
+      if (!parsedKey) return true;
+      if (isFamousId(parsedKey.id)) {
+        const savedName = parsed.personNames?.[String(parsedKey.id)]?.name;
+        if (savedName && REMOVED_LIVING_FAMOUS_NAMES.has(savedName)) return true;
+        const snap = validatedCardSnapshot(parsed.cardMeta?.[k]?.snapshot, k);
+        if (snap?.name && REMOVED_LIVING_FAMOUS_NAMES.has(snap.name)) return true;
+      }
+      return false;
+    };
+    const rawKeys = Array.isArray(parsed.keys) ? parsed.keys : [];
+    const rawEverOwnedKeys = Array.isArray(parsed.everOwnedKeys) ? parsed.everOwnedKeys : [];
+    const keys = [...new Set(rawKeys.filter((k): k is string => typeof k === 'string' && !isRemovedLivingFamous(k)))];
+    const everOwnedKeys = [...new Set([...keys, ...rawEverOwnedKeys.filter((k): k is string => typeof k === 'string' && !isRemovedLivingFamous(k))])];
+    const prunedRemoved = keys.length < rawKeys.length || everOwnedKeys.length < rawEverOwnedKeys.length;
     const present = new Set(keys);
     const historical = new Set(everOwnedKeys);
     const cardMeta: Record<string, CardMeta> = {};
@@ -113,7 +157,8 @@ export function loadSave(): SaveState {
           && Number.isFinite(m.rating.score) && m.rating.score >= 0
           && Number.isSafeInteger(m.rating.rankNumber) && m.rating.rankNumber >= 1 && m.rating.rankNumber <= 10_000_000_000
           ? m.rating : undefined;
-        cardMeta[k] = { packId: m.packId, drawnAt: Number(m.drawnAt) || 0, gifted: m.gifted === true || undefined, rating, snapshot: validatedCardSnapshot(m.snapshot, k) };
+        const namesake = typeof m.namesake === 'string' && m.namesake.trim() ? m.namesake.trim().slice(0, 20) : undefined;
+        cardMeta[k] = { packId: m.packId, drawnAt: Number(m.drawnAt) || 0, gifted: m.gifted === true || undefined, namesake, rating, snapshot: validatedCardSnapshot(m.snapshot, k) };
       }
     }
     const personNames: Record<string, PersonName> = {};
@@ -148,7 +193,7 @@ export function loadSave(): SaveState {
     if (parsed.careerModelVersion !== CAREER_MODEL_VERSION) {
       try {
         const backupKey = `${STORAGE_KEY}_before_career_v2`;
-        if (!localStorage.getItem(backupKey)) localStorage.setItem(backupKey, raw);
+        if (!kvGet(backupKey)) kvSet(backupKey, raw);
       } catch { /* 备份失败不影响读取原存档。 */ }
     }
     // 按用户选择一次性重算旧卡，后续加职业不再改写已收集卡。
@@ -181,12 +226,14 @@ export function loadSave(): SaveState {
       packInventory: inv,
       selectedPack,
       unlockedTrophies: { ...(parsed.unlockedTrophies || {}) },
-      marketOffers: readOffers(parsed.marketOffers, fresh.marketOffers),
+      marketOffers: readOffers(parsed.marketOffers, parsed.marketSeed, fresh.marketOffers),
       everOwnedKeys,
       fusions: Number.isFinite(parsed.fusions) ? Math.max(0, Math.floor(Number(parsed.fusions))) : 0,
       homeRegion: parsed.homeRegion ?? null
     };
-    return refreshMarketIfNeeded(merged);
+    const result = refreshMarketIfNeeded(merged);
+    if (prunedRemoved) saveGame(result);
+    return result;
   } catch {
     return createInitialSave();
   }
@@ -195,7 +242,7 @@ export function loadSave(): SaveState {
 export function saveGame(state: SaveState): void {
   if (resetting) return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state, (key, value) => key === 'snapshot' && value ? packCardSnapshot(value) : value));
+    kvSet(STORAGE_KEY, JSON.stringify(state, (key, value) => key === 'snapshot' && value ? packCardSnapshot(value) : value));
   } catch {
     // 保存 key 与职业快照；写入失败（隐私模式等）时忽略
   }
@@ -219,19 +266,20 @@ export function rollChestReward(rng: () => number): { packId: PackId; count: num
     { packId: 'gold', count: 1 },
     { packId: 'famous', count: 1 },
     { packId: 'prehistoric', count: 2 },
+    { packId: 'namesake', count: 1 },
     { packId: 'rare', count: 2 }
   ];
   return pickOne(options, rng);
 }
 
-/** 一次性清理旧版存档，若当前页面已挂载（HMR 场景）则刷新以立即归零状态 */
-function resetLegacyStorageOnce(): void {
+/** 一次性清理旧版存档，若当前页面已挂载（HMR 场景）则刷新以立即归零状态。须在 hydrateKv 之后调用。 */
+export function resetLegacyStorageOnce(): void {
   if (typeof window === 'undefined') return;
   try {
-    const hasCurrent = localStorage.getItem(STORAGE_KEY) !== null;
-    const hasOld = OLD_STORAGE_KEYS.some((k) => localStorage.getItem(k) !== null);
+    const hasCurrent = kvGet(STORAGE_KEY) !== null;
+    const hasOld = OLD_STORAGE_KEYS.some((k) => kvGet(k) !== null);
     if (hasCurrent || !hasOld) return;
-    for (const k of OLD_STORAGE_KEYS) localStorage.removeItem(k);
+    for (const k of OLD_STORAGE_KEYS) kvRemove(k);
     saveGame(createInitialSave());
     if (document.getElementById('root')?.childElementCount) {
       resetting = true;
@@ -241,5 +289,3 @@ function resetLegacyStorageOnce(): void {
     // 隐私模式等场景忽略
   }
 }
-
-resetLegacyStorageOnce();

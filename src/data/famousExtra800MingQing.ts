@@ -21,7 +21,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     stageWishes: [
       { ageYears: 20, stageLabel: '怀中揣饼', wish: '刚出锅的热烧饼还烫手，赶紧揣怀里给关着的重八送去。' },
       { ageYears: 36, stageLabel: '布衣皇后', wish: '进了宫门也别把针线笸箩收起来，旧衣裳缝缝还能穿。' },
-      { ageYears: 49, stageLabel: '病榻婉辞', wish: '大夫要是治不好就算了，可千万别为了我错杀人家。' }
+      { ageYears: 49, stageLabel: '病榻婉辞', wish: '大夫已经尽力了，治不好也别怪罪人家，千万别因为我连累无辜。' }
     ],
     bio: '宿州人，明太祖朱元璋结发妻子、孝慈高皇后。早年随朱元璋起兵患难与共，曾怀揣热饼救夫而烫伤胸口；朱元璋称帝后依然崇尚节俭、亲理六宫蚕桑，屡次规劝太祖慎刑爱民、保全宋濂等功臣，被太祖与天下士民敬为贤后典范，洪武十五年病逝，年50岁。',
     quote: '愿陛下得贤人而用之，天下安宁，妾虽死亦无憾矣。'
@@ -63,7 +63,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '江苏南京',
     occupation: '明惠宗建文帝·力主削藩的儒雅少年天子',
     rarity: 'SSR',
-    attributes: { body: 60, mind: 84, joy: 46, fame: 95, charm: 84, luck: 22 },
+    attributes: { body: 60, mind: 84, joy: 46, fame: 95, charm: 72, luck: 22 },
     talentNames: ['出口成章', '察言观色', '心无旁骛'],
     wish: '几位叔父握着重兵不肯安分，再不削藩往后更难管了。',
     stageWishes: [
@@ -87,7 +87,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '北京',
     occupation: '明宣宗·“仁宣之治”盛世天子兼宫廷画师',
     rarity: 'SSR',
-    attributes: { body: 82, mind: 92, joy: 80, fame: 95, charm: 90, luck: 86 },
+    attributes: { body: 72, mind: 92, joy: 80, fame: 95, charm: 77, luck: 86 },
     talentNames: ['丹青妙手', '审势布局', '福至心灵'],
     wish: '朝事批完还早，趁日光正好，画两只小狗逗逗趣。',
     stageWishes: [
@@ -111,13 +111,13 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '北京',
     occupation: '明英宗·两度登基却废除殉葬的传奇皇帝',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 74, joy: 54, fame: 95, charm: 84, luck: 66 },
+    attributes: { body: 68, mind: 74, joy: 54, fame: 95, charm: 72, luck: 66 },
     talentNames: ['百折不挠', '逢凶化吉', '察言观色'],
     wish: '南宫这堵墙里冷清得很，就盼着老婆孩子能顺顺当当吃顿热饭。',
     stageWishes: [
       { ageYears: 9, stageLabel: '冲龄登基', wish: '太皇太后和杨阁老都盯着我呢，大殿上得坐直了别乱动。' },
       { ageYears: 22, stageLabel: '瓦剌营帐', wish: '袁彬那小子夜里把羊皮袄捂我脚上，冻成这样还能笑出来。' },
-      { ageYears: 36, stageLabel: '遗诏罢殉', wish: '活人陪死人进坟窟窿太造孽，往后宫里绝对不许再这么干！' }
+      { ageYears: 36, stageLabel: '遗诏罢殉', wish: '那些害人的旧陋习太不近人情，往后宫里绝对不许再沿用啦！' }
     ],
     bio: '明宣宗长子，明朝第六位及第八位皇帝（正统、天顺）。9岁登基，22岁轻信宦官王振亲征瓦剌在土木堡兵败被俘，一年后被放归软禁南宫；1457年经“夺门之变”复辟，杀害于谦酿成冤案，但晚年体恤民情并立下遗诏废除延续千年的皇室活人殉葬制度，年37岁逝世。',
     quote: '用人殉葬，吾不忍也，此事宜自我止，后世子孙勿复为。'
@@ -135,12 +135,12 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '北京',
     occupation: '明武宗正德帝·豹房嬉游又亲征应州的顽童天子',
     rarity: 'SSR',
-    attributes: { body: 84, mind: 82, joy: 82, fame: 95, charm: 78, luck: 50 },
+    attributes: { body: 72, mind: 82, joy: 82, fame: 95, charm: 68, luck: 50 },
     talentNames: ['胆大包天', '身手敏捷', '奇思妙想'],
-    wish: '紫禁城里规矩憋死个人，快备马，咱们出关找鞑靼人过两招！',
+    wish: '紫禁城里规矩实在憋得慌，真想骑上好马去关外透透气、练练身手！',
     stageWishes: [
       { ageYears: 15, stageLabel: '初建豹房', wish: '老学究们天天念叨祖制，不如在豹房自己搭个热闹戏台玩。' },
-      { ageYears: 26, stageLabel: '应州斗阵', wish: '对面骑兵冲过来了，别拉着我，今儿非得亲自砍他一个！' },
+      { ageYears: 26, stageLabel: '应州斗阵', wish: '对面骑兵冲过来了，别拉着我，今儿我非得亲自上阵较量一回！' },
       { ageYears: 29, stageLabel: '清江浦落水', wish: '小船晃得真带劲，谁知脚下一滑掉进水里，胸口发沉。' }
     ],
     bio: '明孝宗唯一长大成人的儿子，明朝第十位皇帝（正德帝）。聪敏过人却厌倦严苛礼教，在宫外修建豹房纵情声色、自封“威武大将军朱寿”；在位期间既曾放任刘瑾专权，又敢在应州大捷中亲自冲锋击败蒙古小王子并果断平定宁王朱宸濠叛乱，后因南巡清江浦落水染疾，年30岁驾崩。',
@@ -183,7 +183,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '安徽凤阳',
     occupation: '明朝开国信国公·明哲保身交还兵权的宿将',
     rarity: 'SSR',
-    attributes: { body: 84, mind: 92, joy: 76, fame: 92, charm: 84, luck: 94 },
+    attributes: { body: 84, mind: 92, joy: 76, fame: 92, charm: 72, luck: 94 },
     talentNames: ['审势布局', '识风认水', '逢凶化吉'],
     wish: '打了一辈子仗也该歇歇了，交出兵印回凤阳盖几间暖屋养老去。',
     stageWishes: [
@@ -231,7 +231,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '安徽宿州',
     occupation: '明朝颍国公·七战七捷平蜀定滇的百战名将',
     rarity: 'SSR',
-    attributes: { body: 94, mind: 88, joy: 56, fame: 93, charm: 80, luck: 26 },
+    attributes: { body: 94, mind: 88, joy: 56, fame: 93, charm: 69, luck: 26 },
     talentNames: ['爆发惊人', '行远耐劳', '胆大包天'],
     wish: '管他前头是铁门关还是崇山峻岭，骑兵先冲上去撕开个口子！',
     stageWishes: [
@@ -255,7 +255,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '辽宁铁岭',
     occupation: '明末辽东总兵（宁远伯）·坐镇辽东三十年的边帅',
     rarity: 'SSR',
-    attributes: { body: 90, mind: 88, joy: 68, fame: 92, charm: 78, luck: 76 },
+    attributes: { body: 90, mind: 88, joy: 68, fame: 92, charm: 68, luck: 76 },
     talentNames: ['审势布局', '爆发惊人', '识途老马'],
     wish: '关外这片草场谁敢乱蹦跶，我带铁骑出去打一顿就老实了。',
     stageWishes: [
@@ -279,7 +279,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '浙江宁波',
     occupation: '南明兵部尚书·孤军抗清十九年的忠烈儒帅',
     rarity: 'SSR',
-    attributes: { body: 78, mind: 92, joy: 40, fame: 94, charm: 92, luck: 24 },
+    attributes: { body: 78, mind: 92, joy: 40, fame: 94, charm: 79, luck: 24 },
     talentNames: ['百折不挠', '出口成章', '行远耐劳'],
     wish: '哪怕只剩一条小渔船，也要把江南这杆大明旗子举下去。',
     stageWishes: [
@@ -303,13 +303,13 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '陕西延安',
     occupation: '南明晋王·“两蹶名王”的南明柱石名将',
     rarity: 'SSR',
-    attributes: { body: 94, mind: 90, joy: 44, fame: 95, charm: 90, luck: 28 },
+    attributes: { body: 94, mind: 90, joy: 44, fame: 95, charm: 77, luck: 28 },
     talentNames: ['天生神力', '爆发惊人', '百折不挠'],
     wish: '大象阵踏过去别回头，今日定要替大明抢回半壁河山！',
     stageWishes: [
-      { ageYears: 26, stageLabel: '联明抗清', wish: '昔日跟着张义父造反，如今国难当头，唯有扶保永历才对得起百姓。' },
+      { ageYears: 26, stageLabel: '联明抗清', wish: '如今时局艰难，唯有尽心守土安民，才对得起一路跟着咱们的百姓！' },
       { ageYears: 31, stageLabel: '桂林大捷', wish: '尼堪和孔有德都来了正好，火炮架高点，连窝端了他们！' },
-      { ageYears: 40, stageLabel: '勐腊遗命', wish: '永历帝没保住是我无能，儿子记住，宁死在深山也绝不降清！' }
+      { ageYears: 40, stageLabel: '勐腊遗命', wish: '哪怕身处逆境退守深山，儿子也要记住，做人最要紧的是守住心里的气节！' }
     ],
     bio: '字宁宇，陕西延安人，明末农民起义将领、后率大西军余部联合南明永历朝廷坚决抗清，封晋王。1652年一年之内先后在桂林逼死定南王孔有德、在衡州阵斩敬谨亲王尼堪，“两蹶名王，天下震动”，使南明抗清声势再振；后遭孙可望内讧掣肘退守滇缅边境，1662年闻永历帝被杀于昆明后忧愤病卒于勐腊，年41岁。',
     quote: '宁死荒徼，无降也！大明臣子当守此志于终始！'
@@ -327,12 +327,12 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '福建南安',
     occupation: '明末东南海商霸主·郑成功之父',
     rarity: 'SSR',
-    attributes: { body: 82, mind: 94, joy: 68, fame: 93, charm: 84, luck: 36 },
+    attributes: { body: 82, mind: 94, joy: 68, fame: 93, charm: 72, luck: 36 },
     talentNames: ['识风认水', '通译四方', '筹算心计'],
-    wish: '东洋西洋的商船全得挂我郑家的令旗，这海面上的银子才算稳。',
+    wish: '四海八方的商船来来往往，把这海上贸易做得风生水起，日子才算稳当！',
     stageWishes: [
       { ageYears: 20, stageLabel: '平户经商', wish: '跟着荷兰人和日本商人跑一趟船，顺便多学两句洋话防身。' },
-      { ageYears: 29, stageLabel: '料罗湾击荷', wish: '红毛鬼仗着夹板船大就想独霸海峡？用火船贴上去烧他！' },
+      { ageYears: 29, stageLabel: '料罗湾击荷', wish: '外商仗着大船坚固就想独霸航道？咱们练好水师船队，照样守住自家海路！' },
       { ageYears: 42, stageLabel: '北上降清', wish: '清兵势头实在太大，先去北京混个三省王爵，家产总保得住吧？' }
     ],
     bio: '字飞黄，福建南安石井人，明末清初纵横东亚海域的武装海商集团首领、南明太师平国公。早年精通日语及葡荷语言，接管李旦海上势力后在料罗湾海战大败荷兰东印度公司舰队，掌握东亚贸易制海权并兼任明朝福建总兵；1646年不顾长子郑成功劝阻降清，被软禁北京十五载，终因郑成功拒降于1661年被清廷处斩，年57岁。',
@@ -351,7 +351,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '上海松江',
     occupation: '明末抗清神童诗人·十六岁绝命高歌的少年英杰',
     rarity: 'SSR',
-    attributes: { body: 66, mind: 96, joy: 40, fame: 94, charm: 92, luck: 18 },
+    attributes: { body: 66, mind: 96, joy: 40, fame: 94, charm: 79, luck: 18 },
     talentNames: ['出口成章', '过目不忘', '胆大包天'],
     wish: '别看我才十六岁，提笔写檄文骂降臣，半个字也不会手抖！',
     stageWishes: [
@@ -375,7 +375,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '安徽桐城',
     occupation: '明末东林六君子·不畏阉党的刚直御史',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 92, joy: 46, fame: 93, charm: 88, luck: 20 },
+    attributes: { body: 72, mind: 92, joy: 46, fame: 93, charm: 75, luck: 20 },
     talentNames: ['明察秋毫', '百折不挠', '出口成章'],
     wish: '魏忠贤再嚣张也就这一时，弹劾他的三十二条罪状我偏要递上去！',
     stageWishes: [
@@ -399,7 +399,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '四川新都',
     occupation: '明代状元词人·《临江仙》“杨升庵”',
     rarity: 'SSR',
-    attributes: { body: 70, mind: 97, joy: 52, fame: 96, charm: 88, luck: 30 },
+    attributes: { body: 70, mind: 97, joy: 52, fame: 96, charm: 75, luck: 30 },
     talentNames: ['过目不忘', '出口成章', '笔走龙蛇'],
     wish: '贬到云南又如何，喝着浊酒对着大江唱一曲，倒比在京城自在。',
     stageWishes: [
@@ -423,7 +423,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '江苏太仓',
     occupation: '明代“后七子”文坛盟主·《弇州山人四部稿》作者',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 96, joy: 58, fame: 92, charm: 86, luck: 50 },
+    attributes: { body: 68, mind: 96, joy: 58, fame: 92, charm: 74, luck: 50 },
     talentNames: ['出口成章', '过目不忘', '笔走龙蛇'],
     wish: '古人文章的风骨不能丢，可我到了晚年也想写点顺耳平淡的真话。',
     stageWishes: [
@@ -447,9 +447,9 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '浙江湖州',
     occupation: '明代治河巨擘·“束水攻沙”四度总督河道名臣',
     rarity: 'SSR',
-    attributes: { body: 78, mind: 96, joy: 62, fame: 94, charm: 84, luck: 64 },
+    attributes: { body: 78, mind: 96, joy: 62, fame: 94, charm: 72, luck: 64 },
     talentNames: ['格物致知', '识风认水', '百折不挠'],
-    wish: '河水散了泥沙就会淤死河床，把堤束紧了让水自己冲刷淤泥！',
+    wish: '河水散了泥沙就会淤塞河床，把堤束紧了让水自己冲刷淤泥！',
     stageWishes: [
       { ageYears: 44, stageLabel: '初任总河', wish: '淮河和黄河搅在一块儿泛滥，我先沿着堤岸走一圈摸清河势再说。' },
       { ageYears: 57, stageLabel: '高家堰筑堤', wish: '把高家堰修高加厚逼着淮水北出清口，用清水去刷黄沙准能行！' },
@@ -471,8 +471,8 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '浙江杭州',
     occupation: '明末“西学三柱石”之一·译介西洋历算名臣',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 97, joy: 66, fame: 92, charm: 82, luck: 62 },
-    talentNames: ['机巧格算', '通译四方', '格物致知'],
+    attributes: { body: 68, mind: 97, joy: 66, fame: 92, charm: 71, luck: 62 },
+    talentNames: ['筹算心计', '通译四方', '格物致知'],
     wish: '利玛窦带来的星图与算术真是精巧，得赶紧和徐光启凑一块译出来！',
     stageWishes: [
       { ageYears: 36, stageLabel: '初访利玛窦', wish: '这幅世界万国全图把五大洲画得明明白白，我也动手帮他校绘一版。' },
@@ -543,7 +543,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '江苏南京',
     occupation: '“秦淮八艳”画兰宗师·能诗善曲的明代女画家',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 90, joy: 76, fame: 91, charm: 92, luck: 66 },
+    attributes: { body: 68, mind: 90, joy: 76, fame: 91, charm: 79, luck: 66 },
     talentNames: ['丹青妙手', '音律通神', '笔走龙蛇'],
     wish: '铺开一张宣纸挥几笔墨兰，不靠谁的施舍，这屋里也满是春风。',
     stageWishes: [
@@ -567,7 +567,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '江苏无锡',
     occupation: '明代四大女名医之一·《女医杂言》作者',
     rarity: 'SSR',
-    attributes: { body: 90, mind: 94, joy: 82, fame: 93, charm: 88, luck: 92 },
+    attributes: { body: 90, mind: 94, joy: 82, fame: 93, charm: 75, luck: 92 },
     talentNames: ['辨草识药', '耐性绵长', '明察秋毫'],
     wish: '许多姊妹有病害羞不敢找男大夫瞧，那我就把方子细细记下来帮她们。',
     stageWishes: [
@@ -617,13 +617,13 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '北京',
     occupation: '清仁宗嘉庆帝·亲政查办和珅的守成君主',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 84, joy: 48, fame: 94, charm: 76, luck: 52 },
+    attributes: { body: 74, mind: 84, joy: 48, fame: 94, charm: 66, luck: 52 },
     talentNames: ['耐性绵长', '审势布局', '明察秋毫'],
     wish: '父皇一走就得先把和珅那座金山抄了，不然国库空成这样怎么赈灾！',
     stageWishes: [
       { ageYears: 36, stageLabel: '太上皇训政', wish: '父皇还在台上盯着，我这皇帝只管低头写诗、按时请安最稳妥。' },
       { ageYears: 39, stageLabel: '抄没和珅', wish: '忍了整整三年半，今天终于能下旨把这贪官送进大牢抄家产了！' },
-      { ageYears: 53, stageLabel: '癸酉之变', wish: '竟然有人敢直接翻墙杀进紫禁城？往后宫门戒备半点不能松懈！' }
+      { ageYears: 53, stageLabel: '癸酉之变', wish: '竟然有人敢直接翻墙闯进紫禁城？往后宫门戒备半点不能松懈！' }
     ],
     bio: '爱新觉罗·颙琰，乾隆帝第十五子，清朝入关后第五位皇帝（仁宗嘉庆帝）。继位前三年处于乾隆太上皇训政之下极度隐忍；1799年乾隆崩逝仅十五日便果断拿下和珅、查抄巨额家产、平定川楚白莲教起义并力倡节俭整饬官风；但面对人口激增、八旗腐化与天理教攻入紫禁城等内忧外患仍力不从心，1820年夏卒于避暑山庄，年60岁。',
     quote: '和珅跌倒，嘉庆吃饱，非朕所愿，实为整肃纲纪不得不然！'
@@ -665,7 +665,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '辽宁沈阳',
     occupation: '清初开国第一汉臣谋士·历侍四朝大学士',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 96, joy: 68, fame: 94, charm: 84, luck: 86 },
+    attributes: { body: 74, mind: 96, joy: 68, fame: 94, charm: 72, luck: 86 },
     talentNames: ['审势布局', '察言观色', '出口成章'],
     wish: '别只顾着在关外抢东西，要想坐稳中原，得先安抚读书人和农夫！',
     stageWishes: [
@@ -691,10 +691,10 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 74, mind: 95, joy: 42, fame: 95, charm: 74, luck: 56 },
     talentNames: ['审势布局', '筹算心计', '识途老马'],
-    wish: '松锦城里连草根都啃光了，就算当年死撑到底，又能救得了谁？',
+    wish: '城里连草根都快啃光了，这一路走到今天，心里头的滋味真是说不出口。',
     stageWishes: [
       { ageYears: 42, stageLabel: '三边剿匪', wish: '李自成张献忠窜进深山去了，得派轻骑盯紧陕西各处关口才行。' },
-      { ageYears: 49, stageLabel: '松山绝食', wish: '衣服上落了这点灰尘我都忍不住拍掉，看样子真还是舍不得死啊。' },
+      { ageYears: 49, stageLabel: '松山绝食', wish: '衣服上落了这点灰尘我都忍不住拍掉，人心底里终究还是放不下这尘世。' },
       { ageYears: 62, stageLabel: '经略五省', wish: '江南与湖广军饷全要我统筹调度，尽量少伤些地方元气吧。' }
     ],
     bio: '字彦演，号亨九，福建南安英都人，明清易代之际极具才干亦极具争议的政治军事重臣。万历进士，任明朝三边总督与蓟辽总督时曾多次重创李自成；1642年松锦大战兵败被清军俘获，初绝食拒降，后经皇太极及范文程劝降剃发归清，随多尔衮入关并出任五省经略平定南明云贵，康熙四年病卒，年72岁，乾隆年间被列入《贰臣传》。',
@@ -713,7 +713,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '辽宁沈阳',
     occupation: '康熙朝武英殿大学士·纳兰性德之父（纳兰明珠）',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 95, joy: 68, fame: 94, charm: 88, luck: 66 },
+    attributes: { body: 74, mind: 95, joy: 68, fame: 94, charm: 75, luck: 66 },
     talentNames: ['察言观色', '舌灿莲花', '审势布局'],
     wish: '皇上嘴里没明说的话，我得先一步想在前面，替主子分忧。',
     stageWishes: [
@@ -761,7 +761,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '山东诸城',
     occupation: '乾嘉名相兼“浓墨宰相”·幽默清正的体仁阁大学士',
     rarity: 'SSR',
-    attributes: { body: 78, mind: 94, joy: 80, fame: 95, charm: 90, luck: 86 },
+    attributes: { body: 78, mind: 94, joy: 80, fame: 95, charm: 77, luck: 86 },
     talentNames: ['笔走龙蛇', '妙语解颐', '明察秋毫'],
     wish: '砚台里再多添两勺浓墨，写起大字来沉厚圆润，心里也舒坦！',
     stageWishes: [
@@ -785,7 +785,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '江苏淮安',
     occupation: '清朝广东水师提督·虎门炮台力战殉国的抗英名将',
     rarity: 'SSR',
-    attributes: { body: 88, mind: 88, joy: 50, fame: 95, charm: 90, luck: 24 },
+    attributes: { body: 88, mind: 88, joy: 50, fame: 95, charm: 77, luck: 24 },
     talentNames: ['胆大包天', '百折不挠', '一呼百应'],
     wish: '铁链封住珠江口还不够，炮台上的火药桶得日夜派人死死守着！',
     stageWishes: [
@@ -809,7 +809,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '福建厦门',
     occupation: '清朝江南提督·吴淞口孤军守台的抗英老将',
     rarity: 'SSR',
-    attributes: { body: 90, mind: 86, joy: 54, fame: 94, charm: 90, luck: 22 },
+    attributes: { body: 90, mind: 86, joy: 54, fame: 94, charm: 77, luck: 22 },
     talentNames: ['百折不挠', '识风认水', '胆大包天'],
     wish: '风浪再大我陈化成也不怵，这把老骨头今儿就钉在吴淞口西炮台！',
     stageWishes: [
@@ -833,12 +833,12 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '广西桂平',
     occupation: '太平天国东王·执掌早期军政实权的农家统帅',
     rarity: 'SSR',
-    attributes: { body: 78, mind: 94, joy: 46, fame: 95, charm: 84, luck: 24 },
+    attributes: { body: 78, mind: 94, joy: 46, fame: 95, charm: 72, luck: 24 },
     talentNames: ['一呼百应', '审势布局', '胆大包天'],
     wish: '山沟里烧炭的穷苦弟兄都活不下去了，跟着我一起去打下一片新天地！',
     stageWishes: [
       { ageYears: 27, stageLabel: '紫荆山烧炭', wish: '冯云山被官府抓走、人心散了，我得借“天父下凡”把大伙稳住！' },
-      { ageYears: 32, stageLabel: '定都天京', wish: '进城容易守江山难，北伐西征的兵马得同时发出去才不至于困死。' },
+      { ageYears: 32, stageLabel: '定都天京', wish: '打下来容易守住难，前后的调度部署都得趁早盘算周全才行。' },
       { ageYears: 34, stageLabel: '东王府风云', wish: '所有军政奏章都要先经我手，可韦昌辉看我的眼神怎么越来越阴沉？' }
     ],
     bio: '原名嗣龙，广西桂平紫荆山人，客家人，太平天国运动核心领袖之一，封东王九千岁。早年以烧炭谋生，在拜上帝会低谷时借“代天父传言”凝聚军心并在金田起义后实际总揽太平军战略调度与民政，连克武昌、江宁并策划北伐西征；后日趋专横跋扈逼封万岁，引发1856年“天京事变”被韦昌辉率兵突袭杀害，年35岁。',
@@ -857,13 +857,13 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '广西藤县',
     occupation: '太平天国英王·外号“四眼狗”的后期少年帅才',
     rarity: 'SSR',
-    attributes: { body: 90, mind: 92, joy: 44, fame: 94, charm: 88, luck: 20 },
+    attributes: { body: 90, mind: 92, joy: 44, fame: 94, charm: 75, luck: 20 },
     talentNames: ['爆发惊人', '胆大包天', '夜目如炬'],
     wish: '只要我和李秀成能把湘军的合围撕开一道口子，天京就能喘口气！',
     stageWishes: [
-      { ageYears: 17, stageLabel: '缒城先登', wish: '武昌城墙这么高，把绳子系紧了，我头一个爬上去砍开城门！' },
+      { ageYears: 17, stageLabel: '缒城先登', wish: '武昌城墙这么高，把绳子系紧了，我头一个爬上去打开局面！' },
       { ageYears: 21, stageLabel: '三河大捷', wish: '李续宾这支湘军主力孤军冒进，天亮前绕过去包抄他后路！' },
-      { ageYears: 24, stageLabel: '延津就义', wish: '被苗沛霖这小人出卖真不甘心，可男子汉大丈夫死就死了绝不皱眉！' }
+      { ageYears: 24, stageLabel: '延津就义', wish: '被人背叛落到这步田地真不甘心，可男子汉大丈夫顶天立地，绝不皱一下眉头！' }
     ],
     bio: '原名丕成，广西藤县客家人，太平天国后期最杰出的青年军事统帅，因眼下两颗黑痣人称“四眼狗”，封英王。14岁参加金田起义，17岁缒城立奇功破武昌；1858年联合李秀成在三河镇全歼湘军精锐李续宾部，力挽天京危局；后因安庆保卫战失利退守庐州，1862年遭苗沛霖诱捕献清，在河南延津从容就义，年仅25岁。',
     quote: '大丈夫死则死耳，何饶舌也！'
@@ -881,12 +881,12 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '湖南衡阳',
     occupation: '湘军水师名将兼兵部尚书·“雪琴画梅”铁面钦差',
     rarity: 'SSR',
-    attributes: { body: 82, mind: 92, joy: 54, fame: 94, charm: 88, luck: 78 },
+    attributes: { body: 82, mind: 92, joy: 54, fame: 94, charm: 75, luck: 78 },
     talentNames: ['丹青妙手', '识风认水', '百折不挠'],
-    wish: '我彭某生平不爱钱也不怕死，今天提着纸笔先画一枝硬骨头老梅花！',
+    wish: '我彭某生平不爱钱也不怕权贵，今天提着纸笔先画一枝硬骨头老梅花！',
     stageWishes: [
-      { ageYears: 38, stageLabel: '创建水师', wish: '小快蟹船虽小却灵便，把长龙船摆成阵型顺着长江杀下去！' },
-      { ageYears: 56, stageLabel: '巡阅长江', wish: '穿一身布衣暗访，哪个官员敢欺压百姓、勾结豪绅，先斩后奏！' },
+      { ageYears: 38, stageLabel: '创建水师', wish: '小快蟹船虽小却灵便，把长龙船摆成阵型顺着长江一路推进！' },
+      { ageYears: 56, stageLabel: '巡阅长江', wish: '穿一身布衣微服暗访，哪个官员敢欺压百姓、勾结豪绅，我一个都不轻饶！' },
       { ageYears: 68, stageLabel: '抗法督粤', wish: '就算咳嗽得浑身发冷，只要洋船还敢进广东海口，老夫就坐轿上阵！' }
     ],
     bio: '字雪琴，祖籍湖南衡阳（生于安徽安庆），晚清湘军水师统帅、兵部尚书兼著名画家，与曾国藩、左宗棠、李鸿章并称“晚清四大名臣”（或“中兴名臣”）。早年佐曾国藩组建湘军水师夺取长江制江权，战后多次辞谢高官厚禄，任巡阅长江水师钦差时以“不要命、不要官、不要钱”的“三不要”名震天下，晚年带病赴广东抗击法军并留传大量《墨梅图》，年74岁卒。',
@@ -905,7 +905,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '河北大城',
     occupation: '晚清总管太监·随侍慈禧半世纪的深宫大总管',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 92, joy: 56, fame: 94, charm: 74, luck: 80 },
+    attributes: { body: 72, mind: 80, joy: 56, fame: 94, charm: 58, luck: 80 },
     talentNames: ['察言观色', '手巧心灵', '耐性绵长'],
     wish: '在太后老佛爷跟前当差，耳朵要尖、嘴要严，连走路的脚步声都得轻。',
     stageWishes: [
@@ -953,7 +953,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '广东珠海',
     occupation: '中国首位耶鲁毕业生·幼童留美计划发起人',
     rarity: 'SSR',
-    attributes: { body: 80, mind: 95, joy: 68, fame: 95, charm: 88, luck: 70 },
+    attributes: { body: 80, mind: 95, joy: 68, fame: 95, charm: 75, luck: 70 },
     talentNames: ['通译四方', '语言天成', '百折不挠'],
     wish: '让我多送些中国少年出去学造船造炮，等他们长大国家就有指望了！',
     stageWishes: [
@@ -977,7 +977,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '江苏苏州',
     occupation: '晚清政论报人·创办《循环日报》与早期维新先驱',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 94, joy: 64, fame: 92, charm: 86, luck: 62 },
+    attributes: { body: 72, mind: 94, joy: 64, fame: 92, charm: 74, luck: 62 },
     talentNames: ['出口成章', '通译四方', '娓娓道来'],
     wish: '光翻译经书还不够，得自己办份报纸把全天下的变局写给国人看！',
     stageWishes: [
@@ -1001,7 +1001,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '广东中山',
     occupation: '晚清实业家与思想家·《盛世危言》作者',
     rarity: 'SSR',
-    attributes: { body: 80, mind: 95, joy: 68, fame: 95, charm: 86, luck: 74 },
+    attributes: { body: 80, mind: 95, joy: 68, fame: 95, charm: 74, luck: 74 },
     talentNames: ['筹算心计', '审势布局', '通译四方'],
     wish: '洋人靠轮船和商行跟咱们抢利权，那我们就得打赢这场看不见的商战！',
     stageWishes: [
@@ -1025,7 +1025,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '广东梅州',
     occupation: '晚清外交家与“诗界革命”领袖·《日本国志》作者',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 95, joy: 54, fame: 93, charm: 88, luck: 46 },
+    attributes: { body: 68, mind: 95, joy: 54, fame: 93, charm: 75, luck: 46 },
     talentNames: ['通译四方', '出口成章', '明察秋毫'],
     wish: '我手写我口，火轮船和电报线全能入诗，哪用处处模仿古人！',
     stageWishes: [
@@ -1049,7 +1049,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '浙江绍兴',
     occupation: '清代史学理论大家·提出“六经皆史”的《文史通义》作者',
     rarity: 'SSR',
-    attributes: { body: 58, mind: 98, joy: 50, fame: 92, charm: 78, luck: 42 },
+    attributes: { body: 58, mind: 98, joy: 50, fame: 92, charm: 68, luck: 42 },
     talentNames: ['明察秋毫', '心无旁骛', '出口成章'],
     wish: '世人天天考据几个字音算什么本事？治史得看透古今流变的大脉络！',
     stageWishes: [
@@ -1073,7 +1073,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '安徽桐城',
     occupation: '“桐城派”古文宗师·《古文辞类纂》编选者',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 95, joy: 74, fame: 92, charm: 88, luck: 78 },
+    attributes: { body: 74, mind: 95, joy: 74, fame: 92, charm: 75, luck: 78 },
     talentNames: ['出口成章', '娓娓道来', '耐性绵长'],
     wish: '写文章得把义理、考据、辞章三样揉在一处，读起来才清亮有神！',
     stageWishes: [
@@ -1097,7 +1097,7 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '江苏苏州',
     occupation: '清代散文名家·《浮生六记》作者',
     rarity: 'SSR',
-    attributes: { body: 64, mind: 88, joy: 68, fame: 92, charm: 90, luck: 32 },
+    attributes: { body: 64, mind: 88, joy: 68, fame: 92, charm: 77, luck: 32 },
     talentNames: ['娓娓道来', '慧眼辨色', '手巧心灵'],
     wish: '荷花瓣里包上点茶叶晒着，夜里再陪芸娘用这茶香泡一壶新茶。',
     stageWishes: [
@@ -1121,11 +1121,11 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '北京大兴',
     occupation: '清代奇幻小说家·《镜花缘》作者兼音韵学者',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 94, joy: 72, fame: 92, charm: 84, luck: 48 },
+    attributes: { body: 68, mind: 94, joy: 72, fame: 92, charm: 72, luck: 48 },
     talentNames: ['奇思妙想', '耳辨宫商', '娓娓道来'],
     wish: '让我编个君子国和女儿国的故事，把女子不能科考、缠足的歪理全讽刺一遍！',
     stageWishes: [
-      { ageYears: 20, stageLabel: '海州从师', wish: '跟凌廷堪先生学音韵和算学真带劲，比死背八股文有意思多了！' },
+      { ageYears: 20, stageLabel: '海州从师', wish: '跟凌廷堪先生学音韵和算学真带劲，比硬背八股文有意思多了！' },
       { ageYears: 45, stageLabel: '著镜花缘', wish: '唐敖带着船出海遇到这么多稀奇古怪的国度，每样本事都得编得像模像样。' },
       { ageYears: 65, stageLabel: '定稿刊印', wish: '十几年写写改改总算凑成一百回，里面琴棋书画医卜星象可全都齐了！' }
     ],
@@ -1145,8 +1145,8 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '江苏无锡',
     occupation: '晚清数学与近代工业先驱·“黄鹄号”轮船制造者',
     rarity: 'SSR',
-    attributes: { body: 70, mind: 97, joy: 68, fame: 92, charm: 82, luck: 66 },
-    talentNames: ['机巧格算', '数字织网', '格物致知'],
+    attributes: { body: 70, mind: 97, joy: 68, fame: 92, charm: 71, luck: 66 },
+    talentNames: ['奇思妙想', '心算如飞', '格物致知'],
     wish: '洋船烧煤就能逆水跑这么快，我和徐寿按算学图纸准能自己造出来！',
     stageWishes: [
       { ageYears: 14, stageLabel: '无锡寻书', wish: '听说上海书摊上有微积分和代数学译本，跑再远也得借来抄一份！' },
@@ -1169,8 +1169,8 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '浙江海宁',
     occupation: '晚清数学巨匠·“李善兰恒等式”提出者与同文馆总教习',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 99, joy: 70, fame: 94, charm: 84, luck: 68 },
-    talentNames: ['数字织网', '心算如飞', '格物致知'],
+    attributes: { body: 68, mind: 99, joy: 70, fame: 94, charm: 72, luck: 68 },
+    talentNames: ['筹算心计', '心算如飞', '格物致知'],
     wish: '无穷级数和尖锥术的公式快推顺了，顺便找几个妥当汉字来译西方符号！',
     stageWishes: [
       { ageYears: 15, stageLabel: '少年读九章', wish: '杭州书铺里那本《几何原本》前六卷才叫过瘾，真想知道后九卷写了啥。' },
@@ -1193,8 +1193,8 @@ export const FAMOUS_EXTRA_800_MING_QING: FamousPersonDef[] = [
     birthplace: '江苏无锡',
     occupation: '中国近代化学奠基人·造出“黄鹄号”并创译元素中文名',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 97, joy: 74, fame: 94, charm: 84, luck: 66 },
-    talentNames: ['格物致知', '手巧心灵', '机巧格算'],
+    attributes: { body: 72, mind: 97, joy: 74, fame: 94, charm: 72, luck: 66 },
+    talentNames: ['格物致知', '手巧心灵', '奇思妙想'],
     wish: '那些外国化学元素名字太拗口了，取首音配偏旁造个新汉字才好记！',
     stageWishes: [
       { ageYears: 25, stageLabel: '放弃科举', wish: '整天写八股文当不上实干人，不如回家拆几件西洋钟表研究怎么造器具。' },

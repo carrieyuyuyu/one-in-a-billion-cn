@@ -19,6 +19,8 @@ const VOICE_TEXT: Record<VoiceKey, string> = {
   foil: '天呐！异彩降世！'
 };
 
+const IS_XHS = import.meta.env.MODE === 'xhs';
+
 function voiceUrl(key: VoiceKey): string {
   const base = import.meta.env.BASE_URL || '/';
   return `${base.endsWith('/') ? base : `${base}/`}audio/voice-${key}.mp3`;
@@ -30,6 +32,8 @@ class SoundEngine {
   private voiceBus: GainNode | null = null;
   private reverbBus: GainNode | null = null;
   private _muted = false;
+  private resuming: Promise<void> | null = null;
+  private voiceGeneration = 0;
 
   private voiceCache = new Map<VoiceKey, AudioBuffer>();
   private voiceLoading = new Map<VoiceKey, Promise<AudioBuffer | null>>();
@@ -74,14 +78,22 @@ class SoundEngine {
         window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx) {
-        this.ctx = new AudioCtx();
+        try {
+          this.ctx = new AudioCtx();
+        } catch (error) {
+          console.warn('AudioContext could not be created', error);
+          return null;
+        }
       }
     }
 
     if (!this.ctx) return null;
 
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+    if (this.ctx.state !== 'running' && this.ctx.state !== 'closed' && !this.resuming) {
+      this.resuming = this.ctx.resume().then(() => { this.resuming = null; }, (error) => {
+        this.resuming = null;
+        console.warn('AudioContext could not resume', error);
+      });
     }
 
     if (!this.sfxBus || !this.voiceBus || !this.reverbBus) {
@@ -128,7 +140,7 @@ class SoundEngine {
   }
 
   public preloadVoices(): void {
-    if (typeof window === 'undefined' || typeof fetch === 'undefined') return;
+    if (typeof window === 'undefined' || (!IS_XHS && typeof fetch === 'undefined')) return;
     (['ssr', 'ur', 'foil'] as VoiceKey[]).forEach((key) => {
       void this.loadVoiceBuffer(key);
     });
@@ -146,10 +158,23 @@ class SoundEngine {
 
     const promise = (async () => {
       try {
-        const res = await fetch(voiceUrl(key));
-        if (!res.ok) return null;
-        const arr = await res.arrayBuffer();
-        const decoded = await ctx.decodeAudioData(arr);
+        let arr: ArrayBuffer;
+        if (IS_XHS) {
+          const binary = atob(__XHS_VOICE_BASE64__[key]);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          arr = bytes.buffer;
+        } else {
+          const res = await fetch(voiceUrl(key));
+          if (!res.ok) return null;
+          arr = await res.arrayBuffer();
+        }
+        // The callback overload works in older WebKit as well as Chrome 61.
+        const decoded = await new Promise<AudioBuffer>((resolve, reject) => {
+          // 新浏览器同时返回 Promise，失败时会额外 reject；吞掉它，错误已由回调处理
+          const ret = ctx.decodeAudioData(arr, resolve, reject) as Promise<AudioBuffer> | undefined;
+          ret?.catch?.(() => {});
+        });
         this.voiceCache.set(key, decoded);
         return decoded;
       } catch {
@@ -223,6 +248,7 @@ class SoundEngine {
   }
 
   private stopActiveVoice() {
+    this.voiceGeneration++;
     if (this.activeVoiceSource) {
       try {
         this.activeVoiceSource.onended = null;
@@ -290,21 +316,19 @@ class SoundEngine {
     if (this._muted || typeof window === 'undefined') return;
     const ctx = this.ensureContext();
     this.stopActiveVoice();
+    if (IS_XHS) {
+      if (!ctx) return;
+      const generation = this.voiceGeneration;
+      void this.loadVoiceBuffer(key).then((buffer) => {
+        if (buffer && !this._muted && generation === this.voiceGeneration) this.playVoiceBuffer(buffer);
+      });
+      return;
+    }
 
     if (ctx && this.voiceBus) {
       const cached = this.voiceCache.get(key);
       if (cached) {
-        const src = ctx.createBufferSource();
-        src.buffer = cached;
-        src.connect(this.voiceBus);
-        src.onended = () => {
-          if (this.activeVoiceSource === src) {
-            this.activeVoiceSource = null;
-          }
-        };
-        this.activeVoiceSource = src;
-        this.duckSfx(cached.duration || 1.8);
-        src.start(ctx.currentTime);
+        this.playVoiceBuffer(cached);
         return;
       }
       void this.loadVoiceBuffer(key);
@@ -338,6 +362,33 @@ class SoundEngine {
     } catch {
       this.speakFallback(key);
     }
+  }
+
+  private playVoiceBuffer(buffer: AudioBuffer): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.voiceBus || this._muted) return;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(this.voiceBus);
+    source.onended = () => {
+      source.disconnect();
+      if (this.activeVoiceSource === source) this.activeVoiceSource = null;
+    };
+    this.activeVoiceSource = source;
+    this.duckSfx(buffer.duration || 1.8);
+    source.start(ctx.currentTime);
+  }
+
+  /** Call directly within the user's touch/click, before animation timers. */
+  public unlockFromGesture(): void {
+    const ctx = this.ensureContext();
+    if (!ctx || ctx.state === 'closed') return;
+    // Playing a silent frame in the gesture also unlocks older iOS WebViews.
+    const source = ctx.createBufferSource();
+    source.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+    source.connect(ctx.destination);
+    source.onended = () => source.disconnect();
+    source.start(0);
   }
 
   private playTone(

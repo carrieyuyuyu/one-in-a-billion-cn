@@ -259,6 +259,14 @@ export const TROPHY_TRACKS: TrophyTrackDef[] = [
     evaluate: (_s, _c, all) => all.filter((c) => c.eraId === 'prehistoric').length
   },
   {
+    id: 'namesake',
+    name: '同名',
+    desc: '用同名包找到同名同姓的人',
+    unit: '个',
+    steps: [1, 5, 15, 24, 50],
+    evaluate: (s) => Object.values(s.cardMeta).filter((m) => m.namesake).length
+  },
+  {
     id: 'eras',
     name: '穿越五千年',
     desc: '收集不同历史时期的人物',

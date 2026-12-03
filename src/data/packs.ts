@@ -52,6 +52,15 @@ export const PACKS: PackDef[] = [
     eraFilter: ['prehistoric', 'xia_shang_zhou'],
     famousRateBoost: 0.22,
     desc: '只抽西周以前出生的先民，从旧石器时代到夏商周。'
+  },
+  {
+    id: 'namesake',
+    name: '同名',
+    subtitle: '随机找到一个历史上和你同名同姓的人',
+    seal: '同名',
+    theme: 'plum',
+    rarityBadge: 'SR',
+    desc: '输入一个名字，从五千年里找一个和你同名同姓的人；若与历史名人同名，还有机会遇到本人。'
   }
 ];
 
@@ -68,7 +77,8 @@ export const MARKET_PACK_UNLOCK_LEVEL: Record<PackId, number> = {
   rare: 2,
   prehistoric: 3,
   famous: 5,
-  gold: 8
+  gold: 8,
+  namesake: 2
 };
 
 export function marketUnlockLevelFor(packId: PackId): number {
@@ -82,6 +92,7 @@ export function getLevelUnlockNotes(fromLevel: number, toLevel: number): string[
     notes.push('集市已开放，可免费领取「稀有包」');
   }
   const extraPacks: Array<{ packId: PackId; label: string }> = [
+    { packId: 'namesake', label: '同名包' },
     { packId: 'prehistoric', label: '远古包' },
     { packId: 'famous', label: '名人包' },
     { packId: 'gold', label: '黄金包' }

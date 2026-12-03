@@ -1,8 +1,21 @@
 node_modules/
 dist/
+artifacts/
 _backup/
 .vercel/
 .env
 .env.*
 *.tsbuildinfo
 .DS_Store
+
+# 小红书小工具：本地适配、检查、文档和构建产物。
+# 不忽略共享业务代码、主站样式、package*.json 或 Vite 配置。
+/dist-xhs/
+/scripts/*-xhs*.mjs
+/scripts/xhs-*.mjs
+/scripts/xhs-*.js
+/src/main-xhs.tsx
+/src/polyfills.ts
+/src/styles/compat.css
+/doc/XHS-BUILD.md
+/.claude/skills/minitool-zip-builder/

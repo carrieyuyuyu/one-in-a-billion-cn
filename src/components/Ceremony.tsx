@@ -293,6 +293,16 @@ export const Ceremony: React.FC<{ event: CeremonyEvent | null }> = ({ event }) =
     timers.current.forEach(clearTimeout);
     timers.current = [];
     soundEngine.stopCeremonyAudio();
+    // 关闭揭晓时同步清理暗场与粒子，不能只取消后续的定时器。
+    setDim(0);
+    setRays(null);
+    setBeat(0);
+    setFlash(null);
+    setSplash(null);
+    fx.particles.length = 0;
+    fx.rings.length = 0;
+    fx.bands.length = 0;
+    fx.wake();
     if (!event) return;
     const { rarity, isFoil } = event;
     const colors = TIER_COLORS[rarity];

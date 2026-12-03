@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Sparkles, Trophy } from 'lucide-react';
 import { GRADE_LABELS, evaluateHiddenBonds, evaluateTrophies } from '../data/trophies';
 import { PersonCard, SaveState } from '../types/game';
@@ -14,16 +14,43 @@ export const TrophyView: React.FC<TrophyViewProps> = ({ save, cards, allEverCard
   const bonds = evaluateHiddenBonds(allEverCards);
   const unlockedCount = trophies.filter((t) => t.grade > 0).length;
   const unlockedBonds = bonds.filter((b) => b.unlocked).length;
+  const [tab, setTab] = useState<'trophy' | 'bond'>('trophy');
 
   return (
     <section className="panel-view">
       <div className="panel-head">
         <h2>奖杯</h2>
         <span style={{ fontSize: 12, color: 'var(--ink-sub)' }}>
-          已解锁 {unlockedCount} / {trophies.length} 个成就
+          {tab === 'trophy'
+            ? `已解锁 ${unlockedCount} / ${trophies.length} 个成就`
+            : `已点亮 ${unlockedBonds} / ${bonds.length} 组`}
         </span>
       </div>
 
+      <div className="binder-seg" role="tablist" aria-label="奖杯分类" style={{ marginBottom: 14 }}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'trophy'}
+          className={`binder-seg-btn ${tab === 'trophy' ? 'active' : ''}`}
+          onClick={() => setTab('trophy')}
+        >
+          <Trophy size={12} style={{ marginRight: 3, verticalAlign: -1 }} />
+          成就
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'bond'}
+          className={`binder-seg-btn ${tab === 'bond' ? 'active' : ''}`}
+          onClick={() => setTab('bond')}
+        >
+          <Sparkles size={12} style={{ marginRight: 3, verticalAlign: -1 }} />
+          隐藏组合
+        </button>
+      </div>
+
+      {tab === 'trophy' && (
       <div className="trophy-grid">
         {trophies.map((t) => {
           const gradeStyle = GRADE_LABELS[t.grade];
@@ -32,8 +59,8 @@ export const TrophyView: React.FC<TrophyViewProps> = ({ save, cards, allEverCard
 
           return (
             <div key={t.id} className="trophy-card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div className="fg-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, ['--g' as string]: '8px' }}>
+                <div className="fg-row" style={{ display: 'flex', alignItems: 'center', gap: 8, ['--g' as string]: '8px' }}>
                   <Trophy size={16} color={gradeStyle.color} />
                   <strong style={{ fontFamily: 'var(--font-serif)', fontSize: 15 }}>{t.name}</strong>
                 </div>
@@ -65,7 +92,7 @@ export const TrophyView: React.FC<TrophyViewProps> = ({ save, cards, allEverCard
               </div>
 
               {/* 五阶小圆点 */}
-              <div style={{ display: 'flex', gap: 5, marginTop: 2 }}>
+              <div className="fg-row" style={{ display: 'flex', gap: 5, marginTop: 2, ['--g' as string]: '5px' }}>
                 {t.steps.map((step, idx) => {
                   const achieved = t.current >= step;
                   const gColor = GRADE_LABELS[idx + 1].color;
@@ -87,17 +114,10 @@ export const TrophyView: React.FC<TrophyViewProps> = ({ save, cards, allEverCard
           );
         })}
       </div>
+      )}
 
       {/* 隐藏历史 CP / 双璧组合 */}
-      <div className="panel-head" style={{ marginTop: 18 }}>
-        <h2 style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <Sparkles size={16} color="#c97a10" /> 隐藏组合
-        </h2>
-        <span style={{ fontSize: 12, color: 'var(--ink-sub)' }}>
-          已点亮 {unlockedBonds} / {bonds.length} 组
-        </span>
-      </div>
-
+      {tab === 'bond' && (
       <div className="bond-grid">
         {bonds.map((b) => (
           <div key={b.id} className={`bond-card ${b.unlocked ? 'unlocked' : ''}`}>
@@ -114,6 +134,7 @@ export const TrophyView: React.FC<TrophyViewProps> = ({ save, cards, allEverCard
           </div>
         ))}
       </div>
+      )}
     </section>
   );
 };

@@ -39,7 +39,8 @@ export type PackId =
   | 'rare'
   | 'gold'
   | 'famous'
-  | 'prehistoric';
+  | 'prehistoric'
+  | 'namesake';
 
 export type AttributeKey = 'body' | 'mind' | 'joy' | 'fame' | 'charm' | 'luck';
 
@@ -140,6 +141,8 @@ export interface PersonCard {
   packId?: PackId;
   drawnAt?: number;
   gifted?: boolean;
+  /** 同名之缘：玩家输入的名字，卡面以此名展示；人物本身仍是宇宙里固定的那个人 */
+  namesake?: string;
 }
 
 export interface EraDef {
@@ -263,6 +266,8 @@ export interface CardMeta {
   packId: PackId;
   drawnAt: number;
   gifted?: boolean;
+  /** 同名之缘包抽到的卡：玩家当时输入的名字 */
+  namesake?: string;
   /** 与完整职业快照一致的评级；模型迁移时整卡统一重算。 */
   rating?: Pick<PersonCard, 'rarity' | 'score' | 'rankNumber'>;
   /** 职业、数值、心愿整体冻结，避免扩展职业清单时重新生成已收集卡。 */

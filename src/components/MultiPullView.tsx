@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FastForward, Heart, Layers, Share2, X } from 'lucide-react';
+import { FastForward, Heart, Layers, X } from 'lucide-react';
 import { PACK_MAP } from '../data/packs';
 import { RARITY_META, tierIndex } from '../engine/generator';
 import { soundEngine } from '../engine/audio';
@@ -18,7 +18,6 @@ interface MultiPullViewProps {
   revealLocked?: boolean;
   onRevealCard: (rarity: Rarity, isFoil?: boolean) => void;
   onToggleFavorite: (id: string) => void;
-  onShareCard: (card: PersonCard) => void;
   onPullAgain: (count: number) => void;
   onBackToStage: () => void;
 }
@@ -33,7 +32,6 @@ export const MultiPullView: React.FC<MultiPullViewProps> = ({
   revealLocked = false,
   onRevealCard,
   onToggleFavorite,
-  onShareCard,
   onPullAgain,
   onBackToStage
 }) => {
@@ -270,7 +268,7 @@ export const MultiPullView: React.FC<MultiPullViewProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <div style={{ display: 'flex', gap: 8 }}>
+              <div className="fg-row" style={{ display: 'flex', gap: 8, ['--g' as string]: '8px' }}>
                 <button
                   type="button"
                   className="icon-pill"
@@ -279,13 +277,6 @@ export const MultiPullView: React.FC<MultiPullViewProps> = ({
                 >
                   <Heart size={13} fill={favSet.has(inspectCard.id) ? 'currentColor' : 'none'} />
                   {favSet.has(inspectCard.id) ? '已收藏' : '收藏'}
-                </button>
-                <button
-                  type="button"
-                  className="icon-pill"
-                  onClick={() => onShareCard(inspectCard)}
-                >
-                  <Share2 size={13} /> 分享码
                 </button>
               </div>
               <button

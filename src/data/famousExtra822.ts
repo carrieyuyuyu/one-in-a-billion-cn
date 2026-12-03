@@ -66,7 +66,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     talentNames: ['过目不忘', '出口成章', '明察秋毫'],
     wish: '眼睛看不见了还有耳朵和嘴巴，非把这几百年列国兴亡的真事儿口述写全！',
     stageWishes: [
-      { ageYears: 18, stageLabel: '太史学徒', wish: '竹简上只写“某年某君死”太干巴了，背后的来龙去脉总得有人记清楚。' },
+      { ageYears: 18, stageLabel: '太史学徒', wish: '竹简上只记干巴巴的年份大事太单薄了，背后的来龙去脉总得有人写清楚。' },
       { ageYears: 38, stageLabel: '秉笔直书', wish: '朝堂上那些人干的荒唐事怕丢人？史官这支笔可不听谁的面子！' },
       { ageYears: 62, stageLabel: '失明述史', wish: '双眼全盲也没啥，把《国语》和《春秋》外传再一字字口授给弟子抄下来。' }
     ],
@@ -82,7 +82,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     year: 617,
     yearText: '约公元617年',
     lifespan: 33,
-    regionId: 'xibei',
+    regionId: 'yungui',
     birthplace: '西藏山南雅砻河谷',
     occupation: '吐蕃赞普·吐蕃王朝建立者',
     rarity: 'SSR',
@@ -90,7 +90,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     talentNames: ['审势布局', '一呼百应', '通译四方'],
     wish: '高原诸部打散太久了，建起雪域自己的文字法度，再请大唐工匠书卷进藏！',
     stageWishes: [
-      { ageYears: 14, stageLabel: '雅砻少主', wish: '内忧外患全盯着我这个十三岁少年，先查清毒杀父王的叛徒再说！' },
+      { ageYears: 14, stageLabel: '雅砻少主', wish: '内忧外患全盯着我这个十三岁少年，我得先把朝中作乱的奸臣查清楚才行！' },
       { ageYears: 20, stageLabel: '创制藏文', wish: '光靠口头传话怎么管万里高原？派吞弥桑布扎赶紧把吐蕃文字造出来！' },
       { ageYears: 25, stageLabel: '迎娶文成', wish: '布达拉山宫殿盖得真稳实，有了大唐的农具医书和丝绸，吐蕃准能兴旺！' }
     ],
@@ -115,7 +115,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     wish: '拿手指在被窝上划来划去都要把字划破了，楷书的筋骨总算摸出点门道！',
     stageWishes: [
       { ageYears: 16, stageLabel: '洛阳问学', wish: '蔡邕先生的笔法秘诀真绝妙，白天练不够，夜里睡着在被面上接着划！' },
-      { ageYears: 48, stageLabel: '镇守关中', wish: '写完这封《贺捷表》送回许昌，关中那几个军阀总算不敢乱动了。' },
+      { ageYears: 48, stageLabel: '镇守关中', wish: '写完这封《贺捷表》送回许昌，关中总算安稳下来，我也能安心练练楷书啦。' },
       { ageYears: 75, stageLabel: '太傅写帖', wish: '老了腿脚不利索，多亏儿子帮着把《宣示表》小楷再临写几遍存稳妥。' }
     ],
     bio: '字元常，颍川长社人，三国曹魏重臣、太傅，与王羲之并称“钟王”。早年镇守关中助曹操稳定后方，书法上打破隶书旧制而确立楷书体势，《宣示表》《荐季直表》历来被奉为楷书鼻祖。',
@@ -199,16 +199,16 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     gender: '男',
     eraId: 'ming',
     eraLabel: '元末明初',
-    year: 1247,
-    yearText: '约公元1247年',
+    year: 1315,
+    yearText: '约公元1315年',
     lifespan: 120,
     regionId: 'dongbei',
     birthplace: '辽宁阜新',
     occupation: '武当道教宗师·太极内家拳鼻祖',
     rarity: 'SSR',
-    attributes: { body: 99, mind: 94, joy: 92, fame: 97, charm: 76, luck: 88 },
+    attributes: { body: 99, mind: 94, joy: 92, fame: 97, charm: 66, luck: 88 },
     talentNames: ['耐性绵长', '身轻如燕', '百折不挠'],
-    wish: '看山雀蛇斗悟出以柔克刚的架子，明朝皇帝派再多使者来找我也不下山！',
+    wish: '看山雀蛇斗悟出这以柔克刚的架子，皇上派再多使者来找，老道我也不下山！',
     stageWishes: [
       { ageYears: 24, stageLabel: '博罗小县令', wish: '当官整天应付公文实在没意思，背上蓑衣斗笠逛名山大川自在得多！' },
       { ageYears: 58, stageLabel: '武当建庵', wish: '这片九宫八观山势真清静，打几套慢吞吞又沾衣发劲的太极拳强身吧。' },
@@ -308,7 +308,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     stageWishes: [
       { ageYears: 24, stageLabel: '港大才子', wish: '写广告歌也能挣钱写得这么好玩，趁年轻赶紧把满脑子狂想全试一遍！' },
       { ageYears: 48, stageLabel: '笑傲江湖曲', wish: '徐克老退我稿子？干脆用最土最老的五音倒写一曲，沧海一声笑！' },
-      { ageYears: 62, stageLabel: '博士答辩', wish: '六十岁读完博士写粤语流行曲变迁论文，人老了照样要闹个痛快！' }
+      { ageYears: 62, stageLabel: '博士答辩', wish: '都这把年纪了我还要把博士读完、写好粤语歌变迁论文，人老了照样要闹个痛快！' }
     ],
     bio: '原名黄湛森，生于广州成长于香港，香港著名词曲作家、广告人与“香港四大才子”之一。创作《上海滩》《沧海一声笑》《男儿当自强》《我的中国心》《狮子山下》等无数传世金曲，将古典文学气韵与香港流行音乐完美融汇。',
     quote: '沧海一声笑，滔滔两岸潮，浮沉随浪记今朝。'
@@ -322,11 +322,11 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     year: 1938,
     yearText: '公元1938年',
     lifespan: 86,
-    regionId: 'gangaotai',
+    regionId: 'bashu',
     birthplace: '四川成都（祖籍湖南衡阳）',
     occupation: '华语言情文学与影视剧传奇作家',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 93, joy: 70, fame: 96, charm: 86, luck: 76 },
+    attributes: { body: 72, mind: 93, joy: 70, fame: 96, charm: 74, luck: 76 },
     talentNames: ['出口成章', '娓娓道来', '百折不挠'],
     wish: '日子再苦，只要灯下把心里这场梦写出来，就还像火花一样亮！',
     stageWishes: [
@@ -350,7 +350,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '香港（祖籍广东珠海）',
     occupation: '新中国首位世界冠军·乒乓球传奇',
     rarity: 'SSR',
-    attributes: { body: 94, mind: 84, joy: 46, fame: 96, charm: 86, luck: 24 },
+    attributes: { body: 94, mind: 84, joy: 46, fame: 96, charm: 74, luck: 24 },
     talentNames: ['身手敏捷', '爆发惊人', '百折不挠'],
     wish: '人生能有几回搏！这一局球拼上全部力气拿下来，给中国人长一回志气！',
     stageWishes: [
@@ -374,7 +374,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '江苏扬州（长居北京）',
     occupation: '世乒赛男单三连冠·“乒乓外交”亲历核心',
     rarity: 'SSR',
-    attributes: { body: 92, mind: 86, joy: 54, fame: 96, charm: 84, luck: 48 },
+    attributes: { body: 92, mind: 86, joy: 54, fame: 96, charm: 72, luck: 48 },
     talentNames: ['爆发惊人', '身手敏捷', '胆大包天'],
     wish: '近台猛抽一个球都不让！大巴车上遇到美国队员，送块织锦交个朋友吧！',
     stageWishes: [
@@ -446,7 +446,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '河南淇县朝歌',
     occupation: '殷商末代君主帝辛·力能倒曳九牛的雄才暴君',
     rarity: 'SSR',
-    attributes: { body: 98, mind: 88, joy: 40, fame: 97, charm: 76, luck: 14 },
+    attributes: { body: 98, mind: 88, joy: 40, fame: 97, charm: 66, luck: 14 },
     talentNames: ['天生神力', '舌灿莲花', '胆大包天'],
     wish: '朝堂上老贵族天天拿祖先吓唬孤，孤偏要拓平东夷，看谁还敢在背后嚼舌根！',
     stageWishes: [
@@ -472,10 +472,10 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     rarity: 'SSR',
     attributes: { body: 58, mind: 95, joy: 36, fame: 97, charm: 46, luck: 32 },
     talentNames: ['察言观色', '筹算心计', '胆大包天'],
-    wish: '牵只梅花鹿上殿试试满朝文武！只要大伙闭着眼喊一声马，这朝堂就全听我的了。',
+    wish: '牵只鹿上殿试试大伙儿的口风，看看满朝文武里究竟还有多少人敢说真话。',
     stageWishes: [
       { ageYears: 18, stageLabel: '宫廷狱吏', wish: '生在卑贱受过刑算什么？把大秦律法背透了、摸准主子脾气照样能往上爬！' },
-      { ageYears: 48, stageLabel: '沙丘密谋', wish: '始皇帝一咽气这大权就空出来啦，拉上李斯改掉遗诏，扶胡亥上去才好拿捏！' },
+      { ageYears: 48, stageLabel: '沙丘密谋', wish: '眼下朝局瞬息万变，我得赶紧跟李斯商量稳住局面才行。' },
       { ageYears: 50, stageLabel: '指鹿为马', wish: '连是鹿是马大伙都不敢跟我争了……可外头陈胜项羽闹得这么凶，怎么压得住？' }
     ],
     bio: '秦朝知名权宦与政治阴谋家，通晓秦律书法，早年深得秦始皇信任并教授公子胡亥法律。秦始皇崩于沙丘后联手李斯伪造遗诏立胡亥为二世，后杀李斯与二世专擅朝政、上演“指鹿为马”，终被子婴设计诛杀。',
@@ -494,9 +494,9 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '河北巨鹿',
     occupation: '太平道创始人·黄巾起义大贤良师',
     rarity: 'SSR',
-    attributes: { body: 60, mind: 90, joy: 40, fame: 97, charm: 84, luck: 24 },
+    attributes: { body: 60, mind: 90, joy: 40, fame: 97, charm: 72, luck: 24 },
     talentNames: ['一呼百应', '辨草识药', '舌灿莲花'],
-    wish: '苍天已死，黄天当立！穷苦百姓实在活不下去了，系上黄巾一块儿掀翻这世道！',
+    wish: '连年大旱又闹瘟疫，乡亲们实在太苦了，真盼着大家能抱成团熬过这道坎！',
     stageWishes: [
       { ageYears: 24, stageLabel: '巨鹿落第生', wish: '科举察举全被门阀霸占了，背个药箱走村串巷给乡亲们治病倒挺实在。' },
       { ageYears: 38, stageLabel: '传道九州', wish: '三十六方几十万穷苦弟兄都认我做大贤良师，只要时辰一到立刻各地响应！' },
@@ -518,7 +518,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '湖北仙桃沔阳',
     occupation: '大汉政权皇帝·元末群雄劲敌',
     rarity: 'SSR',
-    attributes: { body: 92, mind: 90, joy: 46, fame: 95, charm: 78, luck: 26 },
+    attributes: { body: 92, mind: 90, joy: 46, fame: 95, charm: 68, luck: 26 },
     talentNames: ['胆大包天', '一呼百应', '识风认水'],
     wish: '渔夫出身又怎样？几十万水师巨舰顺长江压过去，先拿下应天再争天下！',
     stageWishes: [

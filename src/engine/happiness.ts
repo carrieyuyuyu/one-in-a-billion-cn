@@ -121,8 +121,11 @@ export function generateHappiness(context: HappinessContext): HappinessState {
 export function famousHappiness(id: number, age: number, def: FamousPersonDef): HappinessState {
   const years = age / 12;
   const stages = def.stageWishes?.filter((w) => w.happiness !== undefined) ?? [];
-  // 没有阶段资料时，仅将旧幸福设定作为温和的性情先验，不能把晚年结局套到一生。
-  let target = mix(62, 50 + 0.35 * limit(def.attributes.joy), smooth((years - 12) / 8));
+  // 没有阶段资料时，幼年保持温和底色，成年后充分体现历史人物真实的人生境遇差异。
+  const rawJoy = limit(def.attributes.joy);
+  const childJoy = 46 + 0.24 * rawJoy;
+  const adultJoy = 14 + 0.78 * rawJoy;
+  let target = mix(childJoy, adultJoy, smooth((years - 10) / 10));
   let note = '根据人物档案与当时人生阶段作游戏设定，不代表真实心理测量。';
   let previous = { ageYears: 0, happiness: 62, moodNote: note };
   for (const stage of stages) {

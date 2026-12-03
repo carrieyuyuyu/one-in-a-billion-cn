@@ -97,7 +97,7 @@ export const LevelBar: React.FC<LevelBarProps> = ({
                 <X size={18} />
               </button>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="fg-col" style={{ display: 'flex', flexDirection: 'column', gap: 10, ['--g' as string]: '10px' }}>
               {RARITY_ORDER.map((r) => {
                 const meta = RARITY_META[r];
                 const val = odds[r];

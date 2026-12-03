@@ -503,7 +503,7 @@ export const ELDER_WISHES: WishEntry[] = [
   { text: '退休金按时到账，天气好就约老伙伴出去转转，晚年图的就是个自在。', stages: ['elder'], minYear: 1985 },
   { text: '盼着老伴身子硬朗，咱俩每天一起买买菜、散散步，安安稳稳陪着过日子。', stages: ['elder'], minYear: 1950 },
   { text: '阳台上那几盆君子兰终于抽箭开花啦，拍张照片发到家族群给大家瞧瞧！', stages: ['elder'], minYear: 2014 },
-  { text: '早上逛完早市买两根现炸油条，下午去社区活动室和老友杀两盘象棋。', stages: ['elder'], minYear: 1980 },
+  { text: '早上逛完早市买两根现炸油条，下午去社区活动室和老友下两盘象棋。', stages: ['elder'], minYear: 1980 },
   { text: '报名了老年大学书法班和合唱团，活到老学到老，日子越过越有精神头！', stages: ['elder'], minYear: 2005 },
   { text: '小孙子放假回来吃饭，提前炖了一大锅红烧肉，看他吃得香比啥都开心。', stages: ['elder'], minYear: 1960 }
 ];

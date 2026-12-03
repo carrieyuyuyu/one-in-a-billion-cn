@@ -26,11 +26,12 @@ export const PACK_STYLES: Record<PackId, PackStyle> = {
   rare: { strip: '#f2cf3a', stripInk: '#1c1714', tiers: [1, 2, 3, 4], seal: '稀有' },
   famous: { strip: '#d7261e', stripInk: '#fbe3dc', tiers: [1, 2, 3, 4], seal: '名人' },
   gold: { strip: '#c99a3c', stripInk: '#17130f', tiers: [3, 4], seal: '鎏金' },
-  prehistoric: { strip: '#8b3a22', stripInk: '#f4e3c1', tiers: [0, 1, 2, 3, 4], seal: '遠古' }
+  prehistoric: { strip: '#8b3a22', stripInk: '#f4e3c1', tiers: [0, 1, 2, 3, 4], seal: '遠古' },
+  namesake: { strip: '#b9475b', stripInk: '#f6e3cf', tiers: [0, 1, 2], seal: '同名' }
 };
 
 export const PACK_ART_FONTS = [`900 64px "Noto Serif SC"`, `700 16px "Noto Sans SC"`, `700 12px "JetBrains Mono"`];
-export const PACK_ART_GLYPHS = '基础稀有名人黄金远古包張张百億分之一華礎遠';
+export const PACK_ART_GLYPHS = '基础稀有名人黄金远古同名之缘包張张百億分之一華礎遠緣';
 
 const SERIF = '"Noto Serif SC", "Songti SC", "STSong", serif';
 const SANS = '"Noto Sans SC", "PingFang SC", sans-serif';
@@ -734,6 +735,82 @@ function paintPrehistoric(ctx: Ctx) {
   }
 }
 
+/** 同名 —— 胭脂色块 × 一轮明月 × 隔水相望的两人，一根红线相连（千里共此名） */
+function paintNamesake(ctx: Ctx) {
+  const ROUGE = '#b9475b';
+  const ROUGE_DEEP = '#7c2336';
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(0, 76, PACK_W, 472);
+  // 上半胭脂色块
+  ctx.fillStyle = ROUGE;
+  ctx.fillRect(0, 76, PACK_W, 250);
+  ctx.strokeStyle = 'rgba(28,23,20,0.14)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, 326);
+  ctx.lineTo(PACK_W, 326);
+  ctx.stroke();
+  // 明月（套色错位）
+  misprint(ctx, ROUGE_DEEP, [-4, 3], () => {
+    ctx.beginPath();
+    ctx.arc(236, 188, 76, 0, Math.PI * 2);
+    ctx.fill();
+  }, 0.45);
+  ctx.fillStyle = '#f6e3cf';
+  ctx.beginPath();
+  ctx.arc(236, 188, 76, 0, Math.PI * 2);
+  ctx.fill();
+  // 月中一枝桂花
+  ctx.strokeStyle = 'rgba(185,71,91,0.55)';
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(184, 238);
+  ctx.quadraticCurveTo(222, 214, 270, 150);
+  ctx.moveTo(232, 202);
+  ctx.quadraticCurveTo(252, 204, 268, 196);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(214,150,60,0.75)';
+  for (const [px, py] of [[270, 150], [262, 166], [268, 196], [248, 190], [212, 222], [228, 210]]) {
+    ctx.beginPath();
+    ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // 双燕同飞
+  ctx.strokeStyle = PAPER;
+  ctx.fillStyle = PAPER;
+  swallow(ctx, 352, 120, 0.5, -0.35);
+  swallow(ctx, 376, 150, 0.42, -0.25);
+  // 江水
+  ctx.fillStyle = '#9fc6c4';
+  ctx.fillRect(0, 326, PACK_W, 222);
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+  ctx.lineWidth = 1.6;
+  for (let k = 0; k < 9; k++) {
+    const y = 344 + k * 22;
+    const x = 150 + ((k * 37) % 70);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + 18, y - 6, x + 36, y);
+    ctx.quadraticCurveTo(x + 54, y + 6, x + 72, y);
+    ctx.stroke();
+  }
+  // 两岸山崖：左青绿、右黛蓝
+  mountain(ctx, 548, [[0, 300], [30, 262], [62, 284], [104, 248], [150, 300], [176, 380], [188, 548]], 0, 188, '#1f5e57', 'rgba(200,240,220,0.4)', 41);
+  mountain(ctx, 548, [[230, 548], [242, 380], [272, 296], [312, 246], [350, 276], [386, 236], [416, 270]], 230, 416, '#2d56a5', 'rgba(220,232,255,0.5)', 53);
+  pine(ctx, 62, 296, 0.6);
+  pavilion(ctx, 372, 232, 0.5);
+  // 隔水相望的两人，红线相连
+  figure(ctx, 132, 268, INK);
+  figure(ctx, 290, 268, INK);
+  ctx.strokeStyle = VERMILION;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(134, 262);
+  ctx.bezierCurveTo(176, 318, 246, 318, 288, 262);
+  ctx.stroke();
+}
+
 // ==================== 背面 ====================
 
 function paintBack(ctx: Ctx, st: PackStyle) {
@@ -765,7 +842,8 @@ const PAINTERS: Record<PackId, (ctx: Ctx) => void> = {
   rare: paintRare,
   famous: paintFamous,
   gold: paintGold,
-  prehistoric: paintPrehistoric
+  prehistoric: paintPrehistoric,
+  namesake: paintNamesake
 };
 
 export function paintPackArt(pack: PackDef, isBack: boolean): HTMLCanvasElement {

@@ -1,5 +1,5 @@
 // 抽样检查：各档位抽卡耗时、结果档位是否正确、属性/分数范围
-import { drawCard, getRarityOdds, levelWeights, loadCard, encodeCardCode, decodeCardCode } from '../src/engine/generator';
+import { drawCard, getRarityOdds, levelWeights, loadCard } from '../src/engine/generator';
 import { drawSnapshotOfTier, famousStageList } from '../src/engine/universe';
 
 const owned = new Set<string>();
@@ -33,6 +33,6 @@ for (const p of ['rare', 'famous', 'gold', 'prehistoric'] as const) {
 for (let i = 0; i < 6; i++) {
   const c = drawCard('standard', 1, owned);
   const back = loadCard(c.id)!;
-  const code = encodeCardCode(c);
-  console.log(c.rarity, c.score, c.name, c.gender, c.yearText, c.birthMonth + '月', c.birthplace, c.eraLabel, c.occupation, c.ageText, '剩', c.remainingText, '寿', c.totalLifeText, c.lifeRarity, JSON.stringify(c.attributes), c.talents.map(t => t.name + t.rarity).join(','), '|', c.eraNote, '|', code, decodeCardCode(code) === c.id, back.score === c.score);
+
+  console.log(c.rarity, c.score, c.name, c.gender, c.yearText, c.birthMonth + '月', c.birthplace, c.eraLabel, c.occupation, c.ageText, '剩', c.remainingText, '寿', c.totalLifeText, c.lifeRarity, JSON.stringify(c.attributes), c.talents.map(t => t.name + t.rarity).join(','), '|', c.eraNote, back.score === c.score);
 }

@@ -36,7 +36,22 @@ export { randomFor } from './rng';
 // ==================== 基本常量 ====================
 
 export const TOTAL = 10_000_000_000;
-const TOTAL_BIG = BigInt(TOTAL);
+
+/**
+ * 精确模运算（不依赖 BigInt，兼容 Chrome 61 / Android 8.1 WebView）。
+ * a < m < 2^36、0 ≤ b < 2^53 时按 16 位分块做 Horner，中间值 < 2^53，结果与 BigInt 完全一致。
+ */
+function mulMod(a: number, b: number, m: number): number {
+  const digits: number[] = [];
+  while (b > 0) {
+    digits.push(b % 65536);
+    b = Math.floor(b / 65536);
+  }
+  let r = 0;
+  for (let i = digits.length - 1; i >= 0; i--) r = (r * 65536 + a * digits[i]) % m;
+  return r;
+}
+const modTotal = (x: number) => ((x % TOTAL) + TOTAL) % TOTAL;
 export const PRESENT_YEAR = 2026;
 export const PRESENT_MONTH = PRESENT_YEAR * 12 + 11; // 2026 年 12 月
 
@@ -127,35 +142,35 @@ export const tierForX = (x: number): number => {
 // ==================== 名次置换：每个名次恰好对应一个人 ====================
 
 interface RankSource {
-  multiplier: bigint;
-  offset: bigint;
-  inverse: bigint;
+  multiplier: number;
+  offset: number;
+  inverse: number;
 }
 
-function inverseMod(value: bigint): bigint {
-  let [r0, r1] = [TOTAL_BIG, value % TOTAL_BIG];
-  let [t0, t1] = [0n, 1n];
+function inverseMod(value: number): number {
+  let [r0, r1] = [TOTAL, value % TOTAL];
+  let [t0, t1] = [0, 1];
   while (r1) {
-    const q = r0 / r1;
+    const q = Math.floor(r0 / r1);
     [r0, r1] = [r1, r0 - q * r1];
     [t0, t1] = [t1, t0 - q * t1];
   }
-  return ((t0 % TOTAL_BIG) + TOTAL_BIG) % TOTAL_BIG;
+  return modTotal(t0);
 }
 
 function makeSource(seed: number, salt: number): RankSource {
   const rng = randomFor(seed, salt);
   let m = 2 * Math.floor(rng() * (TOTAL / 2)) + 1;
   if (m % 5 === 0) m += 2; // 与 10^10 互素
-  const multiplier = BigInt(m);
-  return { multiplier, offset: BigInt(Math.floor(rng() * TOTAL)), inverse: inverseMod(multiplier) };
+  const multiplier = m;
+  return { multiplier, offset: Math.floor(rng() * TOTAL), inverse: inverseMod(multiplier) };
 }
 
-const rankOf = (s: RankSource, index: bigint) =>
-  Number((s.multiplier * index + s.offset) % TOTAL_BIG) + 1;
+const rankOf = (s: RankSource, index: number) =>
+  ((mulMod(s.multiplier, index, TOTAL) + s.offset) % TOTAL) + 1;
 /** 反查：在该项排第 rank 名的是哪个编号 */
 const idForRank = (s: RankSource, rank: number) =>
-  Number((((BigInt(rank - 1) - s.offset) % TOTAL_BIG + TOTAL_BIG) % TOTAL_BIG * s.inverse) % TOTAL_BIG) + 1;
+  mulMod(modTotal(rank - 1 - s.offset), s.inverse, TOTAL) + 1;
 
 const ATTR_SOURCES = ATTR_KEYS.map((_, i) => makeSource(18769 + i * 821, 0x6b55193d));
 const TALENT_SOURCES = TALENTS.map((t) => makeSource(hashString(t.id) % 1_000_000_007, 0xbb67ae85));
@@ -462,8 +477,8 @@ export function legacyNameForPerson(id: number): PersonName {
 
 // ==================== 天才块：固定一批人天生 SR / SSR / UR ====================
 
-const GIFT_MULT = 2654435761n;
-const GIFT_OFFSET = 7919n;
+const GIFT_MULT = 2654435761;
+const GIFT_OFFSET = 7919;
 const GIFT_INVERSE = inverseMod(GIFT_MULT);
 /** [档位, 起始槽位, 人数]：200 个 UR、3 万 SSR、200 万 SR、2000 万 R */
 const GIFT_BLOCKS: Array<[number, number, number]> = [
@@ -472,9 +487,9 @@ const GIFT_BLOCKS: Array<[number, number, number]> = [
   [2, 30_200, 2_000_000],
   [1, 2_030_200, 20_000_000]
 ];
-const giftSlotOf = (id: number) => Number((GIFT_MULT * BigInt(id - 1) + GIFT_OFFSET) % TOTAL_BIG);
+const giftSlotOf = (id: number) => (mulMod(GIFT_MULT, id - 1, TOTAL) + GIFT_OFFSET) % TOTAL;
 const idForGiftSlot = (slot: number) =>
-  Number((((BigInt(slot) - GIFT_OFFSET) % TOTAL_BIG + TOTAL_BIG) % TOTAL_BIG * GIFT_INVERSE) % TOTAL_BIG) + 1;
+  mulMod(modTotal(slot - GIFT_OFFSET), GIFT_INVERSE, TOTAL) + 1;
 
 export function giftTierOf(id: number): number {
   if (id > TOTAL) return 0;
@@ -495,7 +510,7 @@ interface RawRanks {
 }
 
 function naturalRanks(id: number): RawRanks {
-  const index = BigInt(id - 1);
+  const index = id - 1;
   return {
     attrs: ATTR_SOURCES.map((s) => rankOf(s, index)),
     talents: TALENT_SOURCES.map((s) => rankOf(s, index))
@@ -877,9 +892,17 @@ function core(identity: Identity, age: number, raw?: RawRanks, legacy = false): 
 // ==================== 名人：稀有度随人生阶段变化 ====================
 
 function famousStages(identity: Identity): number[] {
-  const lifeYears = identity.life / 12;
-  const rise = 12 * Math.max(16, Math.min(30, Math.round(lifeYears * 0.45)));
-  return [0, Math.min(168, identity.life - 2), Math.min(rise, identity.life - 1), identity.life];
+  const life = identity.life;
+  const lifeYears = life / 12;
+  if (lifeYears <= 20) {
+    // 早逝英才（如夏完淳、霍去病）按寿命比例切分，确保能进入自身标定的巅峰稀有度
+    const child = Math.max(12, Math.round(life * 0.35));
+    const rise = Math.max(child + 12, Math.round(life * 0.65));
+    return [0, Math.min(child, life - 2), Math.min(rise, life - 1), life];
+  }
+  const child = Math.min(14 * 12, Math.max(12, Math.round(life * 0.35)));
+  const rise = Math.max(child + 12, Math.min(30 * 12, 12 * Math.max(16, Math.round(lifeYears * 0.45))));
+  return [0, Math.min(child, life - 2), Math.min(rise, life - 1), life];
 }
 export function famousStageIndex(identity: Identity, age: number): 0 | 1 | 2 {
   const [, child, rise] = famousStages(identity);
@@ -899,36 +922,122 @@ function famousStageTier(identity: Identity, age: number): number {
   return target;
 }
 
+function smoothStep(t: number): number {
+  const x = clamp(t, 0, 1);
+  return x * x * (3 - 2 * x);
+}
+
+/** 连续分直接换算名次，避免先取整再查表导致大量名人并列同一名次 */
+function rankForContinuousScore(score: number): number {
+  if (score < 99) return rankForPercentile(clamp(score + 0.25, 0.01, 98.99));
+  return Math.max(1, Math.floor(R_CUT * 10 ** ((99 - score) / 10)));
+}
+
+/** 名人非名气属性连续映射：消除 93->94 断崖，并让 97~100 达到 SSR/UR 级别 */
+function mapFamousAttrScore(raw: number, isUr: boolean, jitter: number): number {
+  const s = clamp(raw, 1, 100);
+  let mapped: number;
+  if (s <= 80) {
+    mapped = s;
+  } else if (s <= 90) {
+    mapped = 80 + (s - 80) * 1.8;
+  } else {
+    mapped = 98 + (s - 90) ** 1.25 * 3.85 + (isUr && s >= 98 ? 3 : 0);
+  }
+  return clamp(mapped + jitter, 1, 178.5);
+}
+
 function famousCore(identity: Identity, age: number, legacy = false): Core {
   const def = identity.famous!;
   const tier = famousStageTier(identity, age);
   const target = famousTarget(def);
+  const st = famousStageIndex(identity, age);
+  const isUr = target === 4;
+  const [, childBound, riseBound] = famousStages(identity);
   const ageYears = age / 12;
   const year = identity.birthYear + Math.floor((identity.month + age) / 12);
-  const child = ageYears < 14;
-  const attrs = ATTR_KEYS.map((key) => {
+  const attrs = ATTR_KEYS.map((key, axisIdx) => {
     const s = def.attributes[key];
-    let score: number;
+    const u = randomFor(identity.id, 0x42a1 + axisIdx * 131)();
+    const jitter = (u - 0.5) * 4.2;
+    let continuousScore: number;
     if (key === 'fame') {
-      if (child) score = Math.round(5 + ageYears * 1.2);
-      else if (tier < target) score = target === 4 ? 114 : 102;
-      else score = target === 4 ? Math.min(178, 156 + Math.max(0, s - 90) * 2.2) : Math.min(162, 140 + Math.max(0, s - 90) * 2.2);
+      if (st === 0) {
+        continuousScore = clamp(4 + ageYears * 1.4 + u * 6, 3, 32);
+      } else if (st === 1) {
+        const progress = smoothStep((age - childBound) / Math.max(12, riseBound - childBound));
+        const lo = isUr ? 110 : 100;
+        const hi = isUr ? 132 : 118;
+        continuousScore = lo + (hi - lo) * progress + Math.max(0, s - 92) * 0.8 + (u - 0.5) * 5;
+      } else {
+        const base = isUr
+          ? 159 + Math.max(0, s - 94) * 2.8
+          : 139 + Math.max(0, s - 91) * 2.4;
+        continuousScore = clamp(base + (u - 0.5) * 3.6, isUr ? 159 : 139, 178.9);
+      }
     } else {
-      score = s >= 94 ? Math.round(99 + (s - 93) * 5.5) : s;
-      if (child && (key === 'body' || key === 'mind')) score = Math.round(Math.min(score, 82) * (0.35 + 0.55 * (ageYears / 14)));
+      continuousScore = mapFamousAttrScore(s, isUr, jitter);
+      if (key === 'body') {
+        if (ageYears < 18) {
+          const factor = 0.34 + 0.66 * smoothStep(ageYears / 18);
+          continuousScore = Math.min(continuousScore, 88) * factor + Math.max(0, continuousScore - 88) * factor * 0.4;
+        } else if (ageYears > 60) {
+          const decay = Math.min(0.28, (ageYears - 60) * 0.0075);
+          continuousScore = Math.max(20, continuousScore * (1 - decay));
+        }
+      } else if (key === 'mind') {
+        if (ageYears < 16) {
+          const factor = 0.42 + 0.58 * smoothStep(ageYears / 16);
+          continuousScore = Math.min(continuousScore, 96) * factor + Math.max(0, continuousScore - 96) * factor * 0.35;
+        }
+      }
     }
-    return toAttr(rankForScore(score));
+    return toAttr(rankForContinuousScore(continuousScore));
   });
   const happiness = legacy ? undefined : famousHappiness(identity.id, age, def);
   if (happiness) {
     const rank = happinessRank(happiness.value);
     attrs[2] = { score: happiness.score, rank, tier: tierForRank(rank) };
   }
-  const shownTier = Math.max(1, tier);
+  // 天赋排名：按主次正序递增（第 1 核心天赋排名最靠前），结合人物最终地位、人生阶段与个体微扰，避免撞车与倒序
+  let prevRank = 0;
   const tags: TagValue[] = def.talentNames.flatMap((name, k) => {
     const i = TALENTS.findIndex((t) => t.id === TALENT_BY_NAME[name]?.id);
     if (i < 0) return [];
-    const rank = Math.max(1, Math.floor(TIER_THRESHOLDS[shownTier] * (0.3 - k * 0.02)));
+    const tDef = TALENTS[i];
+    const u = randomFor(identity.id, 0x71c3 + k * 97)();
+    // 根据天赋关联属性（智力/体质）对顶尖宗师再给一定倾斜
+    const domRaw = tDef.group === 'body' ? def.attributes.body : def.attributes.mind;
+    const masteryFactor = domRaw >= 99 ? 0.45 : domRaw >= 97 ? 0.72 : 1.0;
+
+    // [lo, hi] 为该人生阶段、该稀有度、该顺位下的名次区间（严格正序）
+    let lo: number;
+    let hi: number;
+    if (st === 2) {
+      if (isUr) {
+        [lo, hi] = k === 0 ? [1, 22] : k === 1 ? [18, 90] : [65, 420];
+      } else {
+        [lo, hi] = k === 0 ? [35, 420] : k === 1 ? [320, 2200] : [1600, 8200];
+      }
+    } else if (st === 1) {
+      if (isUr) {
+        [lo, hi] = k === 0 ? [35, 320] : k === 1 ? [280, 1800] : [1200, 6800];
+      } else {
+        [lo, hi] = k === 0 ? [550, 5200] : k === 1 ? [3800, 24000] : [18000, 95000];
+      }
+    } else {
+      if (isUr) {
+        [lo, hi] = k === 0 ? [1200, 15000] : k === 1 ? [12000, 85000] : [60000, 280000];
+      } else {
+        [lo, hi] = k === 0 ? [15000, 140000] : k === 1 ? [95000, 480000] : [320000, 950000];
+      }
+    }
+    const adjLo = Math.max(1, Math.round(lo * (k === 0 ? masteryFactor : 1)));
+    const adjHi = Math.max(adjLo + 2, Math.round(hi * (k === 0 ? masteryFactor : 1)));
+    // 对数均匀采样，使排名分布自然
+    let rank = Math.round(Math.exp(Math.log(adjLo) + u * (Math.log(adjHi) - Math.log(adjLo))));
+    if (rank <= prevRank) rank = prevRank + Math.max(1, Math.round(prevRank * (0.18 + u * 0.25)));
+    prevRank = rank;
     return [{ i, rank, tier: tierForRank(rank) }];
   });
   const u = randomFor(identity.id, 0x3c6ef372 + tier)();
@@ -1186,3 +1295,104 @@ export function drawSnapshotOfTier(tier: number, owned: Set<string>, filter?: Dr
 
 export const exceededPercent = (rank: number) => percentileOfRank(rank).toFixed(rank <= R_CUT ? 6 : 2);
 export const TALENT_LIST = TALENTS;
+
+// ==================== 同名之缘 ====================
+
+/** 同名卡多半是玩家拿自己的名字在抽，所以只挑一生活过 50 岁的人，不让「自己」早早夭折 */
+export const NAMESAKE_MIN_LIFE = 50 * 12;
+
+const normName = (s: string) => s.normalize('NFKC').replace(/（[^）]*）/g, '').replace(/[\s·•・.\-]/g, '').toLowerCase();
+let famousByName: Map<string, number> | null = null;
+/** 与输入名字完全相同的历史名人编号（没有则为 undefined） */
+export function famousIdByName(name: string): number | undefined {
+  if (!famousByName) {
+    famousByName = new Map();
+    for (const [id, def] of FAMOUS_BY_ID) {
+      const key = normName(def.name);
+      if (key && !famousByName.has(key)) famousByName.set(key, id);
+    }
+  }
+  return famousByName.get(normName(name));
+}
+
+/** 名人本人：随机一个还没拥有的人生切片 */
+export function drawFamousNamesake(id: number, owned: Set<string>): Snapshot | null {
+  const identity = identityOf(id);
+  for (let n = 0; n < 12; n++) {
+    const snap = snapshot(id, randInt(0, identity.maxAge));
+    if (!owned.has(personKey(id, snap.age))) return snap;
+  }
+  return null;
+}
+
+/** 卡上最拔尖的单项（六维属性或天赋）的档位 */
+function standoutTier(snap: Snapshot): number {
+  let best = 0;
+  for (const a of snap.attrs) best = Math.max(best, a.tier);
+  for (const t of snap.tags) best = Math.max(best, t.tier);
+  return best;
+}
+
+/**
+ * 同名之人不早逝：一律活过 NAMESAKE_MIN_LIFE（50 岁）。史前没有姓名，不出同名之人。
+ * 各朝代长寿比例差别很大，直接在全体里筛会偏向近现代，所以先选朝代、再在朝代内筛。
+ * 选朝代用人口权重的平方根：人口多的朝代仍然多一些，但古代各朝出场比普通卡包更多。
+ */
+const NAMESAKE_ERAS = ERAS.map((_, i) => i).filter((i) => ERAS[i].id !== 'prehistoric');
+const NAMESAKE_ERA_WEIGHT = ERAS.map((e) => Math.sqrt(e.weight));
+/** 有这个比例的同名卡强制带一项拔尖单项；其余的随缘（自然也常有） */
+const NAMESAKE_STANDOUT_CHANCE = 0.6;
+
+/** 按压平后的人口权重选一个朝代 */
+function pickNamesakeEra(): number {
+  const total = NAMESAKE_ERAS.reduce((s, i) => s + NAMESAKE_ERA_WEIGHT[i], 0);
+  let u = secureRandom() * total;
+  for (const i of NAMESAKE_ERAS) if ((u -= NAMESAKE_ERA_WEIGHT[i]) < 0) return i;
+  return NAMESAKE_ERAS[NAMESAKE_ERAS.length - 1];
+}
+
+/** 在指定朝代里找一个 t 档、长寿、有拔尖单项的人；找不到返回 null */
+function namesakeInEra(era: number, t: number, owned: Set<string>, gender: '男' | '女' | null, standout: boolean): Snapshot | null {
+  const [lo, hi] = eraIdRange(era);
+  const limit = t === 0 ? 12000 : 6000;
+  for (let n = 0, checked = 0; n < 2_000_000 && checked < limit; n++) {
+    const id = t === 0 ? randInt(lo, hi) : randomGiftId(t, secureRandom());
+    if (t > 0 && eraIndexOfId(id) !== era) continue;
+    checked++;
+    const identity = identityOf(id);
+    if (identity.life < NAMESAKE_MIN_LIFE || (gender && identity.gender !== gender)) continue;
+    const minA = t === 0 ? 0 : Math.min(15 * 12, identity.maxAge);
+    const ages = t === 0 ? [randInt(0, identity.maxAge)] : Array.from({ length: 4 }, () => randInt(minA, identity.maxAge));
+    for (const age of ages) {
+      const snap = snapshot(id, age);
+      if (snap.tier === t && (!standout || standoutTier(snap) > t) && !owned.has(personKey(id, snap.age))) return snap;
+    }
+  }
+  return null;
+}
+
+/**
+ * 同名之缘：从普通人里找一个指定档位、活过 50 岁、可选指定性别的人，卡面随后换成玩家输入的名字。
+ * SSR / UR 只留给真实历史名人，所以普通同名人最高到 SR。
+ * 同名之人多半有一项特别拔尖（NAMESAKE_STANDOUT_CHANCE）：至少一项属性或天赋比整张卡高一档（N 卡有 R 级单项，R 卡有 SR 级，SR 卡有 SSR 级以上）。
+ * 先选朝代；该朝代凑不出这一档就换个朝代再试，仍不行才逐档下调。
+ */
+export function drawNamesakeSnapshot(tier: number, owned: Set<string>, gender: '男' | '女' | null): Snapshot {
+  const standout = secureRandom() < NAMESAKE_STANDOUT_CHANCE;
+  for (let t = Math.min(2, tier); t >= 0; t--) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const snap = namesakeInEra(pickNamesakeEra(), t, owned, gender, standout);
+      if (snap) return snap;
+    }
+  }
+  // 理论上到不了这里：放宽档位，只保留长寿与性别条件
+  for (let n = 0; n < 20000; n++) {
+    const id = randInt(1, TOTAL);
+    const identity = identityOf(id);
+    if (identity.life < NAMESAKE_MIN_LIFE || (gender && identity.gender !== gender)) continue;
+    const snap = snapshot(id, randInt(0, identity.maxAge));
+    if (snap.tier <= 2 && !owned.has(personKey(id, snap.age))) return snap;
+  }
+  const id = randInt(1, TOTAL);
+  return snapshot(id, randInt(0, identityOf(id).maxAge));
+}

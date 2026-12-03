@@ -108,6 +108,10 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
         <div className="rays" aria-hidden="true" />
       )}
       <div className="aura" aria-hidden="true" />
+      {/* 发光层留在二维背景中，避免模糊层参与卡体的 3D 深度合成。 */}
+      {(card.rarity === 'SSR' || card.rarity === 'UR') && (
+        <div className="card-gold-rim" aria-hidden="true" />
+      )}
 
       <div
         className={`card rarity-frame ${card.rarity} ${card.isFoil ? 'foil-card' : ''} ${animateReveal && !ceremonial ? 'reveal' : ''} ${phase !== 'shown' ? phase : ''} ${foilState} ${tilting ? 'tilting' : ''} ${resting ? 'rest' : ''}`}
@@ -122,18 +126,9 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
         onPointerLeave={handlePointerLeave}
       >
         <div className="card-body">
-          {[1, 2, 3, 4, 5, 6, 7, 8].map((layer) => (
-            <span
-              key={layer}
-              className="edge"
-              style={{ '--z': `-${layer}px` } as React.CSSProperties}
-              aria-hidden="true"
-            />
-          ))}
+          {/* 用二维侧边表现厚度，整张卡一起翻转，避免多个近距离 3D 面穿插。 */}
+          <span className="edge" aria-hidden="true" />
 
-          {(card.rarity === 'SSR' || card.rarity === 'UR') && (
-            <div className="card-gold-rim" aria-hidden="true" />
-          )}
           {phase !== 'shown' && (
             <div className="card-back-face" aria-hidden="true">
               <div className="cbf-moon">
@@ -156,7 +151,7 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
             <div className="record-content">
               <div className="name-row">
                 <span className={`rarity-chip ${card.rarity}`}>{card.rarity}</span>
-                <h2 className="card-person-name" title={card.nameKind === 'prehistoric' ? '史前游戏化代称，不代表考古发现的真实姓名' : card.nameKind === 'byname' ? '按时代与地域生成的游戏化称呼' : undefined}>{cleanName}</h2>
+                <h2 className="card-person-name" title={card.namesake ? undefined : card.nameKind === 'prehistoric' ? '史前游戏化代称，不代表考古发现的真实姓名' : card.nameKind === 'byname' ? '按时代与地域生成的游戏化称呼' : undefined}>{cleanName}</h2>
                 <button
                   type="button"
                   className="card-score"
@@ -167,8 +162,13 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
                 </button>
               </div>
 
-              {(famousStageTag || isHometown || card.bio) && (
+              {(famousStageTag || isHometown || card.bio || card.namesake) && (
                 <div className="card-badge-row">
+                  {card.namesake && (
+                    <span className="namesake-chip" title="历史上和你同名同姓的人">
+                      同名
+                    </span>
+                  )}
                   {famousStageTag && (
                     <span className={`stage-chip stage-${card.famousStage}`} title="历史名人人生阶段">
                       {famousStageTag}

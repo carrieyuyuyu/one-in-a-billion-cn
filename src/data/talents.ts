@@ -349,6 +349,14 @@ export const TALENTS: TalentDef[] = [
     name: '耐性绵长',
     desc: '能日复一日做最枯燥的活计而不厌烦。',
     domain: '农事、修补、教书'
+  },
+  {
+    id: 'teaching',
+    group: 'mind',
+    name: '传道授业',
+    desc: '能把深奥道理讲得深入浅出，善于因材施教、点拨后学。',
+    domain: '教书、讲学、育人',
+    minYear: -1200
   }
 ];
 

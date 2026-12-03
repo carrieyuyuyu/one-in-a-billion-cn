@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
-  Gift,
   Heart,
   Home,
-  Share2,
   Sparkles,
   Store,
   Trophy,
@@ -14,7 +12,6 @@ import {
 } from 'lucide-react';
 import { BinderView } from './components/BinderView';
 import { Ceremony, CeremonyEvent, REVEAL_DONE, REVEAL_PRESENT } from './components/Ceremony';
-import { GiftModal } from './components/GiftModal';
 import { InkCanvas } from './components/InkCanvas';
 import { ChestRewardSummary, LevelBar } from './components/LevelBar';
 import { LevelUpModal } from './components/LevelUpModal';
@@ -31,16 +28,19 @@ import {
   RARITY_META,
   drawCard,
   drawCardOfTier,
+  drawNamesakeCard,
   fuseFamousToStage,
   fuseToRarity,
   restoreCollectedCard,
-  collectedCardMeta,
+  collectedCardMetaOf,
   tierIndex,
   xpForLevel
 } from './engine/generator';
 import {
+  loadNamesakePref,
   loadSave,
   refreshMarketIfNeeded,
+  saveNamesakePref,
   rollChestReward,
   saveGame
 } from './engine/storage';
@@ -82,8 +82,6 @@ export function App() {
 
   const [revealedCard, setRevealedCard] = useState<PersonCard | null>(null);
   const [multiRevealed, setMultiRevealed] = useState<{ cards: PersonCard[]; packId: PackId } | null>(null);
-  const [shareTarget, setShareTarget] = useState<PersonCard | null>(null);
-  const [giftModalOpen, setGiftModalOpen] = useState(false);
   const [lastChestReward, setLastChestReward] = useState<ChestRewardSummary | null>(null);
   const [fuseResult, setFuseResult] = useState<{ cards: PersonCard[]; title: string; subtitle?: string } | null>(null);
   const [fuseInspectCard, setFuseInspectCard] = useState<PersonCard | null>(null);
@@ -98,6 +96,10 @@ export function App() {
   const pendingRef = useRef<Partial<Record<PackId, PersonCard>>>({});
   const pendingMultiRef = useRef<{ packId: PackId; count: number; cards: PersonCard[] } | null>(null);
   const lockTimerRef = useRef<number | null>(null);
+  // 同名之缘包：每包开前输入一个名字（开完即清空，下次输入框会预填上次的名字）
+  const [namesakeName, setNamesakeName] = useState<string | null>(() => loadNamesakePref().name);
+  const [namesakeGender, setNamesakeGender] = useState<'男' | '女' | null>(() => loadNamesakePref().gender);
+  const [nameDialog, setNameDialog] = useState<{ name: string; gender: '男' | '女' | null } | null>(null);
 
   const startCeremony = useCallback((rarity: Rarity, origin?: { x: number; y: number }, isFoil?: boolean) => {
     setCeremony({ id: Date.now(), rarity, origin, isFoil });
@@ -106,11 +108,24 @@ export function App() {
     lockTimerRef.current = window.setTimeout(() => setRevealLocked(false), REVEAL_DONE[rarity]);
   }, []);
 
+  const stopCeremony = useCallback(() => {
+    if (lockTimerRef.current) window.clearTimeout(lockTimerRef.current);
+    lockTimerRef.current = null;
+    setRevealLocked(false);
+    setCeremony(null);
+    soundEngine.stopCeremonyAudio();
+  }, []);
+
+  const drawOne = (packId: PackId, owned: Set<string>): PersonCard => {
+    if (packId === 'namesake' && namesakeName) return drawNamesakeCard(namesakeName, namesakeGender, owned);
+    return DEV_FORCE_TIER ? drawCardOfTier(DEV_FORCE_TIER, owned) : drawCard(packId, save.level, owned);
+  };
+
   const prepareCard = (packId: PackId): PersonCard => {
     const owned = new Set(save.keys);
     const pending = pendingRef.current[packId];
     if (pending && !owned.has(pending.id)) return pending;
-    const card = DEV_FORCE_TIER ? drawCardOfTier(DEV_FORCE_TIER, owned) : drawCard(packId, save.level, owned);
+    const card = drawOne(packId, owned);
     pendingRef.current[packId] = card;
     return card;
   };
@@ -123,9 +138,7 @@ export function App() {
     const owned = new Set(save.keys);
     const drawn: PersonCard[] = [];
     for (let i = 0; i < count; i++) {
-      const card = DEV_FORCE_TIER
-        ? drawCardOfTier(DEV_FORCE_TIER, owned)
-        : drawCard(packId, save.level, owned);
+      const card = drawOne(packId, owned);
       owned.add(card.id);
       drawn.push(card);
     }
@@ -193,8 +206,11 @@ export function App() {
         chests += 1;
       }
       addedKeys.push(card.id);
-      nextMeta[card.id] = collectedCardMeta(card, meta);
-      personNames[String(card.personId)] ??= { name: card.name, kind: card.nameKind ?? 'formal', version: card.nameVersion ?? 1 };
+      nextMeta[card.id] = collectedCardMetaOf(card, meta);
+      // 同名卡只改卡面，人物原名由快照保存，不写进人名记忆
+      if (!card.namesake) {
+        personNames[String(card.personId)] ??= { name: card.name, kind: card.nameKind ?? 'formal', version: card.nameVersion ?? 1 };
+      }
     }
 
     const addedSet = new Set(addedKeys);
@@ -499,11 +515,10 @@ export function App() {
   };
 
   const handleToggleMute = () => {
-    setSave((prev) => {
-      const muted = !prev.muted;
-      soundEngine.muted = muted;
-      return { ...prev, muted };
-    });
+    const muted = !save.muted;
+    soundEngine.muted = muted;
+    if (!muted && import.meta.env.MODE === 'xhs') soundEngine.unlockFromGesture();
+    setSave((prev) => ({ ...prev, muted }));
   };
 
   const handleSelectHomeRegion = (region: RegionId | null) => {
@@ -534,7 +549,7 @@ export function App() {
       rewardMap.set(reward.packId, (rewardMap.get(reward.packId) || 0) + reward.count);
     }
 
-    const packOrder: PackId[] = ['gold', 'famous', 'prehistoric', 'rare', 'standard'];
+    const packOrder: PackId[] = ['gold', 'famous', 'namesake', 'prehistoric', 'rare', 'standard'];
     const rewards = packOrder
       .filter((id) => (rewardMap.get(id) || 0) > 0)
       .map((id) => ({ packId: id, count: rewardMap.get(id)! }));
@@ -575,21 +590,6 @@ export function App() {
       };
     });
     showToast(`获得：${packName} × ${offer.count}`);
-  };
-
-  const handleImportCard = (card: PersonCard) => {
-    if (save.keys.includes(card.id)) {
-      showToast('已拥有这张卡');
-      return;
-    }
-    startCeremony(card.rarity, undefined, card.isFoil);
-    const next = applyTrophyCheck(withCard(save, card, { packId: 'standard', drawnAt: Date.now(), gifted: true }));
-    if (next.level > save.level) setPendingLevelUp({ fromLevel: save.level, toLevel: next.level });
-    setSave(next);
-    setMultiRevealed(null);
-    setRevealedCard({ ...card, gifted: true });
-    setTab('home');
-    showToast(`已收下：${card.name}`);
   };
 
   const currentPackQty =
@@ -643,6 +643,26 @@ export function App() {
     setAutoOpen({ count, id: Date.now() });
   };
 
+  const openNameDialog = () => {
+    setNameDialog({ name: namesakeName ?? '', gender: namesakeGender });
+  };
+
+  const confirmNameDialog = () => {
+    if (!nameDialog) return;
+    const name = nameDialog.name.trim().slice(0, 20);
+    if (!name) return;
+    soundEngine.playClick();
+    // 换了名字或性别，之前预抽的同名卡作废
+    if (name !== namesakeName || nameDialog.gender !== namesakeGender) {
+      delete pendingRef.current.namesake;
+      if (pendingMultiRef.current?.packId === 'namesake') pendingMultiRef.current = null;
+    }
+    setNamesakeName(name);
+    setNamesakeGender(nameDialog.gender);
+    saveNamesakePref({ name, gender: nameDialog.gender });
+    setNameDialog(null);
+  };
+
   return (
     <>
       <InkCanvas theme={PACK_MAP[save.selectedPack]?.theme} />
@@ -658,18 +678,6 @@ export function App() {
         {!isResultPage && (
           <header className="top-quiet-meta" aria-label="顶部工具栏">
             <div className="top-quiet-actions">
-              <button
-                type="button"
-                className="quiet-pill-btn"
-                onClick={() => {
-                  setShareTarget(revealedCard);
-                  setGiftModalOpen(true);
-                }}
-                aria-label="分享码"
-              >
-                <Gift size={13} />
-                <span>分享码</span>
-              </button>
               <button
                 type="button"
                 className="quiet-pill-btn"
@@ -729,6 +737,8 @@ export function App() {
                 }
                 return prepareCard(save.selectedPack).rarity;
               }}
+              namesakeName={namesakeName}
+              onRequestName={openNameDialog}
             />
           )}
 
@@ -782,10 +792,6 @@ export function App() {
               revealLocked={revealLocked}
               onRevealCard={(rarity, isFoil) => startCeremony(rarity, undefined, isFoil)}
               onToggleFavorite={handleToggleFavorite}
-              onShareCard={(c) => {
-                setShareTarget(c);
-                setGiftModalOpen(true);
-              }}
               onPullAgain={(count) => handleContinuePack(count, multiRevealed.packId)}
               onBackToStage={handleBackToStage}
             />
@@ -801,10 +807,6 @@ export function App() {
               famousStageCounts={famousStageCounts}
               onSelectHomeRegion={handleSelectHomeRegion}
               onToggleFavorite={handleToggleFavorite}
-              onShareCard={(c) => {
-                setShareTarget(c);
-                setGiftModalOpen(true);
-              }}
               onFuseRarity={handleFuseRarity}
               onFuseFamousStage={handleFuseFamousStage}
               onFuseFamousBatch={handleFuseFamousBatch}
@@ -885,6 +887,51 @@ export function App() {
         </div>
       )}
 
+      {nameDialog && (
+        <div className="modal-backdrop" onClick={() => setNameDialog(null)}>
+          <form
+            className="modal-panel namesake-dialog"
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              confirmNameDialog();
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3>同名包</h3>
+              <button type="button" onClick={() => setNameDialog(null)} aria-label="关闭">
+                <X size={18} />
+              </button>
+            </div>
+            <p className="namesake-lead">随机找到一个历史上和你同名同姓的人</p>
+            <input
+              autoFocus
+              maxLength={20}
+              autoComplete="off"
+              placeholder="你的名字"
+              value={nameDialog.name}
+              onChange={(e) => setNameDialog({ ...nameDialog, name: e.target.value })}
+            />
+            <div className="namesake-gender" role="group" aria-label="性别">
+              {([[null, '不限'], ['男', '男'], ['女', '女']] as const).map(([value, label]) => (
+                <button
+                  key={label}
+                  type="button"
+                  className={nameDialog.gender === value ? 'active' : ''}
+                  aria-pressed={nameDialog.gender === value}
+                  onClick={() => setNameDialog({ ...nameDialog, gender: value })}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button type="submit" className="btn-primary" style={{ width: '100%' }} disabled={!nameDialog.name.trim()}>
+              确定
+            </button>
+          </form>
+        </div>
+      )}
+
       {levelUpModal && (
         <LevelUpModal
           fromLevel={levelUpModal.fromLevel}
@@ -895,6 +942,7 @@ export function App() {
 
       {fuseResult && (() => {
         const closeFuseResult = () => {
+          stopCeremony();
           soundEngine.playClick();
           setFuseInspectCard(null);
           setFuseResult(null);
@@ -905,14 +953,14 @@ export function App() {
         const activeDetailCard = fuseInspectCard ?? singleCard;
 
         return (
-          <div className="modal-backdrop" onClick={closeFuseResult}>
+          <div className="modal-backdrop fuse-result-backdrop" onClick={closeFuseResult}>
             {activeDetailCard ? (
               <div
-                style={{ width: '100%', maxWidth: 390, position: 'relative' }}
+                className="fuse-result-detail"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                  <div style={{ display: 'flex', gap: 8 }}>
+                  <div className="fg-row" style={{ display: 'flex', gap: 8, ['--g' as string]: '8px' }}>
                     <button
                       type="button"
                       className="icon-pill"
@@ -921,16 +969,6 @@ export function App() {
                     >
                       <Heart size={13} fill={favSet.has(activeDetailCard.id) ? 'currentColor' : 'none'} />
                       {favSet.has(activeDetailCard.id) ? '已收藏' : '收藏'}
-                    </button>
-                    <button
-                      type="button"
-                      className="icon-pill"
-                      onClick={() => {
-                        setShareTarget(activeDetailCard);
-                        setGiftModalOpen(true);
-                      }}
-                    >
-                      <Share2 size={13} /> 分享码
                     </button>
                   </div>
                   <button
@@ -953,7 +991,7 @@ export function App() {
                     activeDetailCard.famousId ? famousStageCounts[activeDetailCard.famousId] : undefined
                   }
                 />
-                <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
+                <div className="fg-row" style={{ display: 'flex', gap: 10, marginTop: 12, ['--g' as string]: '10px' }}>
                   <button
                     type="button"
                     className="btn-primary"
@@ -966,7 +1004,7 @@ export function App() {
               </div>
             ) : (
               <div className="modal-panel fuse-result-modal" onClick={(e) => e.stopPropagation()}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 10 }}>
+                <div className="fg-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 10, ['--g' as string]: '10px' }}>
                   <div>
                     <h3 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 18 }}>
                       {fuseResult.title}
@@ -1050,14 +1088,6 @@ export function App() {
         );
       })()}
 
-      {giftModalOpen && (
-        <GiftModal
-          shareCard={shareTarget}
-          onClose={() => setGiftModalOpen(false)}
-          ownedKeys={save.keys}
-          onImportCard={handleImportCard}
-        />
-      )}
     </>
   );
 }
