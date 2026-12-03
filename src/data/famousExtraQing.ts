@@ -230,8 +230,8 @@ export const FAMOUS_EXTRA_QING: FamousPersonDef[] = [
     regionId: 'lingnan',
     birthplace: '广东花县',
     occupation: '太平天国天王·金田起义定都天京领袖',
-    rarity: 'UR',
-    attributes: { body: 72, mind: 84, joy: 40, fame: 99, charm: 78, luck: 32 },
+    rarity: 'SSR',
+    attributes: { body: 72, mind: 84, joy: 40, fame: 97, charm: 78, luck: 32 },
     talentNames: ['一呼百应', '胆大包天', '出口成章'],
     wish: '凭什么读书人全得磕头考八股？天父既然托梦给我，我就重开天地！',
     stageWishes: [
@@ -422,8 +422,8 @@ export const FAMOUS_EXTRA_QING: FamousPersonDef[] = [
     regionId: 'jingchu',
     birthplace: '湖南浏阳',
     occupation: '“戊戌六君子”之首·“我自横刀向天笑，去留肝胆两昆仑”维新烈士',
-    rarity: 'UR',
-    attributes: { body: 78, mind: 98, joy: 46, fame: 99, charm: 96, luck: 14 },
+    rarity: 'SSR',
+    attributes: { body: 78, mind: 98, joy: 46, fame: 97, charm: 96, luck: 14 },
     talentNames: ['胆大包天', '出口成章', '百折不挠'],
     wish: '闷在旧笼子里几千年了，总得有人伸手把这层网撕开道口子。',
     stageWishes: [
@@ -566,8 +566,8 @@ export const FAMOUS_EXTRA_QING: FamousPersonDef[] = [
     regionId: 'jiangnan',
     birthplace: '浙江杭州',
     occupation: '中国近代思想启蒙第一号角手·“我劝天公重抖擞，不拘一格降人才”诗人',
-    rarity: 'UR',
-    attributes: { body: 60, mind: 98, joy: 58, fame: 99, charm: 90, luck: 40 },
+    rarity: 'SSR',
+    attributes: { body: 60, mind: 98, joy: 58, fame: 97, charm: 90, luck: 40 },
     talentNames: ['出口成章', '胆大包天', '明察秋毫'],
     wish: '满屋子闷得跟死水似的，真盼着哪天平地里猛地响起一声春雷！',
     stageWishes: [
@@ -1120,7 +1120,7 @@ export const FAMOUS_EXTRA_QING: FamousPersonDef[] = [
     birthplace: '广东南海佛山',
     occupation: '岭南洪拳宗师·“宝芝林”名医兼黑旗军医官（近代中华武魂银幕偶像原型）',
     rarity: 'SSR',
-    attributes: { body: 98, mind: 88, joy: 76, fame: 98, charm: 94, luck: 66 },
+    attributes: { body: 98, mind: 88, joy: 76, fame: 97, charm: 94, luck: 66 },
     talentNames: ['身手敏捷', '辨草识药', '百折不挠'],
     wish: '拳脚练得再硬也是为了护身，街坊看跌打没带钱就别提诊金了。',
     stageWishes: [
@@ -1143,8 +1143,8 @@ export const FAMOUS_EXTRA_QING: FamousPersonDef[] = [
     regionId: 'yanzhao',
     birthplace: '天津静海',
     occupation: '“精武体育会”创始人·破除“东亚病夫”耻辱的爱国武术大宗师',
-    rarity: 'UR',
-    attributes: { body: 99, mind: 88, joy: 62, fame: 99, charm: 96, luck: 32 },
+    rarity: 'SSR',
+    attributes: { body: 99, mind: 88, joy: 62, fame: 97, charm: 96, luck: 32 },
     talentNames: ['天生神力', '爆发惊人', '一呼百应'],
     wish: '藏着掖着算什么英雄？好功夫就该摆到太阳底下教大伙儿一起强身！',
     stageWishes: [

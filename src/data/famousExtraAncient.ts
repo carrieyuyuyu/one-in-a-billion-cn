@@ -63,7 +63,7 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     birthplace: '陕西武功',
     occupation: '周室先祖·中华农耕始祖',
     rarity: 'SSR',
-    attributes: { body: 88, mind: 94, joy: 82, fame: 98, charm: 84, luck: 84 },
+    attributes: { body: 88, mind: 94, joy: 82, fame: 97, charm: 84, luck: 84 },
     talentNames: ['辨草识药', '行远耐劳', '耐性绵长'],
     wish: '把庄稼地伺候明白，让家家户户灶台边都囤满新谷子，不再饿肚子。',
     stageWishes: [
@@ -256,7 +256,7 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     birthplace: '山东临淄',
     occupation: '春秋五霸之首·“尊王攘夷”霸主',
     rarity: 'SSR',
-    attributes: { body: 82, mind: 90, joy: 68, fame: 98, charm: 82, luck: 74 },
+    attributes: { body: 82, mind: 90, joy: 68, fame: 97, charm: 82, luck: 74 },
     talentNames: ['察言观色', '一呼百应', '审势布局'],
     wish: '只要能稳住中原，谁有真本事我都敢重用，哪怕他曾射过我一箭！',
     stageWishes: [
@@ -640,7 +640,7 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     birthplace: '陕西富平',
     occupation: '战国四大名将·灭赵燕楚统一六国首功名帅',
     rarity: 'SSR',
-    attributes: { body: 88, mind: 98, joy: 72, fame: 98, charm: 80, luck: 90 },
+    attributes: { body: 88, mind: 98, joy: 72, fame: 97, charm: 80, luck: 90 },
     talentNames: ['审势布局', '察言观色', '耐性绵长'],
     wish: '打大仗一忌兵少、二怕君王疑心，老实多带兵、多讨点赏宅才最稳妥。',
     stageWishes: [
@@ -663,8 +663,8 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     regionId: 'yanzhao',
     birthplace: '河北巨鹿',
     occupation: '战国四大名将·北破匈奴十余万骑、南拒秦军武安君',
-    rarity: 'UR',
-    attributes: { body: 94, mind: 99, joy: 54, fame: 99, charm: 90, luck: 24 },
+    rarity: 'SSR',
+    attributes: { body: 94, mind: 99, joy: 54, fame: 97, charm: 90, luck: 24 },
     talentNames: ['审势布局', '耐性绵长', '百折不挠'],
     wish: '只要我还在阵前站着，就绝不瞎拿弟兄的命去赌，谁爱骂缩头谁骂去！',
     stageWishes: [
@@ -688,7 +688,7 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     birthplace: '河南开封',
     occupation: '战国四公子之首·“窃符救赵”魏无忌',
     rarity: 'SSR',
-    attributes: { body: 78, mind: 94, joy: 68, fame: 98, charm: 96, luck: 52 },
+    attributes: { body: 78, mind: 94, joy: 68, fame: 97, charm: 96, luck: 52 },
     talentNames: ['一呼百应', '察言观色', '胆大包天'],
     wish: '交朋友看重一颗真心，人家肯拿性命帮咱，真到救急时我也不惜命！',
     stageWishes: [
@@ -1000,8 +1000,8 @@ export const FAMOUS_EXTRA_ANCIENT: FamousPersonDef[] = [
     regionId: 'guanzhong',
     birthplace: '陕西长安',
     occupation: '汉太宗·“文景之治”开创仁君',
-    rarity: 'UR',
-    attributes: { body: 74, mind: 96, joy: 76, fame: 99, charm: 90, luck: 86 },
+    rarity: 'SSR',
+    attributes: { body: 74, mind: 96, joy: 76, fame: 97, charm: 90, luck: 86 },
     talentNames: ['耐性绵长', '察言观色', '审势布局'],
     wish: '宫里省下一笔花销，民间就多几家吃饱饭，少折腾大伙比啥都强！',
     stageWishes: [

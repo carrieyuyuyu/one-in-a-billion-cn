@@ -39,7 +39,7 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     birthplace: '山西朔州',
     occupation: '五子良将之首·“威震逍遥津”曹魏名将',
     rarity: 'SSR',
-    attributes: { body: 95, mind: 92, joy: 58, fame: 98, charm: 88, luck: 68 },
+    attributes: { body: 95, mind: 92, joy: 58, fame: 97, charm: 88, luck: 68 },
     talentNames: ['爆发惊人', '胆大包天', '一呼百应'],
     wish: '给我八百个不怕死的弟兄，天亮就直冲孙权大营！',
     stageWishes: [
@@ -446,8 +446,8 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     regionId: 'jiangnan',
     birthplace: '江苏镇江',
     occupation: '宋武帝·“气吞万里如虎”北伐灭二国、收复洛阳长安开国帝王',
-    rarity: 'UR',
-    attributes: { body: 98, mind: 96, joy: 62, fame: 99, charm: 90, luck: 80 },
+    rarity: 'SSR',
+    attributes: { body: 98, mind: 96, joy: 62, fame: 97, charm: 90, luck: 80 },
     talentNames: ['爆发惊人', '审势布局', '胆大包天'],
     wish: '穷小子织草鞋出身又如何，谁挡路就拿刀一路劈过去！',
     stageWishes: [
@@ -495,7 +495,7 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     birthplace: '河北磁县',
     occupation: '兰陵王·戴面具“邙山大捷”千古美名将',
     rarity: 'SSR',
-    attributes: { body: 92, mind: 86, joy: 50, fame: 98, charm: 100, luck: 22 },
+    attributes: { body: 92, mind: 86, joy: 50, fame: 97, charm: 100, luck: 22 },
     talentNames: ['爆发惊人', '一呼百应', '踏歌有节'],
     wish: '打仗哪能靠一张白净脸吓人？戴上凶鬼面具，看谁敢挡路！',
     stageWishes: [
@@ -542,7 +542,7 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     regionId: 'jiangnan',
     birthplace: '江苏镇江',
     occupation: '中国古代文学理论集大成者·《文心雕龙》作者',
-    rarity: 'UR',
+    rarity: 'SSR',
     attributes: { body: 58, mind: 100, joy: 68, fame: 97, charm: 82, luck: 66 },
     talentNames: ['出口成章', '明察秋毫', '耐性绵长'],
     wish: '别人写诗图热闹，我只想躲在寺里把写文章的门道捋个清清楚楚。',
@@ -566,8 +566,8 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     regionId: 'xibei',
     birthplace: '新疆库车',
     occupation: '中国佛教四大译经家之首·逍遥园大译师',
-    rarity: 'UR',
-    attributes: { body: 66, mind: 100, joy: 76, fame: 98, charm: 90, luck: 62 },
+    rarity: 'SSR',
+    attributes: { body: 66, mind: 100, joy: 76, fame: 97, charm: 90, luck: 62 },
     talentNames: ['通译四方', '过目不忘', '出口成章'],
     wish: '把梵文经里的意思用最漂亮贴切的汉话说透，才不辜负这颗心。',
     stageWishes: [
@@ -592,7 +592,7 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     birthplace: '陕西长安',
     occupation: '隋朝第二代帝王·大运河与进士科开山者',
     rarity: 'SSR',
-    attributes: { body: 78, mind: 92, joy: 50, fame: 98, charm: 74, luck: 32 },
+    attributes: { body: 78, mind: 92, joy: 50, fame: 97, charm: 74, luck: 32 },
     talentNames: ['出口成章', '审势布局', '胆大包天'],
     wish: '挖一条大河连起南北，再设新科选真才，才配得上我这大隋气派！',
     stageWishes: [
@@ -760,7 +760,7 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     birthplace: '山西河津',
     occupation: '初唐传奇名将·“三箭定天山”白袍统帅',
     rarity: 'SSR',
-    attributes: { body: 98, mind: 88, joy: 66, fame: 98, charm: 90, luck: 72 },
+    attributes: { body: 98, mind: 88, joy: 66, fame: 97, charm: 90, luck: 72 },
     talentNames: ['天生神力', '爆发惊人', '胆大包天'],
     wish: '穿件白袍冲在最前头，叫万军丛里的皇上一眼就能看见我！',
     stageWishes: [
@@ -1095,8 +1095,8 @@ export const FAMOUS_EXTRA_WEI_TANG: FamousPersonDef[] = [
     regionId: 'guanzhong',
     birthplace: '陕西耀县',
     occupation: '“颜筋柳骨”楷书四大家之一·“心正则笔正”直臣',
-    rarity: 'UR',
-    attributes: { body: 84, mind: 96, joy: 70, fame: 99, charm: 88, luck: 80 },
+    rarity: 'SSR',
+    attributes: { body: 84, mind: 96, joy: 70, fame: 97, charm: 88, luck: 80 },
     talentNames: ['笔走龙蛇', '耐性绵长', '明察秋毫'],
     wish: '写字跟做人一个道理，心里头站直了，笔下的筋骨才硬朗。',
     stageWishes: [
