@@ -15,7 +15,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '山东曲阜（一说安徽六安）',
     occupation: '上古司法鼻祖·舜帝大理之官与五刑制定者',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 96, joy: 68, fame: 95, charm: 72, luck: 72 },
+    attributes: { body: 72, mind: 89, joy: 68, fame: 94, charm: 72, luck: 72 },
     talentNames: ['明察秋毫', '审势布局', '出口成章'],
     wish: '断案半点私心也不能有，愿大牢里日日空着才好。',
     stageWishes: [
@@ -39,7 +39,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '中原虞廷',
     occupation: '中国最早有载乐官·《韶》乐总管与打击乐先驱',
     rarity: 'SSR',
-    attributes: { body: 66, mind: 94, joy: 88, fame: 94, charm: 75, luck: 66 },
+    attributes: { body: 66, mind: 87, joy: 88, fame: 93, charm: 72, luck: 66 },
     talentNames: ['音律通神', '耳辨宫商', '踏歌有节'],
     wish: '敲响这面泗滨磬石，让八音和鸣，山野百兽也跟着起舞！',
     stageWishes: [
@@ -63,7 +63,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '商朝箕邑（今山西太谷一带）',
     occupation: '商末太师与三仁之一·《洪范》哲学传述者',
     rarity: 'SSR',
-    attributes: { body: 64, mind: 97, joy: 46, fame: 94, charm: 71, luck: 52 },
+    attributes: { body: 64, mind: 94, joy: 46, fame: 93, charm: 71, luck: 52 },
     talentNames: ['审势布局', '格物致知', '百折不挠'],
     wish: '劝不动只好披发装疯，只求这卷《洪范》别在乱世里丢了。',
     stageWishes: [
@@ -87,7 +87,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '陕西镐京',
     occupation: '西周第二代天子·“成康之治”开创者',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 93, joy: 74, fame: 95, charm: 74, luck: 78 },
+    attributes: { body: 74, mind: 87, joy: 74, fame: 94, charm: 72, luck: 76 },
     talentNames: ['审势布局', '察言观色', '一呼百应'],
     wish: '把东都洛邑好好建起来，叫四海百姓过几年安稳日子。',
     stageWishes: [
@@ -111,7 +111,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '陕西镐京',
     occupation: '西周第三代天子·“刑措四十余年不用”盛世之君',
     rarity: 'SSR',
-    attributes: { body: 78, mind: 93, joy: 80, fame: 94, charm: 75, luck: 86 },
+    attributes: { body: 78, mind: 87, joy: 80, fame: 93, charm: 72, luck: 82 },
     talentNames: ['审势布局', '一呼百应', '明察秋毫'],
     wish: '仓廪实了、四方安了，堂上的刑具长满灰尘才算好光景。',
     stageWishes: [
@@ -135,7 +135,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '陕西镐京',
     occupation: '东周开国天子·“平王东迁”历史转折主角',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 84, joy: 46, fame: 94, charm: 70, luck: 48 },
+    attributes: { body: 68, mind: 84, joy: 46, fame: 93, charm: 70, luck: 48 },
     talentNames: ['识途老马', '察言观色', '耐性绵长'],
     wish: '关中故都守不住了，迁去洛邑东都，先保住周室香火再说。',
     stageWishes: [
@@ -161,7 +161,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '楚国郢都（一说晋国大夫）',
     occupation: '春秋古琴宗师·《高山流水》作曲者',
     rarity: 'SSR',
-    attributes: { body: 66, mind: 95, joy: 72, fame: 96, charm: 77, luck: 62 },
+    attributes: { body: 66, mind: 88, joy: 72, fame: 96, charm: 77, luck: 62 },
     talentNames: ['音律通神', '耳辨宫商', '福至心灵'],
     wish: '天地这么大，若能遇着一个听懂我琴音的知音，这辈子便值了。',
     stageWishes: [
@@ -185,7 +185,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '湖北汉阳集贤村',
     occupation: '楚国山野樵夫·千古“知音”典故原型',
     rarity: 'SSR',
-    attributes: { body: 78, mind: 94, joy: 74, fame: 95, charm: 72, luck: 32 },
+    attributes: { body: 78, mind: 87, joy: 74, fame: 94, charm: 72, luck: 32 },
     talentNames: ['耳辨宫商', '耳聪辨微', '出口成章'],
     wish: '砍完柴在江边歇歇脚，今夜谁家船头这琴声怎么这样清亮？',
     stageWishes: [
@@ -209,7 +209,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '晋国（今山西洪洞）',
     occupation: '晋国盲人乐师宗师·古代“乐圣”与《阳春》《白雪》定调者',
     rarity: 'SSR',
-    attributes: { body: 54, mind: 98, joy: 70, fame: 95, charm: 74, luck: 66 },
+    attributes: { body: 54, mind: 91, joy: 70, fame: 94, charm: 72, luck: 66 },
     talentNames: ['音律通神', '耳聪辨微', '娓娓道来'],
     wish: '双目虽盲，耳朵却能听出风声弦音里的盛衰，劝君莫贪靡音！',
     stageWishes: [
@@ -233,7 +233,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '吴国姑苏（今江苏苏州）',
     occupation: '春秋末期吴国君主·开凿邗沟运河与黄池争霸之主',
     rarity: 'SSR',
-    attributes: { body: 88, mind: 82, joy: 56, fame: 95, charm: 71, luck: 34 },
+    attributes: { body: 88, mind: 82, joy: 56, fame: 94, charm: 71, luck: 34 },
     talentNames: ['天生神力', '一呼百应', '胆大包天'],
     wish: '父仇一定要报，还要挖通邗沟带着水师去中原会盟称霸！',
     stageWishes: [
@@ -257,7 +257,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '楚国郢都（后辅越）',
     occupation: '越国贤大夫·“十年生聚、灭吴七术”筹谋总设计师',
     rarity: 'SSR',
-    attributes: { body: 60, mind: 97, joy: 48, fame: 94, charm: 66, luck: 24 },
+    attributes: { body: 60, mind: 94, joy: 48, fame: 93, charm: 66, luck: 24 },
     talentNames: ['审势布局', '筹算心计', '察言观色'],
     wish: '献上这七条计策帮大王复国，功成之后总盼君臣能一起享太平。',
     stageWishes: [
@@ -281,7 +281,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '河南商丘',
     occupation: '春秋五霸争议人物·“仁义礼兵”泓水之战典故主角',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 82, joy: 54, fame: 94, charm: 71, luck: 28 },
+    attributes: { body: 72, mind: 82, joy: 54, fame: 93, charm: 71, luck: 28 },
     talentNames: ['一呼百应', '百折不挠', '识途老马'],
     wish: '君子打仗不趁人之危、不伤老弱，哪怕输了阵仗也不丢礼数。',
     stageWishes: [
@@ -305,7 +305,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '魏国（今河南一带）',
     occupation: '魏国武卒名将·鬼谷子门徒与马陵之战败将',
     rarity: 'SSR',
-    attributes: { body: 88, mind: 88, joy: 40, fame: 94, charm: 60, luck: 20 },
+    attributes: { body: 88, mind: 77, joy: 40, fame: 93, charm: 60, luck: 20 },
     talentNames: ['审势布局', '爆发惊人', '胆大包天'],
     wish: '抢先坐稳魏国上将军的位子，绝不能让师兄孙膑盖过风头！',
     stageWishes: [
@@ -329,7 +329,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '赵国邯郸（今河北邯郸）',
     occupation: '赵国马服君·战国名将与阏与之战破秦奇才',
     rarity: 'SSR',
-    attributes: { body: 88, mind: 94, joy: 68, fame: 95, charm: 72, luck: 70 },
+    attributes: { body: 88, mind: 81, joy: 68, fame: 94, charm: 72, luck: 70 },
     talentNames: ['审势布局', '明察秋毫', '一呼百应'],
     wish: '收税不畏权贵，带兵敢抢险地，只是那爱纸上谈兵的小子让人愁。',
     stageWishes: [
@@ -353,7 +353,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '齐国（一说楚国）',
     occupation: '世界最早肉眼发现木星卫星的天文学家·《甘石星经》作者之一',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 99, joy: 72, fame: 94, charm: 64, luck: 66 },
+    attributes: { body: 68, mind: 96, joy: 72, fame: 93, charm: 64, luck: 66 },
     talentNames: ['观星测历', '夜目如炬', '格物致知'],
     wish: '再揉揉眼盯紧木星边那个小红点，今夜它又挪位置了，准不是幻觉！',
     stageWishes: [
@@ -377,7 +377,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '魏国大梁（今河南开封）',
     occupation: '战国天文学宗师·世界最早恒星表《石氏星表》编撰者',
     rarity: 'SSR',
-    attributes: { body: 66, mind: 99, joy: 70, fame: 95, charm: 64, luck: 68 },
+    attributes: { body: 66, mind: 96, joy: 70, fame: 94, charm: 64, luck: 68 },
     talentNames: ['观星测历', '心算如飞', '耐性绵长'],
     wish: '用铜环竹尺一宿宿把亮星位置全量准，刻成一套扎实的星表！',
     stageWishes: [
@@ -403,7 +403,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '河南南阳新野',
     occupation: '东汉开国太傅·“云台二十八将”首位',
     rarity: 'SSR',
-    attributes: { body: 76, mind: 96, joy: 76, fame: 95, charm: 75, luck: 86 },
+    attributes: { body: 76, mind: 93, joy: 76, fame: 94, charm: 72, luck: 82 },
     talentNames: ['审势布局', '一呼百应', '识途老马'],
     wish: '骑瘦马北上追随刘秀兄，辅佐他延揽英雄、安稳天下百姓。',
     stageWishes: [
@@ -427,7 +427,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '陕西扶风平陵',
     occupation: '东汉车骑将军·“勒石燕然”北破匈奴名将',
     rarity: 'SSR',
-    attributes: { body: 88, mind: 84, joy: 46, fame: 95, charm: 72, luck: 36 },
+    attributes: { body: 88, mind: 84, joy: 46, fame: 94, charm: 72, luck: 36 },
     talentNames: ['爆发惊人', '一呼百应', '胆大包天'],
     wish: '将功折罪率大军深入漠北破匈奴，在燕然山石壁刻下大汉威名！',
     stageWishes: [
@@ -453,7 +453,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '山西闻喜',
     occupation: '刘宋历史学家·《三国志注》编撰宗师',
     rarity: 'SSR',
-    attributes: { body: 64, mind: 98, joy: 72, fame: 95, charm: 68, luck: 76 },
+    attributes: { body: 64, mind: 91, joy: 72, fame: 94, charm: 68, luck: 76 },
     talentNames: ['过目不忘', '明察秋毫', '耐性绵长'],
     wish: '《三国志》记太简略了，我得把两百多种野史逸闻全给它补齐！',
     stageWishes: [
@@ -477,7 +477,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '吴郡华亭（今上海松江）',
     occupation: '西晋“太康之英”文学领袖·《文赋》与传世真迹《平复帖》作者',
     rarity: 'SSR',
-    attributes: { body: 70, mind: 98, joy: 50, fame: 95, charm: 72, luck: 18 },
+    attributes: { body: 70, mind: 91, joy: 50, fame: 94, charm: 72, luck: 18 },
     talentNames: ['出口成章', '笔走龙蛇', '过目不忘'],
     wish: '写完这篇文章论透诗文甘苦，临末却最想再听一回华亭的鹤鸣啊。',
     stageWishes: [
@@ -501,7 +501,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '河南焦作武陟',
     occupation: '“竹林七贤”长者·西晋吏部尚书与《山公启事》伯乐',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 95, joy: 76, fame: 93, charm: 75, luck: 86 },
+    attributes: { body: 74, mind: 88, joy: 76, fame: 91, charm: 72, luck: 82 },
     talentNames: ['察言观色', '审势布局', '明察秋毫'],
     wish: '嵇康虽与我绝交，他托孤的小嵇绍，我一定当亲儿子带大出头。',
     stageWishes: [
@@ -525,7 +525,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '河南焦作武陟',
     occupation: '“竹林七贤”玄学家·《庄子注》奠基人兼《思旧赋》作者',
     rarity: 'SSR',
-    attributes: { body: 64, mind: 97, joy: 58, fame: 92, charm: 69, luck: 50 },
+    attributes: { body: 64, mind: 90, joy: 58, fame: 90, charm: 69, luck: 50 },
     talentNames: ['格物致知', '出口成章', '娓娓道来'],
     wish: '听见邻家半夜吹起笛声，就想起当年和嵇康打铁浇园的日子啊。',
     stageWishes: [
@@ -549,7 +549,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '山东临沂',
     occupation: '“竹林七贤”最年少者·“道旁苦李”神童与琅琊王氏名臣',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 94, joy: 62, fame: 93, charm: 68, luck: 74 },
+    attributes: { body: 68, mind: 87, joy: 62, fame: 91, charm: 68, luck: 74 },
     talentNames: ['明察秋毫', '筹算心计', '过目不忘'],
     wish: '路边满树没人摘的李子定是苦的，乱世里留三分糊涂才保得住命。',
     stageWishes: [
@@ -573,7 +573,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '河南开封尉氏',
     occupation: '“竹林七贤”之一·民族弹拨乐器“阮”的定名鼻祖',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 93, joy: 86, fame: 93, charm: 72, luck: 66 },
+    attributes: { body: 72, mind: 87, joy: 86, fame: 91, charm: 72, luck: 66 },
     talentNames: ['音律通神', '耳辨宫商', '妙语解颐'],
     wish: '抱着这把圆肚长颈琵琶喝一大盆酒，管他别人晒什么绫罗绸缎！',
     stageWishes: [
@@ -597,7 +597,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '河南兰考',
     occupation: '南朝文学大家·《恨赋》《别赋》及“梦笔生花 / 江郎才尽”主角',
     rarity: 'SSR',
-    attributes: { body: 66, mind: 96, joy: 62, fame: 95, charm: 71, luck: 74 },
+    attributes: { body: 66, mind: 89, joy: 62, fame: 94, charm: 71, luck: 74 },
     talentNames: ['出口成章', '笔走龙蛇', '娓娓道来'],
     wish: '年轻时写就《恨赋》《别赋》风光过，如今老了写不出新句也挺好。',
     stageWishes: [
@@ -621,7 +621,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '浙江湖州德清',
     occupation: '“永明体”领袖与《宋书》编撰者·汉语“四声八病”声律论创立者',
     rarity: 'SSR',
-    attributes: { body: 64, mind: 98, joy: 62, fame: 94, charm: 68, luck: 72 },
+    attributes: { body: 64, mind: 91, joy: 62, fame: 93, charm: 68, luck: 72 },
     talentNames: ['耳辨宫商', '出口成章', '过目不忘'],
     wish: '把“平上去入”四声的规矩理顺了，写诗读起来才能像琴瑟一般响亮！',
     stageWishes: [
@@ -645,7 +645,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '河南长葛',
     occupation: '南梁文学批评巨匠·中国首部诗歌专论《诗品》作者',
     rarity: 'SSR',
-    attributes: { body: 62, mind: 97, joy: 64, fame: 93, charm: 68, luck: 58 },
+    attributes: { body: 62, mind: 90, joy: 64, fame: 91, charm: 68, luck: 58 },
     talentNames: ['明察秋毫', '出口成章', '娓娓道来'],
     wish: '好诗哪靠堆砌典故和声律吓人？眼前真景真情自然涌出来才算上品！',
     stageWishes: [
@@ -669,7 +669,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '山东阳信（渤海人）',
     occupation: '“唐画之祖”·中国现存最早卷轴山水画《游春图》作者',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 97, joy: 80, fame: 96, charm: 72, luck: 72 },
+    attributes: { body: 68, mind: 90, joy: 80, fame: 96, charm: 72, luck: 72 },
     talentNames: ['丹青妙手', '慧眼辨色', '心无旁骛'],
     wish: '把青绿山水和游春车马铺在绢上，叫春风春水在画里游得活泛泛的！',
     stageWishes: [
@@ -695,7 +695,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '陕西华阴',
     occupation: '“初唐四杰”之一·《从军行》边塞豪情名篇作者',
     rarity: 'SSR',
-    attributes: { body: 70, mind: 95, joy: 54, fame: 94, charm: 69, luck: 40 },
+    attributes: { body: 70, mind: 88, joy: 54, fame: 93, charm: 69, luck: 40 },
     talentNames: ['出口成章', '胆大包天', '过目不忘'],
     wish: '真想做个军中百夫长去边关闯荡，才不愿老窝在书斋里咬文嚼字！',
     stageWishes: [
@@ -719,7 +719,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '河北涿州（幽州范阳）',
     occupation: '“初唐四杰”之一·七言歌行名篇《长安古意》作者',
     rarity: 'SSR',
-    attributes: { body: 38, mind: 96, joy: 36, fame: 94, charm: 71, luck: 14 },
+    attributes: { body: 38, mind: 89, joy: 36, fame: 93, charm: 71, luck: 14 },
     talentNames: ['出口成章', '娓娓道来', '百折不挠'],
     wish: '长安再繁华我也只写心头真意，盼着能遇上相知相守的人，神仙日子都不换！',
     stageWishes: [
@@ -743,7 +743,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '山西太原（晋阳）',
     occupation: '盛唐边塞诗代表·千古绝唱《凉州词》作者',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 93, joy: 76, fame: 95, charm: 75, luck: 42 },
+    attributes: { body: 74, mind: 87, joy: 76, fame: 94, charm: 72, luck: 42 },
     talentNames: ['出口成章', '胆大包天', '踏歌有节'],
     wish: '趁葡萄美酒刚满夜光杯，在琵琶声里痛快干杯，别管明早打不打仗！',
     stageWishes: [
@@ -767,7 +767,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '辽西柳城（今辽宁朝阳，契丹族）',
     occupation: '中唐再造名将·与郭子仪齐名“李郭”的平叛战神',
     rarity: 'SSR',
-    attributes: { body: 90, mind: 95, joy: 54, fame: 95, charm: 69, luck: 52 },
+    attributes: { body: 90, mind: 82, joy: 54, fame: 94, charm: 69, luck: 52 },
     talentNames: ['审势布局', '一呼百应', '明察秋毫'],
     wish: '哪怕只有两万兵守太原孤城，挖地道、砸石炮照样打崩十万叛军！',
     stageWishes: [
@@ -791,7 +791,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '陕西西安（祖籍山东临沂）',
     occupation: '常山太守·安史之乱首举义旗抗贼的忠烈楷模',
     rarity: 'SSR',
-    attributes: { body: 78, mind: 90, joy: 54, fame: 95, charm: 77, luck: 14 },
+    attributes: { body: 78, mind: 84, joy: 54, fame: 94, charm: 74, luck: 14 },
     talentNames: ['胆大包天', '一呼百应', '百折不挠'],
     wish: '只要我和堂弟真卿在河北咬住安禄山后路，大唐十六郡就还有救！',
     stageWishes: [
@@ -815,7 +815,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '山西临猗（蒲州猗氏）',
     occupation: '安西四镇节度使·草根逆袭的盛唐悲情名将',
     rarity: 'SSR',
-    attributes: { body: 52, mind: 94, joy: 46, fame: 93, charm: 50, luck: 14 },
+    attributes: { body: 52, mind: 81, joy: 46, fame: 91, charm: 50, luck: 14 },
     talentNames: ['审势布局', '过目不忘', '百折不挠'],
     wish: '哪怕貌丑足跛总被笑话，凭这肚子兵法胆识，照样镇得住万里西域！',
     stageWishes: [
@@ -839,7 +839,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '西域突骑施部（父祖归唐）',
     occupation: '河西陇右节度使·“北斗七星高，哥舒夜带刀”西陲传奇名将',
     rarity: 'SSR',
-    attributes: { body: 94, mind: 88, joy: 56, fame: 96, charm: 72, luck: 18 },
+    attributes: { body: 94, mind: 77, joy: 56, fame: 96, charm: 72, luck: 18 },
     talentNames: ['天生神力', '一呼百应', '爆发惊人'],
     wish: '守住险要关隘就能稳住大局，只求朝廷别硬逼着大军盲目出潼关冒险！',
     stageWishes: [
@@ -863,7 +863,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '河南洛阳',
     occupation: '盛唐“梨园第一乐圣”·杜甫诗中盛衰时代见证者',
     rarity: 'SSR',
-    attributes: { body: 66, mind: 90, joy: 68, fame: 94, charm: 90, luck: 42 },
+    attributes: { body: 66, mind: 84, joy: 68, fame: 93, charm: 83, luck: 42 },
     talentNames: ['音律通神', '耳辨宫商', '娓娓道来'],
     wish: '长安花开时唱李白的词，流落江南暮春又逢杜甫，唱尽一时盛衰！',
     stageWishes: [
@@ -888,8 +888,8 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     regionId: 'jiangnan',
     birthplace: '浙江杭州',
     occupation: '吴越国末代国王·“纳土归宋”保境安民千古仁君',
-    rarity: 'UR',
-    attributes: { body: 74, mind: 95, joy: 80, fame: 98, charm: 80, luck: 84 },
+    rarity: 'SSR',
+    attributes: { body: 74, mind: 95, joy: 80, fame: 96, charm: 80, luck: 84 },
     talentNames: ['审势布局', '一呼百应', '识风认水'],
     wish: '不愿因一家王位让两浙百姓遭兵灾，和平归顺换个江南太平，比什么都值！',
     stageWishes: [
@@ -913,7 +913,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '陕西西安（京兆杜陵）',
     occupation: '“花间派”词宗与“秦妇吟秀才”·前蜀开国宰相',
     rarity: 'SSR',
-    attributes: { body: 66, mind: 95, joy: 58, fame: 94, charm: 75, luck: 66 },
+    attributes: { body: 66, mind: 92, joy: 58, fame: 93, charm: 72, luck: 66 },
     talentNames: ['出口成章', '娓娓道来', '审势布局'],
     wish: '既然写尽长安乱离，晚年在蜀地清平填词，也要把江南好风光留在句里。',
     stageWishes: [
@@ -939,7 +939,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '浙江宁波（四明）',
     occupation: '“梦窗词派”宗师·南宋密丽词风代表人物',
     rarity: 'SSR',
-    attributes: { body: 62, mind: 95, joy: 56, fame: 93, charm: 72, luck: 46 },
+    attributes: { body: 62, mind: 88, joy: 56, fame: 91, charm: 72, luck: 46 },
     talentNames: ['出口成章', '耳辨宫商', '慧眼辨色'],
     wish: '把苏州荷花与杭州旧梦织进词句，哪怕字字绵密，也要护住这份深情。',
     stageWishes: [
@@ -963,7 +963,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '安徽和县（生于浙江明州）',
     occupation: '南宋“中兴第一才子”·豪放词人《念奴娇·过洞庭》作者',
     rarity: 'SSR',
-    attributes: { body: 70, mind: 96, joy: 68, fame: 94, charm: 77, luck: 32 },
+    attributes: { body: 70, mind: 89, joy: 68, fame: 93, charm: 77, luck: 32 },
     talentNames: ['出口成章', '笔走龙蛇', '胆大包天'],
     wish: '泛舟洞庭三万顷月光里，肝肺表里澄澈，管他奸相那帮人怎么排挤！',
     stageWishes: [
@@ -987,7 +987,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '江西修水（祖籍蕲州）',
     occupation: '南宋四川安抚制置使·钓鱼城“山城防御体系”总设计师',
     rarity: 'SSR',
-    attributes: { body: 84, mind: 96, joy: 56, fame: 95, charm: 74, luck: 30 },
+    attributes: { body: 84, mind: 89, joy: 56, fame: 94, charm: 72, luck: 30 },
     talentNames: ['审势布局', '榫卯结构感', '一呼百应'],
     wish: '在巴蜀险山绝壁修起互相照应的铁山城，让蒙古铁骑啃不动半寸！',
     stageWishes: [
@@ -1011,7 +1011,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '山西襄汾',
     occupation: '“元曲四大家”之一·名剧《倩女离魂》作者',
     rarity: 'SSR',
-    attributes: { body: 64, mind: 94, joy: 68, fame: 93, charm: 71, luck: 62 },
+    attributes: { body: 64, mind: 87, joy: 68, fame: 91, charm: 71, luck: 62 },
     talentNames: ['娓娓道来', '出口成章', '音律通神'],
     wish: '闺房关不住一颗痴心，就写她魂魄追去船头相会，唱得台下直掉泪！',
     stageWishes: [
@@ -1035,7 +1035,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '浙江温州瑞安',
     occupation: '“南戏之祖”《琵琶记》作者·开启明清传奇大幕的戏曲宗师',
     rarity: 'SSR',
-    attributes: { body: 60, mind: 96, joy: 62, fame: 95, charm: 71, luck: 52 },
+    attributes: { body: 60, mind: 89, joy: 62, fame: 94, charm: 71, luck: 52 },
     talentNames: ['出口成章', '音律通神', '娓娓道来'],
     wish: '闭门三年写这部《琵琶记》，桌板都按拍子敲凹，只为唱尽人情冷暖！',
     stageWishes: [
@@ -1059,7 +1059,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '河北石家庄栾城（生于大兴）',
     occupation: '“宋元数学四大家”之一·《测圆海镜》“天元术”集大成者',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 99, joy: 70, fame: 94, charm: 74, luck: 72 },
+    attributes: { body: 72, mind: 96, joy: 70, fame: 93, charm: 72, luck: 72 },
     talentNames: ['心算如飞', '格物致知', '耐性绵长'],
     wish: '设“立天元一”把繁难几何变成方程求解，比干背旧书痛快多啦！',
     stageWishes: [
@@ -1083,7 +1083,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '浙江湖州',
     occupation: '“元四家”之一·《青卞隐居图》“牛毛皴”山水巨匠',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 96, joy: 58, fame: 95, charm: 69, luck: 24 },
+    attributes: { body: 68, mind: 89, joy: 58, fame: 94, charm: 69, luck: 24 },
     talentNames: ['丹青妙手', '慧眼辨色', '耐性绵长'],
     wish: '用细密牛毛皴把江南大山画得草木郁郁、云气生动，躲在山里看云！',
     stageWishes: [
@@ -1107,7 +1107,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '浙江嘉兴嘉善',
     occupation: '“元四家”之一·“梅花道人”兼《渔父图》水墨宗师',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 96, joy: 80, fame: 94, charm: 71, luck: 74 },
+    attributes: { body: 72, mind: 89, joy: 80, fame: 93, charm: 71, luck: 74 },
     talentNames: ['丹青妙手', '笔走龙蛇', '心无旁骛'],
     wish: '门前冷落又何妨？摆卦摊挣够买墨钱，种满梅花写竹画渔父！',
     stageWishes: [
@@ -1133,7 +1133,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '河南焦作温县陈家沟',
     occupation: '太极拳创立鼻祖·陈氏太极拳开山宗师',
     rarity: 'SSR',
-    attributes: { body: 97, mind: 92, joy: 76, fame: 97, charm: 74, luck: 74 },
+    attributes: { body: 97, mind: 80, joy: 76, fame: 97, charm: 72, luck: 74 },
     talentNames: ['身手敏捷', '爆发惊人', '格物致知'],
     wish: '把长拳、吐纳和阴阳虚实揉在一块儿，打一套以柔克刚的新拳架！',
     stageWishes: [
@@ -1157,7 +1157,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '安徽定远',
     occupation: '中国封建王朝最后一位正式丞相·“胡惟庸案”主角',
     rarity: 'SSR',
-    attributes: { body: 70, mind: 90, joy: 44, fame: 95, charm: 68, luck: 12 },
+    attributes: { body: 70, mind: 90, joy: 44, fame: 94, charm: 68, luck: 12 },
     talentNames: ['筹算心计', '察言观色', '胆大包天'],
     wish: '在中书省大权在握风光一时，可怎么觉着皇上眼神越发不对劲了？',
     stageWishes: [
@@ -1181,7 +1181,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '上海松江华亭',
     occupation: '明代内阁首辅·隐忍二十年扳倒严嵩的“倒严”核心功臣',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 97, joy: 68, fame: 94, charm: 72, luck: 78 },
+    attributes: { body: 72, mind: 94, joy: 68, fame: 93, charm: 72, luck: 76 },
     talentNames: ['审势布局', '察言观色', '耐性绵长'],
     wish: '在严嵩眼皮底下忍气吞声二十年，瞅准机会一击就要叫他永不翻身！',
     stageWishes: [
@@ -1205,7 +1205,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '河北保定容城',
     occupation: '“明代第一直臣”杨椒山·十罪五奸弹劾严嵩千古忠烈',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 92, joy: 46, fame: 96, charm: 77, luck: 12 },
+    attributes: { body: 74, mind: 86, joy: 46, fame: 96, charm: 74, luck: 12 },
     talentNames: ['胆大包天', '百折不挠', '出口成章'],
     wish: '就算前面阻力重重，我也要把这份实情拍到殿前，铁肩就得担起这副道义！',
     stageWishes: [
@@ -1229,7 +1229,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '江苏苏州',
     occupation: '“青藤白阳”写意花鸟宗师·白阳山人',
     rarity: 'SSR',
-    attributes: { body: 66, mind: 95, joy: 78, fame: 93, charm: 72, luck: 68 },
+    attributes: { body: 66, mind: 88, joy: 78, fame: 91, charm: 72, luck: 68 },
     talentNames: ['丹青妙手', '笔走龙蛇', '慧眼辨色'],
     wish: '不追科举做官的虚名，趁兴蘸大笔泼墨画一枝荷花芭蕉才痛快！',
     stageWishes: [
@@ -1239,30 +1239,6 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     ],
     bio: '字道复，号白阳山人，长洲（今江苏苏州）人，明代杰出写意花鸟画大家与书法家。师从文徵明却打破院体与细笔束缚，将豪放草书笔法与水墨泼染融入花鸟画，笔墨淋漓简逸、风神清朗，后世将其与徐渭（青藤）并称为“青藤白阳”，奠定了中国大写意花鸟画的半壁江山。',
     quote: '画意不画形，墨气淋漓处自有春风生发。'
-  },
-  {
-    id: 'wuyouxing',
-    name: '吴有性',
-    gender: '男',
-    eraId: 'ming',
-    eraLabel: '明末·医学革命',
-    year: 1582,
-    yearText: '公元1582年',
-    lifespan: 70,
-    regionId: 'jiangnan',
-    birthplace: '江苏苏州吴县洞庭山',
-    occupation: '《瘟疫论》作者·世界最早提出“疠气/传染病原”学说的医学巨匠',
-    rarity: 'SSR',
-    attributes: { body: 68, mind: 99, joy: 64, fame: 96, charm: 71, luck: 66 },
-    talentNames: ['辨草识药', '格物致知', '百折不挠'],
-    wish: '大疫不是普通伤寒，必是天地间某种毒“异气”从口鼻钻进身子的！',
-    stageWishes: [
-      { ageYears: 28, stageLabel: '洞庭悬壶', wish: '老用《伤寒》旧方子治这场怪疫总不见效，我得赶紧琢磨出对症的新药方救人！' },
-      { ageYears: 59, stageLabel: '崇祯大疫', wish: '几省十室九空，我试出的“达原饮”救活太湖边好些乡亲，赶紧抄传！' },
-      { ageYears: 60, stageLabel: '著瘟疫论', wish: '把“杂气致疫、口鼻而入”这套新医理赶紧写成《瘟疫论》救人要紧！' }
-    ],
-    bio: '字又可，江苏吴县（今苏州太湖洞庭东山）人，明末伟大医学家，温病学派奠基人。崇祯年间亲历华北江南特大瘟疫后，于1642年著成划时代医著《瘟疫论》，首次冲破传统六淫外感束缚，提出瘟疫由客观存在的“疠气（杂气）”经口鼻侵入传染的科学洞见，比西方巴斯德微生物致病说早两百余年，并创名方“达原饮”沿用至今。',
-    quote: '夫瘟疫之为病，非风、非寒、非暑、非湿，乃天地间别有一种异气所感！'
   },
   {
     id: 'zhushunshui',
@@ -1277,7 +1253,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '浙江宁波余姚',
     occupation: '明末实学大师·东渡日本传授儒学“水户学”的一代大儒',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 97, joy: 54, fame: 94, charm: 75, luck: 52 },
+    attributes: { body: 72, mind: 90, joy: 54, fame: 93, charm: 72, luck: 52 },
     talentNames: ['出口成章', '百折不挠', '通译四方'],
     wish: '哪怕客居海外二十年，我也要把中原的礼乐文化和实学本事好好传下去！',
     stageWishes: [
@@ -1301,7 +1277,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '上海松江（华亭）',
     occupation: '“山中宰相”隐逸文宗·《小窗幽记》编订者与生活美学大师',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 94, joy: 88, fame: 93, charm: 75, luck: 84 },
+    attributes: { body: 72, mind: 87, joy: 88, fame: 91, charm: 72, luck: 81 },
     talentNames: ['品茗识香', '出口成章', '丹青妙手'],
     wish: '烧掉秀才衣裳躲进东佘山喝茶画梅写清言，比做大官舒坦多啦！',
     stageWishes: [
@@ -1325,7 +1301,7 @@ export const FAMOUS_EXTRA_900_ANCIENT: FamousPersonDef[] = [
     birthplace: '广西钦州（祖籍博白）',
     occupation: '“黑旗军”传奇统帅·抗法援越暨乙未保台抗日民族英雄',
     rarity: 'SSR',
-    attributes: { body: 90, mind: 88, joy: 52, fame: 96, charm: 75, luck: 46 },
+    attributes: { body: 90, mind: 88, joy: 52, fame: 96, charm: 72, luck: 46 },
     talentNames: ['一呼百应', '爆发惊人', '百折不挠'],
     wish: '只要我这面七星黑旗还飘在阵前，任何外敌都休想越过边关一步！',
     stageWishes: [

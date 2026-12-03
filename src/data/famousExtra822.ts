@@ -13,8 +13,8 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     regionId: 'lingnan',
     birthplace: '广东佛山',
     occupation: '咏春拳一代宗师·李小龙授业恩师',
-    rarity: 'UR',
-    attributes: { body: 94, mind: 88, joy: 72, fame: 98, charm: 84, luck: 66 },
+    rarity: 'SSR',
+    attributes: { body: 94, mind: 88, joy: 72, fame: 96, charm: 84, luck: 66 },
     talentNames: ['身手敏捷', '爆发惊人', '百折不挠'],
     wish: '武林没有谁高谁低，站稳中线把这套咏春拳传下去就够了。',
     stageWishes: [
@@ -37,8 +37,8 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     regionId: 'jiangnan',
     birthplace: '浙江台州天台',
     occupation: '南宋灵隐高僧·民间济世活佛',
-    rarity: 'UR',
-    attributes: { body: 74, mind: 94, joy: 92, fame: 98, charm: 68, luck: 86 },
+    rarity: 'SSR',
+    attributes: { body: 74, mind: 94, joy: 92, fame: 96, charm: 68, luck: 86 },
     talentNames: ['妙语解颐', '辨草识药', '逢凶化吉'],
     wish: '酒肉穿肠过，佛祖心中留！破蒲扇摇一摇，帮街坊把难处摆平了再喝两口！',
     stageWishes: [
@@ -62,7 +62,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '山东肥城',
     occupation: '鲁国太史·《左传》《国语》作者',
     rarity: 'SSR',
-    attributes: { body: 50, mind: 98, joy: 58, fame: 96, charm: 56, luck: 54 },
+    attributes: { body: 50, mind: 91, joy: 58, fame: 96, charm: 56, luck: 54 },
     talentNames: ['过目不忘', '出口成章', '明察秋毫'],
     wish: '眼睛看不见了还有耳朵和嘴巴，非把这几百年列国兴亡的真事儿口述写全！',
     stageWishes: [
@@ -86,7 +86,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '西藏山南雅砻河谷',
     occupation: '吐蕃赞普·吐蕃王朝建立者',
     rarity: 'SSR',
-    attributes: { body: 90, mind: 95, joy: 68, fame: 96, charm: 84, luck: 64 },
+    attributes: { body: 90, mind: 88, joy: 68, fame: 96, charm: 79, luck: 64 },
     talentNames: ['审势布局', '一呼百应', '通译四方'],
     wish: '高原诸部打散太久了，建起雪域自己的文字法度，再请大唐工匠书卷进藏！',
     stageWishes: [
@@ -110,7 +110,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '河南长葛',
     occupation: '曹魏太傅·楷书鼻祖',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 96, joy: 70, fame: 95, charm: 74, luck: 80 },
+    attributes: { body: 68, mind: 89, joy: 70, fame: 94, charm: 72, luck: 78 },
     talentNames: ['笔走龙蛇', '审势布局', '耐性绵长'],
     wish: '拿手指在被窝上划来划去都要把字划破了，楷书的筋骨总算摸出点门道！',
     stageWishes: [
@@ -134,7 +134,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '浙江宁波',
     occupation: '“糖丸爷爷”·脊灰活疫苗研发者',
     rarity: 'SSR',
-    attributes: { body: 82, mind: 98, joy: 80, fame: 97, charm: 72, luck: 80 },
+    attributes: { body: 82, mind: 95, joy: 80, fame: 97, charm: 72, luck: 78 },
     talentNames: ['辨草识药', '格物致知', '胆大包天'],
     wish: '自己喝完没事还不够，敢先给自家娃娃试喝，才能放心交给全国孩子！',
     stageWishes: [
@@ -158,7 +158,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '福建金门',
     occupation: '生物化学家·人工合成结晶牛胰岛素首席组织者',
     rarity: 'SSR',
-    attributes: { body: 84, mind: 98, joy: 78, fame: 95, charm: 68, luck: 82 },
+    attributes: { body: 84, mind: 95, joy: 78, fame: 94, charm: 68, luck: 79 },
     talentNames: ['格物致知', '审势布局', '耐性绵长'],
     wish: '实验室这么多人闷头拼了七年，先把这颗纯白结晶合成出来，谁署第一名打紧啥！',
     stageWishes: [
@@ -182,7 +182,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '浙江杭州（生于美国）',
     occupation: '诺贝尔化学奖得主·“分子探针与荧光蛋白大师”',
     rarity: 'SSR',
-    attributes: { body: 60, mind: 99, joy: 78, fame: 96, charm: 74, luck: 72 },
+    attributes: { body: 60, mind: 96, joy: 78, fame: 96, charm: 72, luck: 72 },
     talentNames: ['慧眼辨色', '格物致知', '奇思妙想'],
     wish: '从小就迷上五颜六色的化学试剂，真想拿各种荧光把细胞里面的世界照得透亮！',
     stageWishes: [
@@ -206,7 +206,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '辽宁阜新',
     occupation: '武当道教宗师·太极内家拳鼻祖',
     rarity: 'SSR',
-    attributes: { body: 99, mind: 94, joy: 92, fame: 97, charm: 66, luck: 88 },
+    attributes: { body: 99, mind: 81, joy: 92, fame: 97, charm: 66, luck: 84 },
     talentNames: ['耐性绵长', '身轻如燕', '百折不挠'],
     wish: '看山雀蛇斗悟出这以柔克刚的架子，皇上派再多使者来找，老道我也不下山！',
     stageWishes: [
@@ -254,7 +254,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '陕西岐山',
     occupation: '太史令·天文学家与《麟德历》编撰者',
     rarity: 'SSR',
-    attributes: { body: 64, mind: 99, joy: 68, fame: 95, charm: 66, luck: 72 },
+    attributes: { body: 64, mind: 96, joy: 68, fame: 94, charm: 66, luck: 72 },
     talentNames: ['观星测历', '筹算心计', '格物致知'],
     wish: '旧浑天仪只有两圈怎么测得准行星？多套上一重黄道环才算把天算明白！',
     stageWishes: [
@@ -278,7 +278,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '浙江宁波',
     occupation: '华语影视大亨·“逸夫楼”慈善巨擘',
     rarity: 'SSR',
-    attributes: { body: 96, mind: 94, joy: 88, fame: 97, charm: 82, luck: 92 },
+    attributes: { body: 81, mind: 87, joy: 88, fame: 97, charm: 78, luck: 92 },
     talentNames: ['审势布局', '筹算心计', '耐性绵长'],
     wish: '影城拍出好戏赚了钱，多盖几座结实的学校教学楼才是最长久的买卖！',
     stageWishes: [
@@ -302,7 +302,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '香港（祖籍广东番禺）',
     occupation: '香港四大才子·乐坛鬼才词曲宗师',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 96, joy: 86, fame: 96, charm: 82, luck: 70 },
+    attributes: { body: 68, mind: 89, joy: 86, fame: 96, charm: 82, luck: 70 },
     talentNames: ['音律通神', '出口成章', '妙语解颐'],
     wish: '管他七稿八稿被退回来，喝口酒把“宫商角徵羽”一倒写，准保爽翻江湖！',
     stageWishes: [
@@ -326,7 +326,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '四川成都（祖籍湖南衡阳）',
     occupation: '华语言情文学与影视剧传奇作家',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 93, joy: 70, fame: 96, charm: 74, luck: 76 },
+    attributes: { body: 72, mind: 87, joy: 70, fame: 96, charm: 72, luck: 76 },
     talentNames: ['出口成章', '娓娓道来', '百折不挠'],
     wish: '日子再苦，只要灯下把心里这场梦写出来，就还像火花一样亮！',
     stageWishes: [
@@ -350,7 +350,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '香港（祖籍广东珠海）',
     occupation: '新中国首位世界冠军·乒乓球传奇',
     rarity: 'SSR',
-    attributes: { body: 94, mind: 84, joy: 46, fame: 96, charm: 74, luck: 24 },
+    attributes: { body: 94, mind: 84, joy: 46, fame: 96, charm: 72, luck: 24 },
     talentNames: ['身手敏捷', '爆发惊人', '百折不挠'],
     wish: '人生能有几回搏！这一局球拼上全部力气拿下来，给中国人长一回志气！',
     stageWishes: [
@@ -398,7 +398,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '北京',
     occupation: '华语武侠电影美学宗师·《龙门客栈》《侠女》导演',
     rarity: 'SSR',
-    attributes: { body: 66, mind: 97, joy: 68, fame: 95, charm: 76, luck: 52 },
+    attributes: { body: 66, mind: 90, joy: 68, fame: 94, charm: 76, luck: 52 },
     talentNames: ['丹青妙手', '榫卯结构感', '奇思妙想'],
     wish: '竹林里光影和风声一配，八格剪辑咔嚓一接，这才是中国人骨子里的武侠意境！',
     stageWishes: [
@@ -422,7 +422,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '浙江上虞',
     occupation: '中国现实主义电影泰斗·《芙蓉镇》《高山下的花环》导演',
     rarity: 'SSR',
-    attributes: { body: 78, mind: 96, joy: 70, fame: 96, charm: 74, luck: 66 },
+    attributes: { body: 78, mind: 89, joy: 70, fame: 96, charm: 74, luck: 66 },
     talentNames: ['娓娓道来', '察言观色', '一呼百应'],
     wish: '戏再怎么演，要是没戳中老百姓心里那块软肋、不敢说真话，那这电影白拍了！',
     stageWishes: [
@@ -470,7 +470,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '陕西咸阳',
     occupation: '秦朝中车府令兼丞相·指鹿为马权臣',
     rarity: 'SSR',
-    attributes: { body: 58, mind: 95, joy: 36, fame: 97, charm: 46, luck: 32 },
+    attributes: { body: 58, mind: 92, joy: 36, fame: 97, charm: 46, luck: 32 },
     talentNames: ['察言观色', '筹算心计', '胆大包天'],
     wish: '牵只鹿上殿试试大伙儿的口风，看看满朝文武里究竟还有多少人敢说真话。',
     stageWishes: [
@@ -494,7 +494,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '河北巨鹿',
     occupation: '太平道创始人·黄巾起义大贤良师',
     rarity: 'SSR',
-    attributes: { body: 60, mind: 90, joy: 40, fame: 97, charm: 72, luck: 24 },
+    attributes: { body: 60, mind: 84, joy: 40, fame: 97, charm: 72, luck: 24 },
     talentNames: ['一呼百应', '辨草识药', '舌灿莲花'],
     wish: '连年大旱又闹瘟疫，乡亲们实在太苦了，真盼着大家能抱成团熬过这道坎！',
     stageWishes: [
@@ -518,7 +518,7 @@ export const FAMOUS_EXTRA_822: FamousPersonDef[] = [
     birthplace: '湖北仙桃沔阳',
     occupation: '大汉政权皇帝·元末群雄劲敌',
     rarity: 'SSR',
-    attributes: { body: 92, mind: 90, joy: 46, fame: 95, charm: 68, luck: 26 },
+    attributes: { body: 92, mind: 90, joy: 46, fame: 94, charm: 68, luck: 26 },
     talentNames: ['胆大包天', '一呼百应', '识风认水'],
     wish: '渔夫出身又怎样？几十万水师巨舰顺长江压过去，先拿下应天再争天下！',
     stageWishes: [

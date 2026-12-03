@@ -12,6 +12,9 @@ import { FAMOUS_EXTRA_800_MODERN } from './famousExtra800Modern';
 import { FAMOUS_EXTRA_822 } from './famousExtra822';
 import { FAMOUS_EXTRA_900_ANCIENT } from './famousExtra900Ancient';
 import { FAMOUS_EXTRA_900_MODERN } from './famousExtra900Modern';
+import { FAMOUS_EXTRA_ANCIENT_REPL } from './famousExtraAncientRepl';
+import { FAMOUS_EXTRA_950 } from './famousExtra950';
+import { FAMOUS_EXTRA_1000 } from './famousExtra1000';
 
 export const FAMOUS_PEOPLE: FamousPersonDef[] = [
   // ================= 洪荒远古（含元谋人、北京猿人等） =================
@@ -55,6 +58,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 95, mind: 44, joy: 20, fame: 94, charm: 28, luck: 54 },
     talentNames: ['打制石器', '行远耐劳', '辨草识药'],
     wish: '翻山前多备几把趁手的尖石头，别让娃们冻着饿着。',
+    stageWishes: [
+      { ageYears: 7, stageLabel: '山谷幼童', wish: '跟着阿妈在山坡上扒拉野果子，树影底下凉快，可不敢跑太远。' },
+      { ageYears: 17, stageLabel: '青年采猎', wish: '天冷得真早，得多捡些干柴和硬石头带回营地，晚上才暖和。' },
+      { ageYears: 25, stageLabel: '熟手先民', wish: '盼着这阵雨赶紧停，山谷里的兽群出来喝水，大伙就能吃顿饱饭了。' }
+    ],
     bio: '早于北京猿人的陕西关中直立人代表，其大尖状石器与多处灰烬遗存展示了远古先民适应秦岭复杂生态的坚韧智慧。'
   },
   {
@@ -96,6 +104,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 78, mind: 72, joy: 38, fame: 93, charm: 56, luck: 58 },
     talentNames: ['手巧心灵', '音律通神', '察言观色'],
     wish: '把这枚骨针磨得再细滑些，好给闺女穿一串亮晶晶的贝壳。',
+    stageWishes: [
+      { ageYears: 8, stageLabel: '洞口孩童', wish: '捡到几颗亮晶晶的小石珠，想穿成一串挂在脖子上给同伴看。' },
+      { ageYears: 19, stageLabel: '青年巧手', wish: '兽皮太硬了，把骨头磨得再细一点，缝出来的衣裳穿在身上才不磨人。' },
+      { ageYears: 30, stageLabel: '部落长姐', wish: '入冬前把全洞人的皮袄都补严实，风雪再大也能安安稳稳扛过去。' }
+    ],
     bio: '已掌握磨光与钻孔技术、懂得用赤铁矿粉和海贝装点生活并举行礼仪安葬的晚期智人先祖，审美与精神世界已然觉醒。'
   },
   {
@@ -114,6 +127,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 92, mind: 96, joy: 76, fame: 100, charm: 74, luck: 95 },
     talentNames: ['一呼百应', '审势布局', '观星测历'],
     wish: '大家本是一家人，能坐下来商量分好地盘，何必动刀动枪。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '部落幼童', wish: '大人们总为抢草场吵架，要是大家都能坐在一起分吃烤肉多好。' },
+      { ageYears: 24, stageLabel: '青年首领', wish: '今年换了块向阳的坡地搭屋子，盼着庄稼长旺些，族里老小都不再挨饿。' },
+      { ageYears: 58, stageLabel: '部落共主', wish: '各个部族往来总算顺畅了，只盼这片河山安安稳稳，子孙们都有好日子过。' }
+    ],
     bio: '华夏人文始祖，统一华夏诸部落，相传主持制衣冠、造舟车、定音律、创文字与医学体系，奠定了中华文明的共同体意识。'
   },
   {
@@ -129,9 +147,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '陕西白水',
     occupation: '左史官·汉字造字始祖',
     rarity: 'SSR',
-    attributes: { body: 52, mind: 99, joy: 58, fame: 96, charm: 48, luck: 68 },
+    attributes: { body: 52, mind: 92, joy: 58, fame: 96, charm: 48, luck: 68 },
     talentNames: ['丹青妙手', '格物致知', '过目不忘'],
     wish: '绳结总容易忘事，我得琢磨几个一看就懂的记号留下来。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '观迹幼童', wish: '雪地里的鸟爪印和鹿蹄印真有意思，看一眼就能分出谁刚打这儿走过。' },
+      { ageYears: 22, stageLabel: '青年记事', wish: '光靠绳子打结实在记不住那么多事，得琢磨几个简单的符号画在泥板上。' },
+      { ageYears: 52, stageLabel: '部落史官', wish: '大伙儿慢慢都能看懂这些符号了，往后老一辈的话就再也不会传着传着丢了。' }
+    ],
     bio: '相传仰观奎星圆曲之势、俯察鸟兽蹄迒之迹而整饬汉字体系，“天雨粟，鬼夜哭”，中华文明自此有了稳固的文字载体。'
   },
   {
@@ -150,6 +173,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 94, mind: 96, joy: 62, fame: 100, charm: 60, luck: 52 },
     talentNames: ['辨草识药', '格物致知', '百折不挠'],
     wish: '这株草苦得舌头发麻，先记下来，下次谁肚子疼兴许能救命。',
+    stageWishes: [
+      { ageYears: 8, stageLabel: '山野孩童', wish: '山坡上那些绿叶子看着都差不多，怎么有的嚼着甜，有的却涩得发苦呢？' },
+      { ageYears: 22, stageLabel: '青年尝草', wish: '今儿试的这株草嚼完肚子直翻腾，赶紧记下它的模样，可不能让乡亲们误吃了。' },
+      { ageYears: 55, stageLabel: '部族长老', wish: '地里种下的谷子抽穗了，集市也热闹起来，大伙儿不用再整天靠老天爷赏饭吃了。' }
+    ],
     bio: '相传亲尝百草而日中七十毒，始制耒耜教民耕稼、开创集市贸易与本草医药传统，与黄帝并尊为华夏人文初祖。'
   },
   {
@@ -168,6 +196,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 100, mind: 82, joy: 34, fame: 97, charm: 68, luck: 22 },
     talentNames: ['天生神力', '观火辨窑', '一呼百应'],
     wish: '炉子里的铜水终于融透了，这次打出来的刀剑肯定比石头硬气！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '烈火孩童', wish: '火塘里烧红的石头敲起来叮当响，比木头棍子结实多了，我想再多敲几块。' },
+      { ageYears: 22, stageLabel: '青年壮士', wish: '咱们九黎的汉子不怕吃苦，把炉火烧得更旺些，谁也别想随便欺负到家门口！' },
+      { ageYears: 46, stageLabel: '部落大帅', wish: '浓雾散了就往前冲，这一仗拼尽全力，总要给族人挣出一片能立脚的沃土。' }
+    ],
     bio: '上古九黎部落杰出首领，传说率先冶炼铜铁兵器、制定刑法典制，涿鹿之战虽败犹以其勇武气概深植华夏记忆。'
   },
   {
@@ -183,9 +216,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '四川盐亭',
     occupation: '黄帝正妃·养蚕缫丝始祖',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 94, joy: 80, fame: 96, charm: 88, luck: 84 },
+    attributes: { body: 72, mind: 81, joy: 80, fame: 96, charm: 88, luck: 81 },
     talentNames: ['手巧心灵', '耐性绵长', '慧眼辨色'],
     wish: '这些茧丝真软和，多攒几筐，冬天给娃织件不扎人的新衣裳。',
+    stageWishes: [
+      { ageYears: 8, stageLabel: '桑林少女', wish: '桑树上的小白虫吐出来的丝亮闪闪的，轻轻一扯居然不断，真奇妙啊。' },
+      { ageYears: 20, stageLabel: '青年试织', wish: '拿热水把茧子泡软了再抽丝，织出来的布比兽皮轻巧太多，夏天穿着肯定舒服。' },
+      { ageYears: 50, stageLabel: '部落贤母', wish: '教会更多姑娘养蚕织布，家家户户都能穿上软和衣裳，这手艺就能一直传下去。' }
+    ],
     bio: '西陵氏之女，发明栽桑养蚕、缫丝织绸之法，使华夏早早告别衣皮时代，奠定“衣冠上国”的物质根基。'
   },
   {
@@ -201,9 +239,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山西临汾平阳',
     occupation: '唐尧·上古圣王',
     rarity: 'SSR',
-    attributes: { body: 82, mind: 97, joy: 74, fame: 97, charm: 72, luck: 86 },
+    attributes: { body: 82, mind: 90, joy: 74, fame: 97, charm: 72, luck: 82 },
     talentNames: ['观星测历', '审势布局', '明察秋毫'],
     wish: '只要能挑出个真正踏实肯干的接班人，我也能放心歇歇了。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '平阳幼童', wish: '看着院里的草屋漏雨，心想以后盖房子不用多气派，只要大伙儿都能遮风挡雨就好。' },
+      { ageYears: 24, stageLabel: '青年历事', wish: '寒暑节气老是摸不准，得让人盯着天上的日影和星辰，给大伙儿定个准时的农忙日子。' },
+      { ageYears: 65, stageLabel: '部落老君', wish: '人老了总得找个靠得住的年轻人接班，只要对百姓真心实意，谁来挑这副担子都行。' }
+    ],
     bio: '陶唐氏共主，派羲和观象授时、划定历法节气，力行“克明俊德，以亲九族”并禅位于舜，开创上古禅让佳话。'
   },
   {
@@ -219,9 +262,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山西永济蒲坂',
     occupation: '虞舜·上古圣王',
     rarity: 'SSR',
-    attributes: { body: 86, mind: 96, joy: 70, fame: 97, charm: 76, luck: 78 },
+    attributes: { body: 86, mind: 89, joy: 70, fame: 97, charm: 73, luck: 76 },
     talentNames: ['观火辨窑', '百折不挠', '音律通神'],
     wish: '今天泥坯烧得不错，但愿风调雨顺，大家都能过两天松快日子。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '历山幼童', wish: '家里人对我再冷淡，我把田里的活干利落了、饭菜热乎着，心里也能少些委屈。' },
+      { ageYears: 23, stageLabel: '青年耕陶', wish: '烧陶的火候总算摸透了，顺手也帮邻村的伙计修修窑，大伙儿和和气气多省心。' },
+      { ageYears: 56, stageLabel: '暮年巡行', wish: '走南闯北看了这么多村寨，百姓安居乐业、互相礼让，这辈子奔波就算没白费。' }
+    ],
     bio: '出身历山耕田制陶的平民，历尽险阻而德行愈彰，受尧禅让治理天下，定五刑、兴礼乐、举用大禹治水。'
   },
   // ================= 夏商西周 =================
@@ -241,6 +289,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 96, mind: 94, joy: 52, fame: 99, charm: 58, luck: 84 },
     talentNames: ['识风认水', '行远耐劳', '一呼百应'],
     wish: '前头那道河口再挖宽些，家里人估计又在村口等我回去吃饭了。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '山乡幼童', wish: '河水一涨就把庄稼全淹了，大人筑的土堤老是被冲垮，有没有别的法子让水乖乖走呢？' },
+      { ageYears: 24, stageLabel: '青年勘水', wish: '整天泡在泥水里脚底板都泡白了，不过顺着地势挖开沟渠，水势果然小了不少！' },
+      { ageYears: 52, stageLabel: '治水壮年', wish: '路过家门口听见屋里孩子哭声，真想进去抱一下，可下游堤口还等着人抢修，先忍忍吧。' }
+    ],
     bio: '改堵为疏治理中原洪患十三年，三过家门而不入，划定九州并奠定夏王朝基业，被尊为“大禹”。'
   },
   {
@@ -259,6 +312,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 95, mind: 88, joy: 68, fame: 98, charm: 84, luck: 42 },
     talentNames: ['审势布局', '天生神力', '一呼百应'],
     wish: '马备好了没有？趁天色还早，先去北边探探虚实。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '英气女童', wish: '比起待在屋里摆弄玉器，我还是更喜欢去校场看大伙儿拉弓射箭。' },
+      { ageYears: 20, stageLabel: '青年女将', wish: '别看我是女子就小瞧我，上了战车一样能稳住阵脚，把来犯的敌兵赶出边境！' },
+      { ageYears: 33, stageLabel: '王室柱石', wish: '这回出征回来终于能歇几天了，盼着家里老小平安，边境也多太平几年。' }
+    ],
     bio: '中国历史上有确凿文字与考古墓葬双重证实的第一位杰出女军事统帅与政治家，殷墟甲骨多次记载她领兵万余征战四方。'
   },
   {
@@ -274,9 +332,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山东日照',
     occupation: '西周太师·齐国始祖',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 98, joy: 64, fame: 97, charm: 48, luck: 86 },
+    attributes: { body: 74, mind: 91, joy: 64, fame: 97, charm: 48, luck: 82 },
     talentNames: ['审势布局', '观星测历', '逢凶化吉'],
     wish: '鱼上不上钩没关系，我等的那个明白人总归会路过河边的。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '海滨幼童', wish: '家里日子紧巴巴的，帮着干完杂活就爱蹲在村口听老人讲天南海北的旧事。' },
+      { ageYears: 24, stageLabel: '青年谋生', wish: '做买卖赔了本、干杂活也不顺心，看来我这性子实在不适合算小账，还得再等等机会。' },
+      { ageYears: 72, stageLabel: '渭水垂钓', wish: '头发都白透了才遇上赏识自己的明主，不怕晚，攒了一辈子的主意总算有用武之地了！' }
+    ],
     bio: '八十岁渭水遇文王，辅佐武王克商建周，封于齐地，推行“因其俗，简其礼，通商工之业”，成为兵家与齐文化鼻祖。'
   },
   {
@@ -292,9 +355,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南商丘',
     occupation: '商汤·商朝开国君主',
     rarity: 'SSR',
-    attributes: { body: 84, mind: 95, joy: 68, fame: 97, charm: 64, luck: 86 },
+    attributes: { body: 84, mind: 92, joy: 68, fame: 97, charm: 64, luck: 82 },
     talentNames: ['一呼百应', '审势布局', '察言观色'],
     wish: '老天爷行行好，降场透雨吧，百姓快熬不住了。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '亳地幼童', wish: '看猎人四面张网把鸟全抓走怪可怜的，留开几面口子，万物才能生生不息嘛。' },
+      { ageYears: 23, stageLabel: '青年首领', wish: '周边小国日子都不好过，咱们先把自己的田地管好、税赋减轻，大伙自然愿意亲近。' },
+      { ageYears: 52, stageLabel: '开国之君', wish: '一连大旱了这么久，百姓颗粒无收，我这个当头儿的得先省吃俭用、诚心求雨才行。' }
+    ],
     bio: '鸣条之战灭夏建商，在桑林自责祈雨、主张“网开三面”的仁政典范，开创延续近六百年的殷商王朝。'
   },
   {
@@ -310,9 +378,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南伊川空桑',
     occupation: '商初贤相·中华厨祖',
     rarity: 'SSR',
-    attributes: { body: 78, mind: 98, joy: 76, fame: 96, charm: 56, luck: 88 },
+    attributes: { body: 78, mind: 91, joy: 76, fame: 96, charm: 56, luck: 84 },
     talentNames: ['五味调和', '审势布局', '舌灿莲花'],
     wish: '治大国跟炖小鱼一个道理，火候过了就碎，得耐着性子慢调。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '灶边孩童', wish: '柴火太旺容易糊锅，太弱又炖不烂，做饭这事看着简单，里头的分寸可真讲究。' },
+      { ageYears: 24, stageLabel: '青年掌勺', wish: '咸甜酸苦调匀了才是一锅好汤，治国理政跟掌勺其实也差不多，全看火候拿捏得准不准。' },
+      { ageYears: 58, stageLabel: '三朝元老', wish: '年轻君主一时糊涂不要紧，狠下心把他按住好好磨炼几年，等他明白事理再把担子交回去。' }
+    ],
     bio: '由奴隶厨师成长为辅佐商朝五代君主的一代贤相，“以鼎调羹”论治国之道，后世亦奉为中医汤液与烹饪鼻祖。'
   },
   {
@@ -328,9 +401,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南卫辉',
     occupation: '殷商少师·忠直谏臣',
     rarity: 'SSR',
-    attributes: { body: 64, mind: 92, joy: 14, fame: 96, charm: 62, luck: 12 },
+    attributes: { body: 64, mind: 86, joy: 14, fame: 96, charm: 62, luck: 12 },
     talentNames: ['百折不挠', '明察秋毫', '胆大包天'],
     wish: '明知大王听不进去，可这话我不说，良心实在过不去。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '王族幼童', wish: '长辈教导说做人要心里端正，哪怕这话不好听，只要是对的就得直说。' },
+      { ageYears: 23, stageLabel: '青年宗臣', wish: '朝里阿谀奉承的人越来越多，要是连咱们自家人都不肯说句实话，将来可怎么收场。' },
+      { ageYears: 55, stageLabel: '暮年直臣', wish: '明知道这回进宫劝谏凶多吉少，可话憋在心里不说出来，实在对不起列祖列宗和百姓。' }
+    ],
     bio: '商王帝辛叔父，犯颜直谏三日不去而惨遭剖心，成为中国历史上忠烈直言的第一代象征人物。'
   },
   {
@@ -346,9 +424,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '陕西岐山',
     occupation: '周文王·《周易》推演者',
     rarity: 'UR',
-    attributes: { body: 76, mind: 99, joy: 62, fame: 99, charm: 72, luck: 78 },
+    attributes: { body: 76, mind: 95, joy: 62, fame: 99, charm: 72, luck: 78 },
     talentNames: ['审势布局', '格物致知', '耐性绵长'],
     wish: '关在屋里也没事干，刚好把这六十四卦再仔细推演一遍。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '岐山幼童', wish: '爷爷常说待人要宽厚，街坊邻里有难处能搭把手就搭把手，别端着架子。' },
+      { ageYears: 24, stageLabel: '青年世子', wish: '把岐山脚下的荒地慢慢开出来，让逃难过来的百姓有地种、有饭吃，比啥都踏实。' },
+      { ageYears: 68, stageLabel: '暮年困居', wish: '关在这座小城里出不去倒也清静，正好静下心来把世事起伏的规律好好推演一遍。' }
+    ],
     bio: '西伯侯姬昌，囚羑里期间演《周易》，晚年礼贤下士延揽姜尚，三分天下有其二，奠定周朝八百年基业。'
   },
   {
@@ -364,9 +447,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '陕西咸阳丰镐',
     occupation: '周武王·西周开国君主',
     rarity: 'SSR',
-    attributes: { body: 88, mind: 94, joy: 66, fame: 97, charm: 74, luck: 88 },
+    attributes: { body: 88, mind: 91, joy: 66, fame: 97, charm: 72, luck: 84 },
     talentNames: ['一呼百应', '审势布局', '爆发惊人'],
     wish: '各路弟兄都到齐了吧？这一仗打完，大伙总算能过安稳日子了。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '丰镐幼童', wish: '父亲每天忙到深夜才歇息，我得赶紧长高练壮实，早点帮家里分担些事。' },
+      { ageYears: 22, stageLabel: '青年储君', wish: '各路诸侯都在观望，眼下时机还没成熟，先把兵马粮草准备妥当，切不可急躁。' },
+      { ageYears: 46, stageLabel: '壮年兴周', wish: '仗打完了就赶紧把战马放回南山、把兵器收起来，大伙儿打累了，最盼着过安生日子。' }
+    ],
     bio: '继承父志联合各诸侯于牧野之战灭商建周，定都镐京并分封诸侯，开启中国青铜礼乐文明的鼎盛时代。'
   },
   {
@@ -382,9 +470,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '陕西岐山',
     occupation: '周公旦·西周制礼作乐宗师',
     rarity: 'UR',
-    attributes: { body: 74, mind: 100, joy: 68, fame: 99, charm: 70, luck: 82 },
+    attributes: { body: 74, mind: 96, joy: 68, fame: 99, charm: 70, luck: 82 },
     talentNames: ['审势布局', '出口成章', '音律通神'],
     wish: '刚洗到一半又来人汇报急事，算了，挽起头发先听他说吧。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '周室幼童', wish: '家里兄弟多，谁该干啥、逢年过节怎么行礼，定个清清楚楚的规矩才不会乱套。' },
+      { ageYears: 24, stageLabel: '青年辅政', wish: '有贤才来拜访，哪怕正在洗头吃饭也得赶紧迎出去，慢待一步怕把好人才给放跑了！' },
+      { ageYears: 52, stageLabel: '摄政周公', wish: '外头流言蜚语真让人寒心，不过只要小侄子平平安安长大、江山稳住，受点委屈也认了。' }
+    ],
     bio: '周武王之弟，平定三监之乱、营建洛邑，制礼作乐确立宗法分封与敬天保民思想，孔子毕生景仰“吾从周”。'
   },
   // ================= 春秋战国 =================
@@ -404,6 +497,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 66, mind: 100, joy: 84, fame: 100, charm: 54, luck: 72 },
     talentNames: ['格物致知', '过目不忘', '出口成章'],
     wish: '鸡犬相闻，老死不相往来，少折腾点儿日子才舒坦。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '乡间幼童', wish: '看村口的小溪绕着大石头流过去，不争不抢的，照样流得又远又顺畅。' },
+      { ageYears: 24, stageLabel: '青年藏史', wish: '守着这满屋子的旧竹简倒清净，外头争名夺利吵翻天，我泡壶白水翻两卷书挺舒坦。' },
+      { ageYears: 66, stageLabel: '暮年西行', wish: '世道越来越喧闹了，骑着青牛出关图个清静吧，临走顺手留几千字心得给守关人作个念想。' }
+    ],
     bio: '写下五千言《道德经》，以“道”“无为”“反者道之动”深刻塑造了中国哲学、审美与处世精神两千余年。',
     quote: '上善若水，水善利万物而不争。'
   },
@@ -448,6 +546,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 78, mind: 99, joy: 58, fame: 99, charm: 56, luck: 76 },
     talentNames: ['审势布局', '一呼百应', '筹算心计'],
     wish: '兵者凶器，真能不动刀兵就把事摆平，才是上上策。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '齐地幼童', wish: '跟小伙伴玩捉迷藏，先看清哪儿能躲、哪儿视野好，比傻跑管用多了！' },
+      { ageYears: 22, stageLabel: '青年研兵', wish: '打仗哪是比谁嗓门大、人头多？要是能不费一兵一卒就让对手认输，那才叫高明。' },
+      { ageYears: 45, stageLabel: '壮年掌军', wish: '规矩定下来就得说到做到，平时练兵严厉一点，真上了战场弟兄们才能多活下来几个。' }
+    ],
     bio: '著有兵学圣典《孙子兵法》十三篇，“知己知彼，百战不殆”，其战略辩证思维至今影响世界。'
   },
   {
@@ -466,6 +569,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 58, mind: 99, joy: 96, fame: 98, charm: 60, luck: 52 },
     talentNames: ['出口成章', '娓娓道来', '格物致知'],
     wish: '大官我才不当，泥巴里打滚的老乌龟多自在呀。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '蒙邑幼童', wish: '趴在草丛里看蝴蝶飞了半晌，刚才打盹梦见自己也长了翅膀，醒来倒分不清谁是谁了。' },
+      { ageYears: 24, stageLabel: '青年小吏', wish: '管这片漆树林子虽然俸禄少得可怜，可不用整天看大官脸色，下班还能去河边发呆！' },
+      { ageYears: 54, stageLabel: '暮年垂钓', wish: '别拿高官厚禄来诱惑我啦，我宁愿当只在水沟里打滚的乌龟，图个自由自在、心里痛快。' }
+    ],
     bio: '《逍遥游》《齐物论》以奇幻汪洋的寓言开辟了中国文学与哲学最自由灵动的精神境界。'
   },
   {
@@ -481,9 +589,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '湖北秭归',
     occupation: '左徒·浪漫主义诗人',
     rarity: 'UR',
-    attributes: { body: 54, mind: 97, joy: 16, fame: 99, charm: 82, luck: 18 },
+    attributes: { body: 54, mind: 94, joy: 16, fame: 99, charm: 82, luck: 18 },
     talentNames: ['出口成章', '丹青妙手', '辨草识药'],
     wish: '认准了对楚国好的事，就算前面再多坎坷委屈，我心里也绝不后悔。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '峡江幼童', wish: '后山坡上开满了香草和野兰花，摘几枝插在屋里，读书的时候满鼻子都是清香味儿。' },
+      { ageYears: 23, stageLabel: '青年朝臣', wish: '大王这会儿还肯听我说话，趁着年轻有干劲，赶紧把朝里的积弊和法度好好理顺了。' },
+      { ageYears: 50, stageLabel: '江畔行吟', wish: '头发都白了，心里还是放不下故乡和百姓，就算没人听，我也想对着江水把心里话喊出来。' }
+    ],
     bio: '开辟“楚辞”诗体，写下《离骚》《天问》，成为中华文化千古传颂的爱国与理想人格典范。',
     quote: '路漫漫其修远兮，吾将上下而求索。'
   },
@@ -500,9 +613,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '陕西关中',
     occupation: '蜀郡太守·水利工程宗师',
     rarity: 'SSR',
-    attributes: { body: 76, mind: 97, joy: 66, fame: 95, charm: 52, luck: 78 },
+    attributes: { body: 76, mind: 94, joy: 66, fame: 95, charm: 52, luck: 76 },
     talentNames: ['识风认水', '榫卯结构感', '格物致知'],
     wish: '顺着水势挖道口子分流试试，硬堵总归不是办法。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '关中幼童', wish: '下完大雨爱蹲在院子排水沟边，拿几块小石子摆个弯道，看水流怎么自己分岔。' },
+      { ageYears: 24, stageLabel: '青年游历', wish: '走过这么多地方才明白，哪里的水土脾气都不一样，治水修渠绝不能生搬硬套老法子。' },
+      { ageYears: 52, stageLabel: '蜀郡治水', wish: '把山崖用火烧透再泼冷水凿开个口子，深挖河床、矮筑堤坝，往后成都平原就再也不怕旱涝啦！' }
+    ],
     bio: '率民修筑都江堰，首创鱼嘴分水与深淘滩低作堰之法，润泽天府之国两千余年至今仍在运行。'
   },
   {
@@ -518,9 +636,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '安徽颍上',
     occupation: '齐国相邦·法家与经济学先驱',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 99, joy: 74, fame: 96, charm: 64, luck: 84 },
+    attributes: { body: 72, mind: 96, joy: 74, fame: 96, charm: 64, luck: 81 },
     talentNames: ['筹算心计', '审势布局', '察言观色'],
     wish: '仓廪实而知礼节，衣食足而知荣辱，先把老百姓的饭碗填满。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '颍上幼童', wish: '家里穷得连顿饱饭都难吃上，还好有鲍叔牙这个铁哥们，分东西时总悄悄多塞给我一份。' },
+      { ageYears: 24, stageLabel: '青年行商', wish: '跑了几年买卖虽然老亏本，可各地粮价、盐铁和市井门道全摸熟了，这本事以后准用得上。' },
+      { ageYears: 50, stageLabel: '齐国相邦', wish: '老百姓兜里先有粮有钱，才谈得上懂礼数、守规矩，先把盐铁和商贸盘活了再说！' }
+    ],
     bio: '得鲍叔牙力荐出任齐桓公相国，整顿内政、官山海、通轻重之术，助齐国成为春秋首霸，被誉为“华夏第一相”。'
   },
   {
@@ -539,6 +662,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 88, mind: 100, joy: 48, fame: 99, charm: 42, luck: 62 },
     talentNames: ['榫卯结构感', '格物致知', '行远耐劳'],
     wish: '脚底磨出泡了也得赶路，晚去一步，宋城怕是要挨打了。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '鲁地幼童', wish: '看人家办丧事动不动停工三年太铺张了，有这工夫多做几件趁手的农具多实在。' },
+      { ageYears: 23, stageLabel: '青年木工', wish: '这副木头机括再打磨光滑些，既省力又结实，顺便跟大伙儿讲讲干嘛别老想着互相打仗。' },
+      { ageYears: 58, stageLabel: '奔走止战', wish: '脚底板磨得全是血泡也要赶去楚国劝一劝，能少打一场仗，就能少死好几万老百姓啊。' }
+    ],
     bio: '创立墨家学派，率弟子穿着草鞋奔走诸侯间止战救宋，并在《墨经》中留下小孔成像、杠杆力学等世界最早光学与力学论述。'
   },
   {
@@ -554,9 +682,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山东滕州',
     occupation: '公输般·中国工匠鼻祖',
     rarity: 'UR',
-    attributes: { body: 80, mind: 98, joy: 72, fame: 99, charm: 56, luck: 74 },
+    attributes: { body: 80, mind: 95, joy: 72, fame: 99, charm: 56, luck: 74 },
     talentNames: ['榫卯结构感', '手巧心灵', '奇思妙想'],
     wish: '这茅草割手挺好使，照着它的齿牙打一把铁锯应该省力多了。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '巧手幼童', wish: '拿根小木棍在地上比划半天，琢磨怎么不用铁钉也能让两块木头死死咬在一起。' },
+      { ageYears: 22, stageLabel: '青年匠人', wish: '刚才被山坡上的带齿野草划破了手，等等！照着草叶边上的小锯齿打把铁片，拉木头岂不是快多了？' },
+      { ageYears: 46, stageLabel: '宗师大匠', wish: '干活靠的是巧劲和准头，把墨斗、曲尺这些家伙什都教给徒弟们，大伙盖房造桥都能省大半力气。' }
+    ],
     bio: '姬姓公输氏，发明锯、刨、曲尺、墨斗、石磨及攻守器械，两千多年来一直是建筑木作与百工技艺的精神宗师。'
   },
   {
@@ -575,6 +708,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 74, mind: 99, joy: 42, fame: 99, charm: 58, luck: 24 },
     talentNames: ['明察秋毫', '辨草识药', '察言观色'],
     wish: '大王这病趁现在还好治，再拖几日可就真进骨髓了。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '客栈幼童', wish: '客栈里南来北往的客人真多，有位老先生看人脸色就能猜出他哪儿不舒服，真想拜他为师。' },
+      { ageYears: 24, stageLabel: '青年游医', wish: '背着药箱走街串巷，先看气色、听声音、再细细摸脉，别等小病拖成大病才着急找大夫。' },
+      { ageYears: 65, stageLabel: '暮年行医', wish: '其实我大哥治未病才最高明，大家平时多爱惜身子、听劝忌口，少生病比啥神药都强。' }
+    ],
     bio: '勃海郡人秦越人，开创中医望闻问切四诊体系与脉学先河，行医列国治虢太子尸厥、劝齐桓公治疾，声名震动天下。'
   },
   {
@@ -593,6 +731,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 40, mind: 76, joy: 22, fame: 97, charm: 100, luck: 20 },
     talentNames: ['踏歌有节', '察言观色', '百折不挠'],
     wish: '真想早点回到溪边洗衣裳，这姑苏台再华丽也不是家。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '溪边幼童', wish: '清晨去溪边帮阿娘漂洗纱布，水清得能照见小鱼，晒完纱布回家就能喝热粥啦。' },
+      { ageYears: 19, stageLabel: '青年远行', wish: '要离开从小长大的小山村去那么远的地方，心里既慌又舍不得，只能咬咬牙学好礼仪。' },
+      { ageYears: 36, stageLabel: '远望故乡', wish: '这些年每天都得打起十二分精神应付周遭，只盼有朝一日风波平息，能安安静静坐条小船回乡。' }
+    ],
     bio: '生于越国若耶溪畔，临水浣纱竟使游鱼沉底，家国危难之际只身入吴忍辱负重，名列中国古代四大美人之首。'
   },
   {
@@ -611,6 +754,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 72, mind: 99, joy: 18, fame: 99, charm: 60, luck: 14 },
     talentNames: ['审势布局', '筹算心计', '胆大包天'],
     wish: '先把城门那根木头搬过去的人，十两金子绝不食言，得让大伙信这个法！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '卫地幼童', wish: '玩游戏最讨厌有人耍赖不认账，定好的规矩不管谁犯了都得照章办事才公平。' },
+      { ageYears: 24, stageLabel: '青年入秦', wish: '在魏国待着实在施展不开，听说秦国正缺敢干实事的人，收拾包袱往西边闯一闯去！' },
+      { ageYears: 38, stageLabel: '壮年变法', wish: '先在城门口竖根木头，谁搬过去就真给赏金！百姓只有信了官府说话算话，新法才推得动。' }
+    ],
     bio: '卫国公族入秦变法，废井田、奖耕战、行县制、统一度量衡，奠定秦国统一六国的制度基石，最终作法自毙车裂而死。'
   },
   {
@@ -629,6 +777,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 78, mind: 99, joy: 62, fame: 99, charm: 66, luck: 56 },
     talentNames: ['传道授业', '舌灿莲花', '出口成章'],
     wish: '贫贱不能移，威武不能屈，做人得先挺直这身浩然气。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '邹城幼童', wish: '娘为了让我专心读书搬了三次家，今天在学堂把书背顺溜了，回家准能让她露个笑脸。' },
+      { ageYears: 24, stageLabel: '青年游学', wish: '跟人辩理千万别怯场，只要心里站得住仁义二字，不管对面坐着多大的官都能挺直腰杆！' },
+      { ageYears: 56, stageLabel: '暮年讲学', wish: '跑了好几个国家，国君们眼里还是只有眼前那点蝇头小利，算了，回乡把道理好好教给学生们吧。' }
+    ],
     bio: '上承孔子提出性善论与“仁政”理想，行游齐魏宣讲民本学说，雄辩滔滔著《孟子》，后世尊为“亚圣”。'
   },
   {
@@ -644,9 +797,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山西新绛',
     occupation: '兰陵令·先秦诸子集大成思想家',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 99, joy: 54, fame: 95, charm: 54, luck: 52 },
+    attributes: { body: 72, mind: 96, joy: 54, fame: 95, charm: 54, luck: 52 },
     talentNames: ['传道授业', '格物致知', '过目不忘'],
     wish: '别老埋怨老天爷了，风调雨顺不如自己多挖两条水渠。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '赵地幼童', wish: '一块弯木头用火烤烤就能掰直，人只要肯天天学、天天改，哪有变不好听的道理？' },
+      { ageYears: 24, stageLabel: '青年游齐', wish: '学宫里各派学者整天吵得热火朝天，我正好挨家听一遍，好的收进来，空话全挑出来反驳！' },
+      { ageYears: 56, stageLabel: '兰陵授徒', wish: '老了留在兰陵当个县令也踏实，白天理理政事，晚上给学生们讲讲怎么脚踏实地做事。' }
+    ],
     bio: '三度执掌稷下学宫祭酒，提出“性恶论”与“制天命而用之”，韩非、李斯皆出其门下，横跨儒法两家枢纽。'
   },
   {
@@ -662,9 +820,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '陕西眉县',
     occupation: '武安君·战国战神',
     rarity: 'SSR',
-    attributes: { body: 94, mind: 95, joy: 18, fame: 97, charm: 56, luck: 16 },
+    attributes: { body: 94, mind: 88, joy: 18, fame: 97, charm: 56, luck: 16 },
     talentNames: ['审势布局', '爆发惊人', '一呼百应'],
     wish: '大王要我带兵我就去，只是打这一仗前，心里总觉得不踏实。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '关中幼童', wish: '家里没啥背景，平时多跑几里山路练腿脚，长大了去军营里凭真本事挣饭吃。' },
+      { ageYears: 22, stageLabel: '青年行伍', wish: '打仗不能傻乎乎硬冲，先摸清地形和敌军粮道，绕到侧翼断他后路才最划算。' },
+      { ageYears: 52, stageLabel: '暮年宿将', wish: '打了大半辈子胜仗，如今浑身都是旧伤，其实这回真不想再出兵了，盼着早点解甲歇歇吧。' }
+    ],
     bio: '征战三十七载未尝一败，伊阙、鄢郢、长平之战歼敌百万，位列战国四大名将之首，晚年被秦昭王赐剑自刎。'
   },
   {
@@ -683,6 +846,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 96, mind: 82, joy: 40, fame: 96, charm: 58, luck: 36 },
     talentNames: ['行远耐劳', '天生神力', '耐性绵长'],
     wish: '别看我头发白了，一顿照样吃一斗米十斤肉，披甲上马没半点问题！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '晋阳幼童', wish: '院里的石锁又被我举高了一寸，多吃两大碗小米饭，长大了肯定比村里大力士还壮！' },
+      { ageYears: 24, stageLabel: '青年勇将', wish: '跟弟兄们同吃同睡守在边关，只要咱们赵军士气不垮，谁敢来犯就叫他有来无回！' },
+      { ageYears: 66, stageLabel: '老将尚健', wish: '一顿还能吃一斗米、十斤肉，翻身上马利索得很！只要国家用得着，老骨头照样能上阵！' }
+    ],
     bio: '与蔺相如“负荆请罪”成千古美谈，长平固守令白起三年难进半步，晚年客死楚国，“廉颇老矣，尚能饭否”千古动容。'
   },
   {
@@ -698,9 +866,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南新郑',
     occupation: '法家集大成思想家·《韩非子》作者',
     rarity: 'SSR',
-    attributes: { body: 48, mind: 100, joy: 16, fame: 97, charm: 52, luck: 12 },
+    attributes: { body: 48, mind: 97, joy: 16, fame: 97, charm: 52, luck: 12 },
     talentNames: ['审势布局', '明察秋毫', '出口成章'],
     wish: '嘴上说不利索不要紧，提笔写出来的字句照样能刺穿人心。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '新郑幼童', wish: '一着急说话就结巴，老被同龄孩子笑话，干脆少开口，把想说的话全清清楚楚写在竹简上。' },
+      { ageYears: 23, stageLabel: '青年著书', wish: '韩国眼看着一天天弱下去，大王却听不进劝，我只能趁着灯火多写几篇透彻的文章留下来。' },
+      { ageYears: 40, stageLabel: '入秦之际', wish: '没想到我的文章传到秦国这么受欢迎，这趟出使凶险难测，但愿能替故国争回一点喘息的机会。' }
+    ],
     bio: '韩国公子，虽口吃不善辩而文章锋芒毕露，集先秦法家思想之大成，令嬴政叹“寡人得见此人与之游，死不恨矣”，却入秦惨遭毒杀。'
   },
   {
@@ -716,9 +889,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南淇县',
     occupation: '燕国游侠刺客',
     rarity: 'SSR',
-    attributes: { body: 90, mind: 76, joy: 22, fame: 97, charm: 74, luck: 14 },
+    attributes: { body: 90, mind: 76, joy: 22, fame: 97, charm: 72, luck: 14 },
     talentNames: ['胆大包天', '爆发惊人', '身手敏捷'],
     wish: '易水边的风刮得真冷，可答应了太子丹的事，这趟咸阳说什么我也得去走一遭！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '卫地幼童', wish: '街边耍剑的大叔身手真利落，我也削根木枝跟着比划，顺便多听听四方侠客的故事。' },
+      { ageYears: 22, stageLabel: '青年游侠', wish: '平时爱跟市井朋友喝酒唱歌，被人推搡两下也不必计较，好男儿的力气得留给真正紧要的事。' },
+      { ageYears: 35, stageLabel: '易水临行', wish: '江边风真凉，喝完这碗酒就上路吧，既然答应了朋友的事，哪怕有去无回也绝不反悔。' }
+    ],
     bio: '好读书击剑，受燕太子丹重托携督亢地图与樊於期首级入咸阳刺秦王政，图穷匕见虽败而勇烈千古传唱。'
   },
   // ================= 秦汉 =================
@@ -757,10 +935,15 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     regionId: 'jiangnan',
     birthplace: '江苏宿迁',
     occupation: '西楚霸王·军事统帅',
-    rarity: 'SSR',
-    attributes: { body: 100, mind: 70, joy: 22, fame: 97, charm: 88, luck: 16 },
+    rarity: 'UR',
+    attributes: { body: 100, mind: 70, joy: 22, fame: 99, charm: 88, luck: 16 },
     talentNames: ['天生神力', '一呼百应', '行远耐劳'],
     wish: '锅都砸了船也沉了，大伙跟着我往前冲，绝不能对不住江东父老！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '下相幼童', wish: '识字念书太磨叽了，学剑也只能打一个人，叔父教我点能带着千军万马打硬仗的本事吧！' },
+      { ageYears: 20, stageLabel: '青年壮士', wish: '扛起院里这口大铜鼎也不费劲，外头天下快乱了，咱们江东子弟早晚得干出一番大场面！' },
+      { ageYears: 27, stageLabel: '渡河决战', wish: '把船凿沉、把饭锅砸了，每人只带三天干粮往前冲！不打赢这一仗谁也别想回头！' }
+    ],
     bio: '破釜沉舟、巨鹿之战以少胜多，中国历史上武力与悲剧浪漫色彩最浓烈的英雄人物之一。'
   },
   {
@@ -779,6 +962,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 88, mind: 86, joy: 42, fame: 98, charm: 60, luck: 72 },
     talentNames: ['行远耐劳', '通译四方', '逢凶化吉'],
     wish: '手里这根节杖还没丢，顺着太阳落山的方向再往西走走看。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '汉中幼童', wish: '听商队说翻过西边的大山还有数不清的城池和奇怪果子，长大了我真想亲自去走一遭！' },
+      { ageYears: 23, stageLabel: '青年出使', wish: '朝廷招募去西域的使者没人敢接，我身子骨结实又能吃苦，这趟远门我来走！' },
+      { ageYears: 42, stageLabel: '归汉复命', wish: '在外头困了十几年，胡桃、葡萄和沿途山川风土全都记在心里了，总算把路给走通啦！' }
+    ],
     bio: '两度出使西域，被扣匈奴十余载不改其志，“凿空”西域，贯通陆上丝绸之路，促进东西方文明交汇。'
   },
   {
@@ -794,9 +982,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '陕西韩城',
     occupation: '太史令·《史记》作者',
     rarity: 'UR',
-    attributes: { body: 32, mind: 99, joy: 12, fame: 99, charm: 48, luck: 10 },
+    attributes: { body: 32, mind: 95, joy: 12, fame: 99, charm: 48, luck: 10 },
     talentNames: ['过目不忘', '娓娓道来', '笔走龙蛇'],
     wish: '只要这口气还在，总得把这部书抄写完整，别让这些名字白白湮没了。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '龙门幼童', wish: '白天放完羊就蹲在河岸边看老人讲古事，晚上回家跟着爹一字一句读旧竹简。' },
+      { ageYears: 21, stageLabel: '青年漫游', wish: '趁年轻腿脚好，走遍大江南北去实地看看古战场和旧遗迹，比闷在书房里瞎猜强多了！' },
+      { ageYears: 48, stageLabel: '忍辱著书', wish: '受了这辈子最难堪的屈辱，真想一死了之，可手头这堆没写完的竹简怎么办？咬牙撑下去写完它！' }
+    ],
     bio: '忍辱发愤著成《史记》，开创纪传体通史先河，被鲁迅誉为“史家之绝唱，无韵之《离骚》”。'
   },
   {
@@ -815,6 +1008,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 82, mind: 86, joy: 58, fame: 98, charm: 92, luck: 26 },
     talentNames: ['审势布局', '天生神力', '识风认水'],
     wish: '匈奴未灭，何以家为！趁着年轻，我只想多打几场痛快仗把漠北扫平！',
+    stageWishes: [
+      { ageYears: 8, stageLabel: '长安幼童', wish: '每天跟着舅舅在马场学骑马射箭，这匹小烈马总算被我驯服得服服帖帖啦！' },
+      { ageYears: 17, stageLabel: '少年轻骑', wish: '给我八百精骑就够了！轻装奔袭几百里打对手一个措手不及，何必拖着大队慢悠悠走！' },
+      { ageYears: 21, stageLabel: '漠北远征', wish: '陛下赏的宅子先别急着修啦，边关还没彻底安稳呢，等打完这几仗再琢磨安家不迟！' }
+    ],
     bio: '十七岁领八百轻骑斩获敌首两千余，封狼居胥、饮马瀚海，中国古代闪击战与少年英雄的化身。'
   },
   {
@@ -833,6 +1031,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 42, mind: 97, joy: 26, fame: 99, charm: 44, luck: 28 },
     talentNames: ['格物致知', '手巧心灵', '观火辨窑'],
     wish: '拿破渔网和烂麻头再试一锅浆，这回晒出来的纸肯定比竹简轻快多了。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '耒阳幼童', wish: '竹简扛起来死沉，绢帛又贵得要命，要是有一种又轻又便宜还能随便写字的东西多好。' },
+      { ageYears: 24, stageLabel: '青年匠官', wish: '宫里作坊的活计繁杂，不过能天天接触铜铁木料和工匠老师傅，倒让我学到不少巧门道。' },
+      { ageYears: 45, stageLabel: '改良造纸', wish: '树皮、麻头、破布和旧渔网捣成浆捞出来晒干，你看这张纸又薄又白，写起字来真顺手！' }
+    ],
     bio: '系统总结并改进植物纤维造纸工艺，造出“蔡侯纸”，彻底改变了人类知识传播与文明保存的历史进程。'
   },
   {
@@ -851,6 +1054,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 58, mind: 100, joy: 56, fame: 98, charm: 56, luck: 62 },
     talentNames: ['观星测历', '格物致知', '榫卯结构感'],
     wish: '这铜缸里的机关调准了，哪个方向地动，那颗小铜珠就得落进蟾蜍嘴里。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '南阳幼童', wish: '夏夜躺在院子竹床上数星星，它们转来转去好像都有自己的规律，真想画张图记下来。' },
+      { ageYears: 23, stageLabel: '青年游学', wish: '在长安洛阳逛了一大圈，市井繁华看得眼花缭乱，可我还是最爱琢磨齿轮和天象的门道。' },
+      { ageYears: 52, stageLabel: '太史观象', wish: '把铜罐里的摆锤再调灵敏些，哪怕千里之外地动山摇，这边的小铜球也能第一时间落进蟾蜍嘴里！' }
+    ],
     bio: '科圣张衡，发明浑天仪与世界最早的候风地动仪，推算圆周率并作《二京赋》，横跨科学与文学两界。'
   },
   {
@@ -869,6 +1077,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 64, mind: 98, joy: 38, fame: 98, charm: 54, luck: 52 },
     talentNames: ['辨草识药', '格物致知', '察言观色'],
     wish: '这几味药配好写进方子里，愿往后村里再闹伤寒，大家能多扛过去几个。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '南阳幼童', wish: '跟着乡里的老先生认草药，哪种草发汗、哪种草退热，背熟了以后能帮乡亲们省不少罪。' },
+      { ageYears: 23, stageLabel: '青年学医', wish: '看病可不能照搬死方子，同样是发烧怕冷，不同身子骨的人吃下去反应完全不一样。' },
+      { ageYears: 55, stageLabel: '乱世行医', wish: '这几年瘟疫带走了太多亲友，趁精力还在，把试过管用的方子一条条理清楚留给后人救命吧。' }
+    ],
     bio: '确立中医辨证论治原则，所著《伤寒杂病论》方剂至今仍在临床救治无数患者，被尊为“医圣”。'
   },
   {
@@ -887,6 +1100,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 78, mind: 94, joy: 68, fame: 100, charm: 66, luck: 96 },
     talentNames: ['察言观色', '一呼百应', '逢凶化吉'],
     wish: '大风起兮云飞扬，天下是打下来了，可我去哪儿找些信得过的猛士守四方呢！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '沛县幼童', wish: '下地干活晒得慌，我宁可拉着村里几个小伙伴四处溜达、吹牛讲故事。' },
+      { ageYears: 24, stageLabel: '青年亭长', wish: '身上没几个铜板又怎样？赊两壶酒请哥几个痛快喝一顿，大伙儿交情铁着呢！' },
+      { ageYears: 48, stageLabel: '进驻关中', wish: '规矩太多老百姓受不了，进城先约法三章，不乱杀人、不抢东西，大伙儿心就稳了一半！' }
+    ],
     bio: '起自沛县泗水亭长，约法三章入关中，善任张良、萧何、韩信等英杰以弱胜强击败项羽，建立强盛的大汉王朝。'
   },
   {
@@ -901,10 +1119,15 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     regionId: 'zhongyuan',
     birthplace: '河南禹州',
     occupation: '留侯·汉初谋圣',
-    rarity: 'SSR',
-    attributes: { body: 40, mind: 100, joy: 76, fame: 97, charm: 88, luck: 90 },
+    rarity: 'UR',
+    attributes: { body: 40, mind: 97, joy: 76, fame: 99, charm: 82, luck: 85 },
     talentNames: ['审势布局', '逢凶化吉', '察言观色'],
     wish: '外头这些兵荒马乱总算要歇了，往后我就只想闭门静修，安安静静待着。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '贵族幼童', wish: '家里世世代代都在朝里办事，长辈教我遇事先沉住气，多看少说，别露锋芒。' },
+      { ageYears: 22, stageLabel: '下邳奇遇', wish: '桥上那老头脾气真怪，连着让我捡鞋又半夜赴约，不过他送的这卷旧书可真够深奥的！' },
+      { ageYears: 48, stageLabel: '功成身退', wish: '天下总算安稳下来了，高官厚禄容易招祸，我身子骨弱，讨个清静小县养老就挺好。' }
+    ],
     bio: '下邳桥受太公兵法，辅佐刘邦定鼎天下被誉为“谋圣”，功成身退明哲保身，成为历代士大夫最向往的智者典范。'
   },
   {
@@ -923,6 +1146,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 82, mind: 100, joy: 18, fame: 99, charm: 66, luck: 14 },
     talentNames: ['审势布局', '心无旁骛', '奇思妙想'],
     wish: '当年受过漂母一饭之恩，如今带兵就求打得漂亮，才算没白活一场。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '淮阴幼童', wish: '肚子饿得咕咕叫，去城下河边碰碰运气钓条鱼，多亏漂洗衣裳的大娘分我一口热饭。' },
+      { ageYears: 20, stageLabel: '青年隐忍', wish: '街上无赖拦着我非要我钻裤裆，拔剑捅死他容易，可我还要留着命干大事，这口气先咽了！' },
+      { ageYears: 28, stageLabel: '统军决胜', wish: '把兵背靠大河排开，绝了退路弟兄们才肯拼死往前杀，这险招虽狠，准能一举破敌！' }
+    ],
     bio: '受漂母一饭之恩、忍胯下之辱，明修栈道暗度陈仓、背水一战定三齐、十面埋伏围垓下，战功无双而终遭吕后诛杀。'
   },
   {
@@ -941,6 +1169,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 84, mind: 96, joy: 54, fame: 100, charm: 74, luck: 86 },
     talentNames: ['审势布局', '一呼百应', '胆大包天'],
     wish: '老祖宗受过的窝囊气，到了朕这辈，非得连本带利讨回来不可！',
+    stageWishes: [
+      { ageYears: 8, stageLabel: '宫中幼童', wish: '听大人们说北边草原骑兵老来抢东西，等我长大了非得练出一支最厉害的骑兵把他们打服！' },
+      { ageYears: 19, stageLabel: '青年亲政', wish: '老一套守成过日子太憋屈了，我想招揽天下敢想敢干的人才，把大汉的气象彻底打开！' },
+      { ageYears: 58, stageLabel: '晚年省思', wish: '打了一辈子仗，边关总算打通了，可百姓也实在累坏了，往后该歇歇兵力、让大伙儿喘口气了。' }
+    ],
     bio: '在位五十四载，颁推恩令削藩、罢黜百家独尊儒术、派卫霍击匈奴并派遣张骞凿空西域，塑造汉民族强盛自信的气象。'
   },
   {
@@ -955,10 +1188,15 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     regionId: 'yanzhao',
     birthplace: '山西临汾平阳',
     occupation: '大司马大将军·长平侯',
-    rarity: 'SSR',
-    attributes: { body: 92, mind: 92, joy: 68, fame: 97, charm: 76, luck: 82 },
+    rarity: 'UR',
+    attributes: { body: 92, mind: 80, joy: 68, fame: 98, charm: 73, luck: 79 },
     talentNames: ['审势布局', '耐性绵长', '行远耐劳'],
     wish: '弟兄们跟着我打仗不易，能少折损一个是一个，千万别大意。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '放羊幼童', wish: '整天被使唤着在山坡放羊挨骂，不管别人怎么瞧不起，我把马骑稳、把箭练准总没错。' },
+      { ageYears: 23, stageLabel: '青年宿卫', wish: '终于有了带兵出征的机会，行军路上先把弟兄们的粮草水袋安顿好，大伙儿才肯跟着拼命。' },
+      { ageYears: 44, stageLabel: '稳重名帅', wish: '位子越高越得夹紧尾巴做人，打赢了不抢功，对部下宽厚些，一家老小才能平平安安。' }
+    ],
     bio: '出身平阳侯府奴仆，七出塞北奇袭龙城、收复河朔、漠北决战大破单于，战功赫赫而谦逊爱士，令后世名将敬仰。'
   },
   {
@@ -977,6 +1215,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 82, mind: 88, joy: 22, fame: 97, charm: 64, luck: 32 },
     talentNames: ['百折不挠', '不畏寒暑', '耐性绵长'],
     wish: '棍子上的毛全掉光了我也得攥紧，活着总能等到回长安的那天。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '关中幼童', wish: '爹常说家里世代吃朝廷俸禄，出门在外腰杆得挺直，什么事都能商量，唯独骨气不能丢。' },
+      { ageYears: 24, stageLabel: '青年郎官', wish: '领了出使的差事心里既光荣又忐忑，远赴塞外人生地不熟，凡事多留个心眼保重体面。' },
+      { ageYears: 52, stageLabel: '北海牧羊', wish: '大雪封山连干粮都断了，挖点野草根、抓把雪混着咽下去，手里的使节穗子掉了也要攥紧！' }
+    ],
     bio: '出使匈奴遭扣留逼降，咽雪吞毡牧羊北海十九载矢志不渝，归汉时须发尽白，以气节永载青史。'
   },
   {
@@ -995,6 +1238,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 58, mind: 86, joy: 26, fame: 97, charm: 100, luck: 30 },
     talentNames: ['音律通神', '通译四方', '百折不挠'],
     wish: '这一去不知还能不能回长安，只盼边关别再打仗，大家平平安安的。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '山乡幼童', wish: '家乡的溪水清亮亮的，坐在院门口听阿娘唱山歌，顺手学弹两下琵琶，日子真安静。' },
+      { ageYears: 18, stageLabel: '深宫守望', wish: '进宫几年连外头的天空都很少见着，既然塞外求亲，与其闷死在深宫里，不如亲自去看看大漠！' },
+      { ageYears: 28, stageLabel: '远嫁塞北', wish: '刚来时吃不惯牛羊肉、也怕冬天的大风，如今慢慢习惯了，只要两边百姓不打仗，这趟就值了。' }
+    ],
     bio: '汉元帝时主动请行出塞和亲匈奴，其容貌令南飞大雁忘振羽翼而落，促成汉匈近六十年和平交往佳话。'
   },
   {
@@ -1013,6 +1261,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 86, mind: 97, joy: 82, fame: 98, charm: 88, luck: 99 },
     talentNames: ['逢凶化吉', '审势布局', '一呼百应'],
     wish: '仕宦当作执金吾，娶妻当得阴丽华。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '南阳幼童', wish: '地里的稻子今年收成不错，帮家里把粮食晒干收进仓，晚上还能多点会儿灯看两页书。' },
+      { ageYears: 23, stageLabel: '太学青年', wish: '长安城里的官僚气派真大，我骑着小毛驴逛了一圈，心想将来要是能安稳过日子、娶个贤惠媳妇就知足了。' },
+      { ageYears: 45, stageLabel: '中兴治世', wish: '仗打完十几年了，把税赋减下来、让流民回家种地，老臣们给足体面退休，天下就能长久安宁。' }
+    ],
     bio: '昆阳之战以数千破王莽数十万大军，开创“光武中兴”盛世，善待功臣云台二十八将，被赞“得位最正、待臣最厚”。'
   },
   {
@@ -1028,9 +1281,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '陕西咸阳',
     occupation: '定远侯·西域都护',
     rarity: 'SSR',
-    attributes: { body: 88, mind: 94, joy: 56, fame: 97, charm: 66, luck: 74 },
+    attributes: { body: 88, mind: 87, joy: 56, fame: 97, charm: 66, luck: 74 },
     talentNames: ['胆大包天', '审势布局', '通译四方'],
     wish: '不入虎穴，焉得虎子！老了倒也不求别的，只盼活着回一趟玉门关。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '扶风幼童', wish: '哥哥整天安安静静伏案写字，我却老坐不住，总想着去外头见识见识大风大沙。' },
+      { ageYears: 24, stageLabel: '青年抄书', wish: '替官府抄文书虽然能挣点钱养家，可成天闷在屋里实在憋闷，好男儿总该去边疆闯一闯！' },
+      { ageYears: 62, stageLabel: '暮年思归', wish: '在西域待了快三十年，头发全白了，不求什么荣华富贵，只盼活着还能跨进玉门关看一眼老家。' }
+    ],
     bio: '班固之弟，由抄书小吏投笔从戎，仅带三十六名壮士重通西域、安抚诸国三十一年，留下“不入虎穴，焉得虎子”名言。'
   },
   {
@@ -1046,9 +1304,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '陕西咸阳',
     occupation: '曹大家·中国首位著名女史学家',
     rarity: 'SSR',
-    attributes: { body: 60, mind: 97, joy: 62, fame: 95, charm: 68, luck: 66 },
+    attributes: { body: 60, mind: 90, joy: 62, fame: 95, charm: 68, luck: 66 },
     talentNames: ['过目不忘', '出口成章', '耐性绵长'],
     wish: '趁眼神还亮堂，把哥哥没写完的书表补齐，也求陛下放我兄长早日还乡。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '书香幼童', wish: '家里书架堆得满满当当，趁大人们不注意搬个小凳子抽两卷下来看，比玩泥巴有意思多了。' },
+      { ageYears: 22, stageLabel: '青年主家', wish: '早早守寡把孩子拉扯大不容易，夜里孩子睡熟了，点盏小油灯翻翻史书，心里才觉得踏实。' },
+      { ageYears: 54, stageLabel: '续史讲学', wish: '哥哥没写完的那些卷帙，我得一字一句替他补周全了，顺便在宫里教教年轻姑娘们读书识礼。' }
+    ],
     bio: '博学高才，奉旨入东观藏书阁续成《汉书》最重要最难的八表与《天文志》，兼任皇后贵人师表，才名冠绝东汉。'
   },
   {
@@ -1067,6 +1330,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 84, mind: 98, joy: 34, fame: 99, charm: 60, luck: 24 },
     talentNames: ['手巧心灵', '辨草识药', '格物致知'],
     wish: '这剂麻沸散刚调好，再多记几个方子，以后动刀子病人就少受点罪。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '亳州幼童', wish: '跟着乡邻上山采药，闻着满篮子草根树皮的味儿，总觉得每棵草都有自己的脾气。' },
+      { ageYears: 23, stageLabel: '青年游医', wish: '当官束手束脚太麻烦了，不如背着药囊到处给人看病，看见病人疼得直哼哼，真想配副让人不疼的麻药。' },
+      { ageYears: 52, stageLabel: '暮年养生', wish: '身子骨像门轴，天天动弹才不会生锈，大伙儿学着虎鹿熊猿鸟伸展伸展筋骨，比吃补药管用多啦！' }
+    ],
     bio: '游学行医擅内、外、针灸各科，首创全身麻醉剂“麻沸散”实施腹腔手术并编创健身“五禽戏”，被尊为“外科鼻祖”。'
   },
   // ================= 魏晋南北朝 =================
@@ -1086,6 +1354,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 62, mind: 98, joy: 54, fame: 99, charm: 56, luck: 80 },
     talentNames: ['审势布局', '出口成章', '一呼百应'],
     wish: '对酒当歌，人生几何！只盼天下早日定下来，少些白骨露于野。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '顽皮幼童', wish: '整天拉着小伙伴去山里追兔子打弹弓，叔父又去告状了？嘿，我装个头晕糊弄过去再说！' },
+      { ageYears: 21, stageLabel: '青年校尉', wish: '京城里豪强仗势欺人太不像话，我把五色大棒挂在衙门口，管他谁家亲戚，犯了禁照打不误！' },
+      { ageYears: 53, stageLabel: '壮年横槊', wish: '头发都花白了，北方总算平定下来，趁着身子还能折腾，真想把这四分五裂的天下彻底拢到一块儿！' }
+    ],
     bio: '统一中国北方，推行屯田与唯才是举，开创建安风骨诗风，“老骥伏枥，志在千里”慷慨苍凉。'
   },
   {
@@ -1104,6 +1377,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 38, mind: 100, joy: 36, fame: 100, charm: 84, luck: 32 },
     talentNames: ['审势布局', '榫卯结构感', '筹算心计'],
     wish: '既受了先帝托付，这摊子事再难也得扛到底，只盼北伐能顺顺当当。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '乱世幼童', wish: '跟着叔父一路往南躲避战乱，虽然颠沛流离，但只要一家人在一起，找块安稳地就能读书。' },
+      { ageYears: 22, stageLabel: '隆中青年', wish: '白天扛锄头下地种几亩薄田，晚上和几个知己烤火聊天，外头打得再凶，我先沉住气看清大势。' },
+      { ageYears: 47, stageLabel: '操劳晚年', wish: '大小军务和粮草账目都得亲自过一遍才放心，明知道身子吃不消，可答应当年托付的事绝不能半途而废。' }
+    ],
     bio: '中国传统文化中忠臣与智慧的化身，治蜀严明富庶，研制木牛流马、改进连弩，留下前后《出师表》传诵千古。'
   },
   {
@@ -1122,6 +1400,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 54, mind: 96, joy: 86, fame: 99, charm: 88, luck: 76 },
     talentNames: ['笔走龙蛇', '品茗识香', '出口成章'],
     wish: '今日天朗气清、微风和畅，趁着微醺正好把大家写的诗序一并记下来。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '临池幼童', wish: '每天写完字去屋后池塘洗毛笔，池水都快染黑了，不过今天这几个横竖看着顺眼多了！' },
+      { ageYears: 22, stageLabel: '坦腹青年', wish: '听说有人来家里相女婿，大热天的我才懒得穿戴整齐装样子，敞着肚子躺床上吃胡饼多凉快！' },
+      { ageYears: 48, stageLabel: '山阴雅集', wish: '约上三五好友在溪边喝酒吹风，趁着微醺提笔写下今天的心境，人生能有几个这样痛快的下午啊。' }
+    ],
     bio: '微醺之下挥毫写就天下第一行书《兰亭集序》，摆脱汉魏质朴书风，开创飘逸俊雅的书法审美高峰。'
   },
   {
@@ -1140,6 +1423,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 50, mind: 95, joy: 88, fame: 98, charm: 64, luck: 48 },
     talentNames: ['出口成章', '品茗识香', '音律通神'],
     wish: '为五斗米折腰这种事我不干，还是回家种豆子、喝两杯浊酒自在。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '柴桑幼童', wish: '家门前几棵柳树底下最凉快，拿着闲书随便翻两页，看懂意思就高兴，懒得逐字死抠。' },
+      { ageYears: 24, stageLabel: '青年谋生', wish: '家里人口多开销大，只好硬着头皮出去谋个小官糊口，可整天迎合上司实在让人浑身不自在。' },
+      { ageYears: 45, stageLabel: '归田闲居', wish: '脱了官服回家种豆子、摘菊花，虽然晚上常饿肚子，但不用再弯腰看人脸色，睡得格外香甜！' }
+    ],
     bio: '开创中国田园诗派，“采菊东篱下，悠然见南山”成为千百年来中国人精神栖居的理想图景。'
   },
   {
@@ -1158,6 +1446,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 62, mind: 100, joy: 68, fame: 98, charm: 52, luck: 70 },
     talentNames: ['筹算心计', '观星测历', '格物致知'],
     wish: '地上的圆再割一倍试试，小数点后面这几位，总能再算精些吧。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '算学幼童', wish: '大人们算圆圈周长老是差那么一点点，我在院子里画个大圆，用小木棍一点点量个明白！' },
+      { ageYears: 24, stageLabel: '青年研历', wish: '老历法算出来的节气和月亮圆缺差太远了，不管那些老古董怎么反对，数字摆在这儿骗不了人！' },
+      { ageYears: 54, stageLabel: '造器暮年', wish: '拿竹算筹在屋里反复推算了好几个月，终于把圆周率算到小数点后七位，顺手再改艘不用桨也能跑的快船！' }
+    ],
     bio: '首次将圆周率精确到 3.1415926 与 3.1415927 之间，领先世界近千年，并编订先进的《大明历》。'
   },
   {
@@ -1176,6 +1469,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 95, mind: 74, joy: 60, fame: 98, charm: 86, luck: 78 },
     talentNames: ['行远耐劳', '手巧心灵', '逢凶化吉'],
     wish: '什么尚书郎我可不当，仗打完我就想回家脱下甲衣，看看爹娘。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '乡间女童', wish: '听着织布机咔哒咔哒响，其实心里老想溜出去骑骑院里的枣红马、拉拉父亲挂墙上的旧弓。' },
+      { ageYears: 18, stageLabel: '束发从军', wish: '爹年纪大了腿脚不好，弟弟又还小，我把头发盘起来换上男装去顶名额，千万别叫人看穿了！' },
+      { ageYears: 32, stageLabel: '卸甲还乡', wish: '在边关风餐露宿十几年总算平安回来了，什么高官封赏我都不要，只想赶紧骑马回家看看爹娘！' }
+    ],
     bio: '《木兰辞》传唱千古，十二年军旅无人识破女儿身，以忠孝与勇毅铸就家喻户晓的巾帼传奇。'
   },
   {
@@ -1190,10 +1488,15 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     regionId: 'yanzhao',
     birthplace: '河北涿州',
     occupation: '汉昭烈帝·蜀汉开国皇帝',
-    rarity: 'SSR',
-    attributes: { body: 78, mind: 88, joy: 46, fame: 97, charm: 72, luck: 62 },
+    rarity: 'UR',
+    attributes: { body: 78, mind: 88, joy: 46, fame: 99, charm: 72, luck: 62 },
     talentNames: ['百折不挠', '一呼百应', '察言观色'],
     wish: '打了半辈子败仗了，能有一块安稳落脚的地方喘口气，再找几位有本事的兄弟。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '涿郡幼童', wish: '跟着阿娘在街边编草鞋、卖草席，看着村口那棵大桑树，总觉得自己以后不会一辈子就窝在这儿。' },
+      { ageYears: 23, stageLabel: '青年结义', wish: '手头没钱没势，还好遇上关羽张飞这俩过命的兄弟，哪怕睡一张床、吃一锅饭，心里也踏实得很！' },
+      { ageYears: 50, stageLabel: '辗转半生', wish: '飘零大半辈子总算有了块安身立命的地方，逃难时百姓愿意拖家带口跟着我走，绝不能丢下他们不管！' }
+    ],
     bio: '织席贩履起家，屡败屡战半百始得荆益立足，诚待诸葛亮与关张，白帝城托孤尽显君臣相知之信。'
   },
   {
@@ -1212,6 +1515,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 99, mind: 80, joy: 38, fame: 100, charm: 84, luck: 30 },
     talentNames: ['天生神力', '爆发惊人', '百折不挠'],
     wish: '胳膊上这点小伤算什么，你只管刮骨，别耽误我跟马良下完这盘棋。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '解州幼童', wish: '天生力气比别家孩子大一截，看不惯街上恶霸欺负弱小，顺手帮人出头心里才痛快。' },
+      { ageYears: 24, stageLabel: '青年随兄', wish: '既然认准了大哥，哪怕眼下穷得叮当响，我也死心塌地跟着走，顺便夜里点盏灯多翻两页史书。' },
+      { ageYears: 48, stageLabel: '镇守一方', wish: '大哥把这么要紧的荆州交给我守着，刮骨疗毒这点疼算什么？下着棋照样能扛过去！' }
+    ],
     bio: '策马万众中斩颜良、水淹七军威震华夏，以忠义仁勇被儒释道及民间共尊为“关圣帝君”“武圣”。'
   },
   {
@@ -1227,9 +1535,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河北正定',
     occupation: '镇东将军·常胜名将',
     rarity: 'SSR',
-    attributes: { body: 96, mind: 84, joy: 62, fame: 97, charm: 88, luck: 80 },
+    attributes: { body: 96, mind: 84, joy: 62, fame: 97, charm: 82, luck: 78 },
     talentNames: ['身手敏捷', '胆大包天', '耐性绵长'],
     wish: '小公子在我怀里系紧了，前面还有重重围兵，冲出去就安全了！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '常山幼童', wish: '天不亮就起床扎马步、练长枪，师傅说练武先练心，越是危急关头越不能乱了手脚。' },
+      { ageYears: 22, stageLabel: '青年从军', wish: '听说谁真心实意爱护百姓，我就去投奔谁，打仗不是为了抢地盘，是为了让老百姓少受点苦。' },
+      { ageYears: 50, stageLabel: '沉稳老将', wish: '打赢了千万别急着分田分宅子，老百姓的房子本来就是他们的，军纪严明大伙儿才能安心。' }
+    ],
     bio: '长坂坡单骑救主、汉水空营计退曹军，征战数十载忠勇慎行、廉洁克己，被赞“子龙一身都是胆也”。'
   },
   {
@@ -1245,9 +1558,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '安徽庐江舒县',
     occupation: '东吴大都督·赤壁统帅',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 97, joy: 54, fame: 97, charm: 96, luck: 36 },
+    attributes: { body: 74, mind: 94, joy: 54, fame: 97, charm: 96, luck: 36 },
     talentNames: ['审势布局', '音律通神', '耳辨宫商'],
     wish: '东风今晚要是真能借来，曹操那些连在一起的大船就全交代了！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '庐江幼童', wish: '家里有吃有穿，平时练练骑射再学学拨琴，谁弹错一个音我耳朵尖得很，一下就能听出来！' },
+      { ageYears: 21, stageLabel: '青年俊才', wish: '把自家粮仓打开一半借给好兄弟创业，咱们两个联手在江东闯出一片天地来！' },
+      { ageYears: 33, stageLabel: '大军临江', wish: '北边来了几十万大军把大伙儿吓得不轻，其实水战是咱们的强项，等东风一起，一把火就能定乾坤！' }
+    ],
     bio: '二十四岁领兵平江东，三十三岁在赤壁以弱胜强奠定三国鼎立，精通音律风雅绝伦，可惜三十六岁英年早逝。'
   },
   {
@@ -1263,9 +1581,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '浙江富阳',
     occupation: '吴大帝·东吴开国皇帝',
     rarity: 'SSR',
-    attributes: { body: 82, mind: 92, joy: 60, fame: 97, charm: 74, luck: 84 },
+    attributes: { body: 82, mind: 92, joy: 60, fame: 97, charm: 72, luck: 81 },
     talentNames: ['审势布局', '察言观色', '识风认水'],
     wish: '哥留下的这江东摊子我接稳了，谁想过江试试，先问问我的水军。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '江东幼童', wish: '哥哥在外面打天下威风凛凛的，我年纪小跟不上，就多学学怎么招呼客人、管管家里的事吧。' },
+      { ageYears: 19, stageLabel: '少年接班', wish: '哥哥走得太突然，江东这么大摊子全压在我肩上，外事听周瑜的、内事听张昭的，咬牙也得撑住！' },
+      { ageYears: 52, stageLabel: '坐断东南', wish: '守了大半辈子江东，只要手下将领齐心、农桑兴旺，北边再来多少兵马咱们也不怵。' }
+    ],
     bio: '十八岁继位统领江东，善任周瑜、鲁肃、吕蒙、陆逊等将相，联刘抗曹赢赤壁之战，定鼎建业开发江南并派船队达夷洲。'
   },
   {
@@ -1281,9 +1604,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南温县',
     occupation: '曹魏太傅·西晋奠基人',
     rarity: 'SSR',
-    attributes: { body: 76, mind: 99, joy: 54, fame: 97, charm: 66, luck: 92 },
+    attributes: { body: 76, mind: 92, joy: 54, fame: 97, charm: 66, luck: 86 },
     talentNames: ['审势布局', '耐性绵长', '察言观色'],
     wish: '急什么，他送女装来羞辱我也不生气，看谁先熬不住这口气。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '河内幼童', wish: '家里兄弟八个个个聪明，我平时话不多，喜欢静静看着大人们下棋谈事，把路数记在心里。' },
+      { ageYears: 24, stageLabel: '青年蛰伏', wish: '外头局势乱得很，有人请我出山先推说腿疼起不来床，摸清风向再露面也不迟。' },
+      { ageYears: 56, stageLabel: '老谋深算', wish: '对手天天在营外骂阵激我出去决战，爱骂就让他骂去吧！我沉住气守好大营，耗也能把他耗垮。' }
+    ],
     bio: '辅佐曹魏四代君王，五丈原坚壁忍耐拖退蜀汉北伐，七十岁高平陵之变一举掌权，奠定西晋一统天下的家族基础。'
   },
   {
@@ -1299,9 +1627,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '安徽濉溪',
     occupation: '中散大夫·竹林七贤领袖',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 94, joy: 30, fame: 96, charm: 98, luck: 14 },
+    attributes: { body: 74, mind: 87, joy: 30, fame: 96, charm: 84, luck: 14 },
     talentNames: ['音律通神', '出口成章', '百折不挠'],
     wish: '世道再不容我，这一曲《广陵散》我还是想从头到尾安安静静弹完。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '谯郡幼童', wish: '不喜欢整天听人讲那些客套规矩，宁可躲在树荫底下听风声、拨弄两下琴弦。' },
+      { ageYears: 24, stageLabel: '青年打铁', wish: '大夏天光着膀子在柳树下叮叮当当打铁真舒坦！有大官坐马车来拜访？没空搭理，继续打我的铁！' },
+      { ageYears: 36, stageLabel: '临风抚琴', wish: '这一辈子活得率真痛快、没违过本心，就算走到头了，临走前再把最爱的那支曲子好好弹一遍吧。' }
+    ],
     bio: '身高七尺八寸风姿龙章凤姿，作《声无哀乐论》《与山巨源绝交书》，宁折不弯遭权臣构陷，临刑索琴奏《广陵散》从容赴死。'
   },
   {
@@ -1317,9 +1650,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏无锡',
     occupation: '虎头将军·中国人物画鼻祖',
     rarity: 'SSR',
-    attributes: { body: 64, mind: 95, joy: 82, fame: 96, charm: 72, luck: 76 },
+    attributes: { body: 64, mind: 88, joy: 82, fame: 96, charm: 72, luck: 76 },
     talentNames: ['丹青妙手', '慧眼辨色', '妙语解颐'],
     wish: '脸画完了先别急着点眼珠，那一点神气得留到最后再落笔。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '无锡幼童', wish: '看街坊说话时的眉眼和手势特别好玩，拿根炭条在墙上画出来，大伙儿一看就笑出声了。' },
+      { ageYears: 24, stageLabel: '青年画师', wish: '画人不能光画个衣裳架子，眼睛里那点神采最难捉摸，宁可空着几年慢慢琢磨也不乱点笔！' },
+      { ageYears: 50, stageLabel: '痴绝晚年', wish: '吃甘蔗就得从甜头少的那端慢慢啃，越吃越甜！别人笑我傻，我倒觉得活得挺有滋味。' }
+    ],
     bio: '以才绝、画绝、痴绝名动东晋，留《洛神赋图》《女史箴图》摹本，提出“以形写神”“迁想妙得”奠定中国绘画美学理论。'
   },
   {
@@ -1335,9 +1673,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山西大同平城',
     occupation: '北魏孝文帝·民族融合改革者',
     rarity: 'SSR',
-    attributes: { body: 54, mind: 96, joy: 46, fame: 96, charm: 78, luck: 42 },
+    attributes: { body: 54, mind: 93, joy: 46, fame: 96, charm: 75, luck: 42 },
     talentNames: ['审势布局', '语言天成', '胆大包天'],
     wish: '朝堂上老头们再吵，这都城我也搬定了，大家换身新衣裳学说新话吧。',
+    stageWishes: [
+      { ageYears: 8, stageLabel: '平城幼童', wish: '祖母管教得真严，冬天穿单衣也不能叫冷，不过多读些中原典籍确实让人心里敞亮。' },
+      { ageYears: 21, stageLabel: '青年亲政', wish: '平城风沙太大，粮草运进来太费劲，要让国家真正强盛融合，非得狠下心把都城往南迁到洛阳！' },
+      { ageYears: 30, stageLabel: '锐意革新', wish: '改服饰、通婚嫁、学汉话阻力不小，好些老臣私下抱怨，可为了子孙后代的长远气象，这步必须迈出去！' }
+    ],
     bio: '力排众议迁都洛阳，推行均田制、三长制与全面汉化改革，有力推动北方民族大融合，为隋唐盛世奠基。'
   },
   {
@@ -1353,9 +1696,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山东寿光',
     occupation: '高阳太守·农学家《齐民要术》作者',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 97, joy: 68, fame: 95, charm: 50, luck: 74 },
+    attributes: { body: 72, mind: 90, joy: 68, fame: 95, charm: 50, luck: 74 },
     talentNames: ['格物致知', '耐性绵长', '辨草识药'],
     wish: '老农种地顺口念的那些歌谣可比书上实在多了，得赶紧拿笔记下来。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '寿光幼童', wish: '村里老农看一眼云彩就知道明天落不落雨，什么时候撒种、怎么沤肥，里头的学问真不少。' },
+      { ageYears: 24, stageLabel: '青年牧农', wish: '自己试着养了几百只羊，没想到第一年没照顾好死了一大半，赶紧向老牧民请教经验记下来！' },
+      { ageYears: 54, stageLabel: '著书劝农', wish: '把这辈子走村串户问来的种地、酿醋、腌菜、养牲口法子全整理成书，百姓照着做肯定少走弯路！' }
+    ],
     bio: '编著中国现存最早最完整的农书《齐民要术》十卷，总结黄河中下游农林牧副渔与食品酿造技术，影响后世千年农业。'
   },
   // ================= 隋唐 =================
@@ -1375,6 +1723,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 84, mind: 97, joy: 62, fame: 100, charm: 84, luck: 86 },
     talentNames: ['审势布局', '一呼百应', '笔走龙蛇'],
     wish: '今天朝堂上魏征那老头又得挑我毛病了，算了，听着总比听阿谀话强。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '关中幼童', wish: '平时爱骑马射箭，也爱听家里来往的豪杰谈论天下大势，总觉得这乱世快到头了。' },
+      { ageYears: 20, stageLabel: '青年统帅', wish: '带着亲兵冲在最前头，只要能早日平定四方割据，让百姓安安稳稳种地，吃再多苦都值！' },
+      { ageYears: 40, stageLabel: '贞观盛世', wish: '听顺耳的话容易糊涂，多听听逆耳的真话才能少犯错；盼着四海安宁、丰收年年，老百姓手里都有余粮。' }
+    ],
     bio: '开创“贞观之治”，任贤纳谏、轻徭薄赋，使大唐成为当时世界上最开放繁荣的文明中心。'
   },
   {
@@ -1390,9 +1743,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南洛阳偃师',
     occupation: '高僧·翻译家·旅行家',
     rarity: 'UR',
-    attributes: { body: 86, mind: 98, joy: 72, fame: 99, charm: 66, luck: 78 },
+    attributes: { body: 86, mind: 95, joy: 72, fame: 99, charm: 66, luck: 78 },
     talentNames: ['行远耐劳', '通译四方', '过目不忘'],
     wish: '认准了往西天求经的路，前面沙漠再远再难，我也一步都不回头。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '偃师幼童', wish: '跟着哥哥在寺里听人讲经，听着听着就入了迷，怎么好多地方的说法互相打架呢？' },
+      { ageYears: 24, stageLabel: '青年求法', wish: '既然手头的译本总有说不通的地方，那我就自己往西走一趟，哪怕前面是茫茫戈壁，不弄明白绝不回头！' },
+      { ageYears: 50, stageLabel: '长安译经', wish: '风霜雨雪走了十七年总算把经卷背回来了，趁眼还不花、手还能写，抓紧把它们原原本本译成汉语吧。' }
+    ],
     bio: '独行五万里西游天竺十七载，著《大唐西域记》，主持译经千余卷，其精神直接启迪了名著《西游记》。'
   },
   {
@@ -1411,6 +1769,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 76, mind: 99, joy: 54, fame: 100, charm: 88, luck: 92 },
     talentNames: ['审势布局', '一呼百应', '出口成章'],
     wish: '谁说女子做不得主？这龙椅坐稳了，天下照样井井有条。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '利州幼童', wish: '家里常有官吏商客来往，我躲在屏风后头听他们聊政事，觉得比学女红有意思多了。' },
+      { ageYears: 22, stageLabel: '宫闱历练', wish: '在深宫里光靠忍让活不下去，多看书、多留心朝局动向，总有一天要把命运攥在自己手里。' },
+      { ageYears: 66, stageLabel: '临朝执政', wish: '选人才不管出身高低，有真本事就大胆用！至于后人怎么议论我，留块无字碑让他们自己评说去吧。' }
+    ],
     bio: '大力推行殿试与武举，不拘一格提拔寒门良臣，承接贞观遗风、下启开元盛世，政局稳固长达半世纪。'
   },
   {
@@ -1429,6 +1792,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 98, mind: 97, joy: 84, fame: 98, charm: 62, luck: 86 },
     talentNames: ['辨草识药', '格物致知', '五味调和'],
     wish: '人命至重，有贵千金，谁找我看病我都一视同仁，绝不推辞。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '耀州幼童', wish: '从小身子弱老吃苦药，干脆自己学着认草药、翻医书，既能照看自己，也能帮村里人省点药钱。' },
+      { ageYears: 24, stageLabel: '青年行医', wish: '不管来找我看病的是达官贵人还是讨饭乞丐，大冷天半夜敲门我也得背起药箱赶紧走！' },
+      { ageYears: 82, stageLabel: '百岁医翁', wish: '活到这把年纪全靠平时吃饭七分饱、心气平和；再把这辈子攒下的好方子补录一遍，多救一个人是一条命啊。' }
+    ],
     bio: '享寿逾百岁，著《备急千金要方》，提出“大医精诚”的医德准则，并创用食疗、急救与导引养生法。'
   },
   {
@@ -1444,7 +1812,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '四川江油',
     occupation: '诗仙·盛唐浪漫主义诗人',
     rarity: 'UR',
-    attributes: { body: 74, mind: 99, joy: 78, fame: 100, charm: 90, luck: 44 },
+    attributes: { body: 74, mind: 95, joy: 78, fame: 100, charm: 90, luck: 44 },
     talentNames: ['出口成章', '品茗识香', '音律通神'],
     wish: '仰天大笑出门去，我辈岂是蓬蒿人！',
     stageWishes: [
@@ -1469,7 +1837,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南巩义',
     occupation: '诗圣·现实主义诗人',
     rarity: 'UR',
-    attributes: { body: 26, mind: 99, joy: 14, fame: 100, charm: 48, luck: 18 },
+    attributes: { body: 26, mind: 95, joy: 14, fame: 100, charm: 48, luck: 18 },
     talentNames: ['出口成章', '察言观色', '笔走龙蛇'],
     wish: '屋顶漏雨漏得整夜睡不着，真盼着哪天大家都能住上结实宽敞的大房子，刮风下雨也不用再挨冻受苦啦！',
     stageWishes: [
@@ -1496,6 +1864,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 64, mind: 96, joy: 68, fame: 98, charm: 62, luck: 74 },
     talentNames: ['出口成章', '娓娓道来', '识风认水'],
     wish: '写完诗先念给门口的老婆婆听，她能听懂我就放心收笔。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '新郑幼童', wish: '家里书桌前坐久了手脚发冷，嘴里反复念叨着新学的诗句，念顺口了连冷都忘了。' },
+      { ageYears: 24, stageLabel: '长安青年', wish: '京城米价贵得吓人，租个小院子落脚真不容易，不过考中了进士，总算能替家里扬眉吐气了！' },
+      { ageYears: 55, stageLabel: '江南刺史', wish: '写完诗先念给门口的老婆婆听，她听得懂才算过关！趁在杭州当官，把西湖堤坝好好修一修造福乡邻。' }
+    ],
     bio: '主张“文章合为时而著，歌诗合为事而作”，写下《长恨歌》《琵琶行》，任杭州刺史时疏浚西湖留下白堤佳话。'
   },
   {
@@ -1514,6 +1887,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 80, mind: 97, joy: 58, fame: 99, charm: 68, luck: 88 },
     talentNames: ['审势布局', '筹算心计', '耐性绵长'],
     wish: '别让那帮世家子弟把好位置全占了，考一考真本事再做官才公平。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '关中幼童', wish: '从小在寺里长大性子沉稳，平时不太爱说话，可家里大小事情的轻重缓急我心里都有数。' },
+      { ageYears: 24, stageLabel: '青年朝臣', wish: '乱世里站错队容易丢命，眼下多做事、少张扬，把实权和人脉稳稳握在手里才最靠谱。' },
+      { ageYears: 52, stageLabel: '开皇之治', wish: '分裂了几百年终于重新统一啦，宫里饭菜少上两道荤菜，把省下来的粮食存进各地粮仓，荒年百姓才不慌。' }
+    ],
     bio: '代周建隋平定南陈统一中国，开创三省六部制、科举制与开皇律，“开皇之治”使天下户口与仓廪空前充实。'
   },
   {
@@ -1529,9 +1907,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河北晋州',
     occupation: '郑国公·贞观名相直臣',
     rarity: 'SSR',
-    attributes: { body: 58, mind: 96, joy: 62, fame: 97, charm: 56, luck: 76 },
+    attributes: { body: 58, mind: 89, joy: 62, fame: 97, charm: 56, luck: 76 },
     talentNames: ['明察秋毫', '百折不挠', '舌灿莲花'],
     wish: '圣上要是不爱听真话，我也得把折子递上去，谁叫我管这摊事呢。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '曲城幼童', wish: '家里穷得连顿像样的饭都少见，可我偏爱找旧书看，心想做人就得讲个实实在在的道理。' },
+      { ageYears: 24, stageLabel: '青年漂泊', wish: '乱世里换过几回东家，不是我爱挑拣，是真想找一位肯听劝、能给百姓带来太平的明主。' },
+      { ageYears: 54, stageLabel: '暮年谏臣', wish: '陛下刚才听我顶嘴气得脸都红了，没关系，等他消了气细想，肯定明白我是为了江山长治久安着想。' }
+    ],
     bio: '李世民口中“以人为镜”的千古诤臣，所撰《谏太宗十思疏》言辞切直深远，死后令唐太宗痛叹“朕亡一镜矣”。'
   },
   {
@@ -1547,9 +1930,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山西河津龙门',
     occupation: '初唐四杰之首·天才诗人',
     rarity: 'SSR',
-    attributes: { body: 38, mind: 99, joy: 36, fame: 97, charm: 80, luck: 14 },
+    attributes: { body: 38, mind: 92, joy: 36, fame: 97, charm: 76, luck: 14 },
     talentNames: ['出口成章', '福至心灵', '一学就会'],
     wish: '落霞与孤鹜齐飞，秋水共长天一色，趁着酒劲赶紧把这句写下来！',
+    stageWishes: [
+      { ageYears: 8, stageLabel: '龙门幼童', wish: '听哥哥们背书我听两遍就能顺口接下去，大人们总夸我机灵，我还是更喜欢去河边看日落。' },
+      { ageYears: 18, stageLabel: '青年远游', wish: '虽然被贬了官丢了差事，可正好借机会去巴蜀走一走，海内存知己，天涯若比邻，没啥好垂头丧气的！' },
+      { ageYears: 24, stageLabel: '南下探亲', wish: '路过南昌赶上一场热闹宴会，江天一色美得让人心痒，趁着酒兴挥笔写篇长文，明天再继续赶路看爹去！' }
+    ],
     bio: '六岁能文、十六岁对策登科，于洪州滕王阁写下《滕王阁序》惊艳千古，“海内存知己，天涯若比邻”流传不息，可惜渡海探父溺亡年仅二十六。'
   },
   {
@@ -1565,9 +1953,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南洛阳',
     occupation: '唐玄宗·开元盛世缔造者',
     rarity: 'SSR',
-    attributes: { body: 76, mind: 92, joy: 40, fame: 97, charm: 82, luck: 42 },
+    attributes: { body: 76, mind: 86, joy: 40, fame: 97, charm: 78, luck: 42 },
     talentNames: ['音律通神', '耳辨宫商', '审势布局'],
     wish: '新排的《霓裳羽衣曲》节拍真好，今晚叫梨园的乐师再合奏一遍。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '东都幼童', wish: '宫里规矩森严，闲下来最爱听乐师吹笛打鼓，自己跟着打拍子，觉得什么烦恼都能忘掉。' },
+      { ageYears: 24, stageLabel: '青年亲王', wish: '朝局乱糟糟的太不像话，我和几个信得过的弟兄早已商量妥当，非得把清朗气象重新立起来！' },
+      { ageYears: 52, stageLabel: '盛世帝王', wish: '四海承平、粮仓堆满，长安街市灯火通明，晚上去梨园听听新排的曲子，真希望这好光景永远别散。' }
+    ],
     bio: '早期励精图治开创大唐最辉煌的开元盛世，精于音律创梨园为戏曲鼻祖，晚年倦政宠信奸佞引发安史之乱，盛极而衰令人唏嘘。'
   },
   {
@@ -1582,10 +1975,15 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     regionId: 'zhongyuan',
     birthplace: '河南禹州',
     occupation: '画圣·盛唐壁画大师',
-    rarity: 'SSR',
-    attributes: { body: 72, mind: 95, joy: 78, fame: 97, charm: 64, luck: 76 },
+    rarity: 'UR',
+    attributes: { body: 72, mind: 88, joy: 78, fame: 99, charm: 64, luck: 76 },
     talentNames: ['丹青妙手', '慧眼辨色', '奇思妙想'],
     wish: '把粉墙扫干净，今天趁手热，一口气把这尊神仙的衣带画活了！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '阳翟幼童', wish: '从小没了爹娘只好帮人打杂糊口，干完活捡根树枝在泥地上画人物马匹，画着画着肚子就不饿了。' },
+      { ageYears: 23, stageLabel: '青年画匠', wish: '给寺庙画壁画别拘泥着打草稿，趁着心里那股劲儿上来，大笔一挥，衣带就像真在迎风飘一样！' },
+      { ageYears: 55, stageLabel: '盛唐画翁', wish: '大伙儿都围在墙根底下看我画画，其实山川江水早记在脑子里了，不用带画稿，一天就能画完三百里风光！' }
+    ],
     bio: '民间工匠出身，终成盛唐“画圣”，创作壁画三百余间，人物衣褶飘举有“吴带当风”之誉，塑就中国人物画高峰。'
   },
   {
@@ -1601,9 +1999,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '陕西华州',
     occupation: '汾阳郡王·再造大唐中兴名将',
     rarity: 'SSR',
-    attributes: { body: 90, mind: 94, joy: 86, fame: 97, charm: 74, luck: 96 },
+    attributes: { body: 90, mind: 81, joy: 86, fame: 97, charm: 72, luck: 96 },
     talentNames: ['审势布局', '察言观色', '逢凶化吉'],
     wish: '院门不用关太严，家里坦坦荡荡的，省得别人背后瞎猜忌。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '华州幼童', wish: '天生身板结实，天天在院子里练弓马举石锁，爹说习武之人最要紧的是脾气稳、能容人。' },
+      { ageYears: 24, stageLabel: '青年武举', wish: '考中武举去了边塞守城，带兵打仗得赏罚分明，跟弟兄们同甘共苦，守好每一寸防线。' },
+      { ageYears: 70, stageLabel: '富贵晚年', wish: '家里儿孙满堂都快认不全啦，院门敞开着谁想来串门都行，平平安安、坦坦荡荡比什么权势都踏实。' }
+    ],
     bio: '武举出身，安史之乱时收复两京“权倾天下而朝不忌，功盖一代而主不疑”，福寿全归享寿八十五岁，成为功臣善终典范。'
   },
   {
@@ -1619,9 +2022,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山西永济蒲州',
     occupation: '诗佛·山水田园诗人兼画家',
     rarity: 'UR',
-    attributes: { body: 58, mind: 98, joy: 68, fame: 99, charm: 88, luck: 54 },
+    attributes: { body: 58, mind: 95, joy: 68, fame: 99, charm: 88, luck: 54 },
     talentNames: ['出口成章', '丹青妙手', '音律通神'],
     wish: '行到水穷处，坐看云起时，在山里发呆画画才是最快活的事。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '蒲州幼童', wish: '屋里安静得很，写完功课就爱拿小毛笔涂两笔远山，再拨两下琵琶，心里清清爽爽的。' },
+      { ageYears: 21, stageLabel: '长安青年', wish: '高中了状元又结交了一帮好朋友，长安城里春光正好，想趁年轻多干几件漂亮事！' },
+      { ageYears: 48, stageLabel: '山居晚年', wish: '朝堂上的风波看够了，下班回到山脚下的小院子，喝杯清茶、听听松风落雨，比啥都自在。' }
+    ],
     bio: '十九岁状元及第，诗画音律皆绝，苏轼盛赞其“诗中有画，画中有诗”，开创南宗山水画派并留下无数空灵名篇。'
   },
   {
@@ -1640,6 +2048,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 78, mind: 96, joy: 28, fame: 99, charm: 68, luck: 26 },
     talentNames: ['笔走龙蛇', '百折不挠', '一呼百应'],
     wish: '让我投降叛贼？七十多岁的人了，要骨气还是要命，我心里清楚得很。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '琅琊幼童', wish: '家里没钱买好纸，拿黄土和水抹在墙上练大字，阿娘说字要写得端端正正，做人也一样。' },
+      { ageYears: 24, stageLabel: '青年进士', wish: '考中进士出来当官，看见地方上有人受冤屈就忍不住想管，哪怕得罪上司也不能装糊涂。' },
+      { ageYears: 66, stageLabel: '暮年守节', wish: '年纪大了骨头反而更硬，该守的城池绝不退让，该说的大义绝不改口，心里坦荡荡的没啥好怕！' }
+    ],
     bio: '安史之乱率先起兵抗叛，“颜筋柳骨”与《祭侄文稿》名垂书史，晚年孤身奉诏劝降叛将李希烈遭缢杀，风骨炳耀千秋。'
   },
   {
@@ -1658,6 +2071,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 56, mind: 78, joy: 34, fame: 97, charm: 100, luck: 20 },
     talentNames: ['踏歌有节', '音律通神', '耳辨宫商'],
     wish: '只盼岭南那筐新鲜荔枝快马送到时，冰块还没化完才好。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '蜀地幼童', wish: '跟着叔父在院子里听曲儿学舞，只要音乐一响起来，脚尖就忍不住跟着节奏轻轻转圈。' },
+      { ageYears: 21, stageLabel: '深宫青春', wish: '宫里的花开得真艳，大家听见我新排的舞曲都连连叫好，盼着能一直这样快快乐乐、无忧无虑。' },
+      { ageYears: 34, stageLabel: '长生殿月', wish: '外头隐约听说边关不太平，心里总有点七上八下，只盼今夜月色安稳、这份情分能长长久久。' }
+    ],
     bio: '擅歌舞通音律，精演《霓裳羽衣曲》，被白居易《长恨歌》写入永恒悲情，“云想衣裳花想容”名动千古。'
   },
   {
@@ -1673,9 +2091,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '湖北天门竟陵',
     occupation: '茶圣·《茶经》作者',
     rarity: 'SSR',
-    attributes: { body: 66, mind: 95, joy: 76, fame: 97, charm: 48, luck: 64 },
+    attributes: { body: 66, mind: 88, joy: 76, fame: 97, charm: 48, luck: 64 },
     talentNames: ['品茗识香', '嗅觉灵敏', '舌尖知味'],
     wish: '这眼山泉水煮出来的春茶真是清甜，赶紧记进书里免得忘了味儿。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '寺中幼童', wish: '在寺里烧水泡茶最拿手了，可老和尚偏要我整天念经，我倒更喜欢偷跑出去看戏、尝山泉水！' },
+      { ageYears: 22, stageLabel: '青年寻茶', wish: '背着小包袱走遍江南茶山，哪里的叶子嫩、哪口泉水甜、烧水冒到第几层泡最香，我全得亲自试一遍！' },
+      { ageYears: 50, stageLabel: '隐居煮茶', wish: '官府又来请我去当官？不去不去！还是关起门来生火煮一壶清茶，和懂茶的老友聊聊天最舒坦。' }
+    ],
     bio: '幼为弃婴由禅寺收养，成年拒绝官职潜心考察名茶名泉，著世界第一部茶叶专著《茶经》，被尊为中华“茶圣”。'
   },
   {
@@ -1691,9 +2114,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南沁阳',
     occupation: '晚唐诗坛巨匠·无题诗宗师',
     rarity: 'SSR',
-    attributes: { body: 40, mind: 98, joy: 18, fame: 97, charm: 76, luck: 16 },
+    attributes: { body: 40, mind: 91, joy: 18, fame: 97, charm: 73, luck: 16 },
     talentNames: ['出口成章', '耳辨宫商', '心无旁骛'],
     wish: '春蚕到死丝方尽，蜡炬成灰泪始干，罢了，写出来心里好受些。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '河内幼童', wish: '爹走得早，家里日子全靠省吃俭用，放学回家帮着抄书挣点零钱，顺便把喜欢的句子默默背下来。' },
+      { ageYears: 23, stageLabel: '青年幕僚', wish: '考了这么多回总算有了着落，可两头恩人互相不对付，夹在中间左右为难，心里憋屈得没处说。' },
+      { ageYears: 39, stageLabel: '巴山夜雨', wish: '外头下了一整夜的秋雨，离家太远连封平安信都寄不到，只盼早点回去和家里人一起剪灯夜话吧。' }
+    ],
     bio: '夹缝中漂泊幕府郁郁不得志，却以凄艳深挚的《锦瑟》《无题》将近体诗意境推至极致，四十余岁病逝故里。'
   },
   // ================= 五代十国 =================
@@ -1710,9 +2138,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '浙江杭州临安',
     occupation: '吴越武肃王·保境安民之主',
     rarity: 'SSR',
-    attributes: { body: 88, mind: 95, joy: 82, fame: 95, charm: 66, luck: 92 },
+    attributes: { body: 88, mind: 88, joy: 82, fame: 95, charm: 66, luck: 92 },
     talentNames: ['识风认水', '审势布局', '耐性绵长'],
     wish: '陌上花开，可缓缓归矣。外头太平些，家里人也能安心。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '临安幼童', wish: '村口大树底下我和小伙伴们排兵布阵，谁敢不听指挥我就罚他，大人们都笑我像个小头领。' },
+      { ageYears: 22, stageLabel: '青年贩盐', wish: '挑着担子走街串巷贩私盐虽然辛苦，可练出一身好腿脚和好眼力，乱世里总得有自保的本事！' },
+      { ageYears: 58, stageLabel: '保境安民', wish: '外头中原打成一锅粥，咱们吴越就老老实实修海塘、疏河道、通商贸，让乡亲们安稳过日子比啥都强！' }
+    ],
     bio: '起自贩盐草莽，于乱世建立吴越国并修筑捍海石塘、疏浚西湖，“保境安民”使江南免于战火，后世《钱氏家训》人才辈出。'
   },
   {
@@ -1728,9 +2161,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河北沧州景城',
     occupation: '五代长乐老·雕版印经推手',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 94, joy: 54, fame: 94, charm: 56, luck: 86 },
+    attributes: { body: 68, mind: 87, joy: 54, fame: 94, charm: 56, luck: 82 },
     talentNames: ['察言观色', '耐性绵长', '逢凶化吉'],
     wish: '不管上面坐着谁，先赶紧把这批书印出来，免得兵荒马乱又烧没了。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '沧州幼童', wish: '家里种地勉强糊口，我最爱帮村里老人跑腿念信，觉得能让大家少吃点亏就是件好事。' },
+      { ageYears: 24, stageLabel: '青年幕官', wish: '乱世里刀枪无眼，当文官说话得讲究分寸，能劝主子少杀一个人、少加一道税，我就没白坐这把交椅。' },
+      { ageYears: 60, stageLabel: '暮年印书', wish: '朝代换了一茬又一茬，好些古书都快烧光了，赶紧找工匠把经典刻在木板上印出来，乱世里总得留点书香！' }
+    ],
     bio: '乱世历仕五朝十君而不倒，主持首次由官方大规模雕版印刷儒家经典《九经》，在兵燹遍地的五代竭力保全黎民与文脉。'
   },
   {
@@ -1746,9 +2184,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山西太原晋阳',
     occupation: '后唐庄宗·乱世军神',
     rarity: 'SSR',
-    attributes: { body: 94, mind: 84, joy: 32, fame: 95, charm: 78, luck: 24 },
+    attributes: { body: 94, mind: 84, joy: 32, fame: 95, charm: 75, luck: 24 },
     talentNames: ['爆发惊人', '音律通神', '胆大包天'],
     wish: '今晚戏台子上的鼓点再敲响亮些，打完胜仗就该听听曲儿解乏。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '晋阳幼童', wish: '跟着父亲在军营里长大，骑马打猎比谁都疯，闲下来还爱跟着乐师学唱两嗓子戏！' },
+      { ageYears: 23, stageLabel: '少年接帅', wish: '父亲临终留下的三支箭我天天供在屋里，眼下强敌压境，我非得带着弟兄们一场场把账讨回来！' },
+      { ageYears: 38, stageLabel: '建国之后', wish: '打了十几年仗总算把天下拿下来了，天天绷着神经实在太累，偶尔画个花脸登台唱出戏松快松快吧。' }
+    ],
     bio: '“生子当如李亚子”，年轻时勇冠三军十五年灭梁称帝，兼通音律自号“李天下”，登基三年后却因疏于政事死于兵变。'
   },
   {
@@ -1764,9 +2207,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏江南',
     occupation: '南唐画院待诏·《韩熙载夜宴图》作者',
     rarity: 'SSR',
-    attributes: { body: 58, mind: 94, joy: 52, fame: 95, charm: 60, luck: 54 },
+    attributes: { body: 58, mind: 87, joy: 52, fame: 95, charm: 60, luck: 54 },
     talentNames: ['丹青妙手', '过目不忘', '明察秋毫'],
     wish: '刚才那桌酒席宾客的神态我都记在眼里了，得趁没忘赶紧起稿画下来。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '江南幼童', wish: '看街坊过节聚餐热闹极了，谁笑得开心、谁暗地里皱眉头，我回家拿毛笔照着画下来，居然一模一样！' },
+      { ageYears: 24, stageLabel: '青年画师', wish: '画画光把五官画准还不够，得把人家心里那点藏不住的喜怒哀乐都画进眼神里去。' },
+      { ageYears: 48, stageLabel: '夜访记影', wish: '皇上派我去偷看那位大臣家里的夜宴，满屋子丝竹管弦热闹得很，可他眼神里怎么透着股化不开的愁苦呢？' }
+    ],
     bio: '受南唐后主李煜之命夜窥韩熙载府邸，仅凭惊人记忆力绘就传世名画《韩熙载夜宴图》，成为中国人物叙事画巅峰之作。'
   },
   {
@@ -1782,9 +2230,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河北邢台尧山',
     occupation: '后周世宗·五代第一明君',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 97, joy: 36, fame: 97, charm: 76, luck: 22 },
+    attributes: { body: 74, mind: 90, joy: 36, fame: 97, charm: 73, luck: 22 },
     talentNames: ['审势布局', '一呼百应', '胆大包天'],
     wish: '再给我三十年吧，前十年平定四方，再休养十年，后十年让天下太平。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '邢台幼童', wish: '跟着姑父一家过日子，学会了勤快懂事，白天帮着打理茶商账目，晚上偷偷练两套枪棒。' },
+      { ageYears: 22, stageLabel: '青年行商', wish: '跑了几年南北商路，亲眼看见各地百姓被乱兵折腾得有多苦，心里憋着一股劲儿想让这乱世早点结束！' },
+      { ageYears: 35, stageLabel: '励精图治', wish: '我给自己定了个三十年计划：十年拓天下、十年养百姓、十年致太平，一天都耽误不得，抓紧干吧！' }
+    ],
     bio: '五代少有的英明帝王，短短在位五年多便整军理政、疏浚汴河、北伐收复燕云三州，惜三十九岁壮志未酬病逝，直接为北宋统一奠基。'
   },
   {
@@ -1800,9 +2253,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏南京金陵',
     occupation: '南唐后主·千古词帝',
     rarity: 'UR',
-    attributes: { body: 46, mind: 98, joy: 14, fame: 100, charm: 88, luck: 10 },
+    attributes: { body: 46, mind: 95, joy: 14, fame: 100, charm: 88, luck: 10 },
     talentNames: ['出口成章', '音律通神', '丹青妙手'],
     wish: '往事只堪哀，对景难排，真愿来生再也别生在帝王家。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '金陵幼童', wish: '宫里的哥哥们整天争着当太子，我才懒得掺和呢，躲在偏殿里写写字、画两笔花鸟多清静！' },
+      { ageYears: 24, stageLabel: '青年国主', wish: '没想到最后还是轮到我来当家，朝政实在让人头疼，还好家里有知心人陪着弹琴填词解闷。' },
+      { ageYears: 39, stageLabel: '北上幽居', wish: '窗外春雨下个不停，梦里又回到江南那片烟柳画桥，可惜醒过来一切都回不去了。' }
+    ],
     bio: '治国失势亡国入汴京为囚，却以血泪将婉约小令升华为直击灵魂的千古杰作，“问君能有几多愁，恰似一江春水向东流”。'
   },
   // ================= 宋元 =================
@@ -1822,6 +2280,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 62, mind: 98, joy: 54, fame: 98, charm: 46, luck: 58 },
     talentNames: ['手巧心灵', '观火辨窑', '格物致知'],
     wish: '把这些泥巴块烧结实了，排完一本书还能拆下来重用，多省功夫！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '乡间幼童', wish: '喜欢捏河边的细胶泥，捏小鸟小马一捏一个准，放在灶膛边烤硬了居然摔不碎！' },
+      { ageYears: 24, stageLabel: '青年刻工', wish: '整块木板刻几百个字，刻错一个就得整块重来，费时又费料，有没有法子把字拆开一个一个拼呢？' },
+      { ageYears: 55, stageLabel: '试印成功', wish: '把胶泥字块烧硬了排在铁板松脂上，印完拆下来还能留着下回接着用，这回印书可省太多工夫啦！' }
+    ],
     bio: '发明胶泥活字印刷术，早于欧洲古登堡四百余年，被沈括载入《梦溪笔谈》，极大降低了人类书籍复制成本。'
   },
   {
@@ -1840,6 +2303,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 56, mind: 100, joy: 40, fame: 98, charm: 56, luck: 44 },
     talentNames: ['格物致知', '观星测历', '手巧心灵'],
     wish: '今天听来的几桩奇事怪物真有意思，赶紧拿笔记下来免得忘了。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '钱塘幼童', wish: '跟着爹走南闯北见了好多稀奇事，山顶上怎么会有海里的贝壳呢？我得拿小本子全记下来！' },
+      { ageYears: 24, stageLabel: '青年小官', wish: '帮地方疏通河道顺便测绘地形，手里有空就琢磨磁针怎么总爱偏一点点，天地间的怪事真有趣。' },
+      { ageYears: 58, stageLabel: '梦溪晚年', wish: '退隐在镇江这座小园子里清静极了，把这辈子见过的天文、算学、手艺和奇闻全写下来留个念想吧。' }
+    ],
     bio: '中国科学史上的坐标人物，记录磁偏角、提出“石油”命名与隙积术，一部《梦溪笔谈》囊括北宋科技巅峰。'
   },
   {
@@ -1855,7 +2323,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '四川眉山',
     occupation: '文豪·美食家·地方父母官',
     rarity: 'UR',
-    attributes: { body: 64, mind: 99, joy: 86, fame: 100, charm: 78, luck: 34 },
+    attributes: { body: 64, mind: 95, joy: 86, fame: 100, charm: 78, luck: 34 },
     talentNames: ['出口成章', '五味调和', '笔走龙蛇'],
     wish: '今晚月色这么好，找张怀民院里散步去。',
     stageWishes: [
@@ -1880,9 +2348,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山东济南章丘',
     occupation: '千古第一才女·婉约词宗',
     rarity: 'UR',
-    attributes: { body: 46, mind: 98, joy: 22, fame: 99, charm: 90, luck: 24 },
+    attributes: { body: 46, mind: 95, joy: 22, fame: 99, charm: 90, luck: 24 },
     talentNames: ['出口成章', '笔走龙蛇', '音律通神'],
     wish: '但愿这几箱金石书画平平安安别再丢了，夜里冷得实在睡不着。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '济南幼童', wish: '院里的秋千荡得老高，跑去溪边划小船玩得忘了时辰，惊起一滩水鸟，回家准得挨两句唠叨！' },
+      { ageYears: 20, stageLabel: '新婚雅趣', wish: '手头虽然不宽裕，可跟夫君一起淘些旧碑拓本、晚上比赛背书猜典故赢茶喝，日子甜得很！' },
+      { ageYears: 52, stageLabel: '漂泊江南', wish: '战乱把家和满屋藏书全冲散了，如今一个人守着冷清窗台听雨滴打在梧桐叶上，真是熬人啊。' }
+    ],
     bio: '婉约派集大成者，前期词清新明丽，南渡后沉哀入骨，兼善金石考据，写下“生当作人杰，死亦为鬼雄”的铿锵名句。'
   },
   {
@@ -1901,6 +2374,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 98, mind: 88, joy: 20, fame: 100, charm: 78, luck: 12 },
     talentNames: ['审势布局', '天生神力', '一呼百应'],
     wish: '真盼着早点带弟兄们北上把丢掉的河山打回来，让大家伙都能平平安安回家过日子！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '汤阴幼童', wish: '家里穷得连好弓都买不起，跟着师傅练枪射箭，天再冷也得把胳膊练得像铁一样硬！' },
+      { ageYears: 21, stageLabel: '青年从军', wish: '北方家乡都快沦陷了，背上刻着娘嘱咐的字，宁可战死沙场也绝不当缩头乌龟！' },
+      { ageYears: 36, stageLabel: '北伐前线', wish: '弟兄们一路打得顺风顺水，眼看就要打回老家了，可朝廷却接连发来退兵令，心里真是憋屈得慌！' }
+    ],
     bio: '率岳家军百战百胜，“撼山易，撼岳家军难”，以“精忠报国”四字成为中华民族气节与赤胆忠心的永恒图腾。'
   },
   {
@@ -1919,6 +2397,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 94, mind: 96, joy: 28, fame: 98, charm: 72, luck: 30 },
     talentNames: ['出口成章', '天生神力', '审势布局'],
     wish: '醉里挑灯看剑，梦回吹角连营，什么时候才肯让我披甲上阵！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '历城幼童', wish: '爷爷常带我登高望远，指着河山说这片土地原本是咱们的，等我长大了非得骑马打回来！' },
+      { ageYears: 22, stageLabel: '青年奇袭', wish: '带上五十个胆大的弟兄直接冲进敌营抓叛徒！年轻就得有这股狠劲儿，南下报国去！' },
+      { ageYears: 56, stageLabel: '闲居带湖', wish: '朝廷不让我上战场，只好在乡下种地喝闷酒，夜里醉了摸出宝剑擦一擦，梦里全还是千军万马。' }
+    ],
     bio: '二十一岁率五十骑突入五万金营生擒叛徒，文能写尽“众里寻他千百度”的深情，武能上马斩将，豪放词压两宋。'
   },
   {
@@ -1934,9 +2417,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '上海松江乌泥泾',
     occupation: '纺织技术革新大师',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 94, joy: 62, fame: 95, charm: 50, luck: 66 },
+    attributes: { body: 72, mind: 87, joy: 62, fame: 95, charm: 50, luck: 66 },
     talentNames: ['手巧心灵', '榫卯结构感', '娓娓道来'],
     wish: '把这架三锭纺车改顺溜了，村里姐妹纺线就能省一半劲儿，冬天也有棉衣穿。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '松江幼童', wish: '整天干不完的家务活，晚上躲在柴房里偷哭，真盼着哪天能逃出这苦日子、自己挣口饭吃。' },
+      { ageYears: 24, stageLabel: '崖州学艺', wish: '流落到海南岛多亏黎族姐妹收留，她们剥棉籽、弹棉花、织彩布的手法真灵巧，我得好好学到手！' },
+      { ageYears: 62, stageLabel: '返乡传艺', wish: '老了总算回到松江老家，把改进的三锭纺车手把手教给乡亲们，大伙儿织布快了、日子都能宽裕起来！' }
+    ],
     bio: '在海南向黎族同胞习得棉纺织技艺后返乡革新三锭脚踏纺车与弹棉弓，推动“松江棉布，衣被天下”。'
   },
   {
@@ -1955,6 +2443,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 94, mind: 94, joy: 64, fame: 99, charm: 78, luck: 86 },
     talentNames: ['审势布局', '天生神力', '察言观色'],
     wish: '今晚请几位老兄弟喝顿好酒，趁早把兵权交出来，大家都能安享富贵。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '洛阳幼童', wish: '从小在军营边长大，爱跟小伙伴们踢蹴鞠、练拳脚，不管遇上多大的事儿从来不怵头。' },
+      { ageYears: 23, stageLabel: '青年闯荡', wish: '背着一根棍子四处投军找门路，乱世里光有一身力气不够，还得遇上真正赏识自己的好主帅。' },
+      { ageYears: 40, stageLabel: '杯酒解权', wish: '好不容易把天下打安稳了，请老弟兄们喝顿好酒，多赏些田产宅子享清福，往后大伙儿都别再动兵戈啦！' }
+    ],
     bio: '陈桥兵变建立北宋，以“杯酒释兵权”和平消弭唐末五代藩镇割据积弊，重用文臣优礼士人，开启宋代文化与经济繁荣。'
   },
   {
@@ -1970,9 +2463,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏苏州吴县',
     occupation: '参知政事·庆历新政主持者',
     rarity: 'UR',
-    attributes: { body: 68, mind: 98, joy: 46, fame: 99, charm: 68, luck: 52 },
+    attributes: { body: 68, mind: 95, joy: 46, fame: 99, charm: 68, luck: 52 },
     talentNames: ['出口成章', '审势布局', '百折不挠'],
     wish: '只要老百姓都能过上安稳踏实的日子，我当官的多操点心、多受点累也没什么。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '苦读幼童', wish: '在寺里煮一锅小米粥冻成块，划成四份早晚配点咸菜吃，肚子虽然空，可书读进去了心里热乎！' },
+      { ageYears: 24, stageLabel: '青年入仕', wish: '寒门出身一步步走到今天不容易，既然穿上了官服，就得替老百姓说真话、办实事，绝不敷衍。' },
+      { ageYears: 55, stageLabel: '守边忧民', wish: '守在西北风沙里天天操心粮草城防，只要百姓能安稳过日子、不遭战祸，自己辛苦受贬又算得了什么。' }
+    ],
     bio: '苦读断齑划粥成大器，守边威震西夏令敌人叹“胸中自有数万甲兵”，作《岳阳楼记》立下中国士人最高精神标尺。'
   },
   {
@@ -1991,6 +2489,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 72, mind: 96, joy: 50, fame: 99, charm: 42, luck: 68 },
     talentNames: ['明察秋毫', '百折不挠', '舌灿莲花'],
     wish: '甭管他是谁家的亲戚，犯了法就得按律办事，绝不留情面。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '庐州幼童', wish: '街坊闹矛盾我最爱站出来评理，对就是对、错就是错，谁递颗糖想让我偏心门儿都没有！' },
+      { ageYears: 24, stageLabel: '侍亲青年', wish: '考中进士也不急着远赴任所，爹娘年纪大了身子弱，先留在家里好好尽几年孝再说。' },
+      { ageYears: 56, stageLabel: '开封断案', wish: '开封府大门敞开着，老百姓有冤屈直接进来告！管他是皇亲国戚还是权贵，犯了法照样一视同仁！' }
+    ],
     bio: '历任端州、开封府尹，为官刚正廉洁、不畏权贵，民间戏曲与话本传颂“包青天”千年不衰。'
   },
   {
@@ -2005,10 +2508,15 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     regionId: 'bashu',
     birthplace: '四川绵阳',
     occupation: '醉翁·北宋文坛领袖',
-    rarity: 'SSR',
-    attributes: { body: 62, mind: 98, joy: 76, fame: 97, charm: 70, luck: 72 },
+    rarity: 'UR',
+    attributes: { body: 62, mind: 91, joy: 76, fame: 98, charm: 70, luck: 72 },
     talentNames: ['出口成章', '娓娓道来', '慧眼辨色'],
     wish: '醉翁之意不在酒，在乎山水之间也，今儿且在亭子里多喝两盅。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '画荻幼童', wish: '家里穷得买不起纸笔，阿娘折根芦苇杆在沙地上教我写字，沙子抹平了又能接着写，照样学得快！' },
+      { ageYears: 23, stageLabel: '洛阳青年', wish: '在洛阳当个小幕僚真痛快，认识了一群爱写文章、爱喝酒的好朋友，大家互相切磋改稿子太开心了！' },
+      { ageYears: 52, stageLabel: '提拔后辈', wish: '如今文风太花哨浮夸了，今年主考我得挑那些文字朴实有力的新人，听说四川来的苏家兄弟写得真不错！' }
+    ],
     bio: '自幼母以荻画地教书，领导北宋诗文革新运动，提携苏轼、王安石、曾巩等名家，独居唐宋八大家承前启后枢纽。'
   },
   {
@@ -2024,9 +2532,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南光山',
     occupation: '尚书左仆射·《资治通鉴》主编',
     rarity: 'UR',
-    attributes: { body: 60, mind: 99, joy: 54, fame: 99, charm: 56, luck: 66 },
+    attributes: { body: 60, mind: 95, joy: 54, fame: 99, charm: 56, luck: 66 },
     talentNames: ['耐性绵长', '过目不忘', '心无旁骛'],
     wish: '白天时间不够用，夜里点上灯多核对几卷旧史料吧。',
+    stageWishes: [
+      { ageYears: 7, stageLabel: '砸缸幼童', wish: '小伙伴掉进大水缸里快淹着了，大人们还没跑过来，抓起旁边大石头把缸砸破放水最救命！' },
+      { ageYears: 24, stageLabel: '青年踏实', wish: '做学问和当官都急不得，每天睡前把今天做过的事在心里过一遍，没一件亏心事就能安稳睡着。' },
+      { ageYears: 56, stageLabel: '洛阳编史', wish: '在洛阳闲居这十几年正好清静，拿根圆木头当枕头免得睡过头，每天把历代兴衰史料一卷卷核对清楚！' }
+    ],
     bio: '幼年砸缸救友传为美谈，耗十九年潜心主编中国第一部编年体通史《资治通鉴》，治学谨严“日力不足，继之以夜”。'
   },
   {
@@ -2041,10 +2554,15 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     regionId: 'jingchu',
     birthplace: '江西抚州临川',
     occupation: '荆国公·熙宁变法主持者',
-    rarity: 'SSR',
-    attributes: { body: 58, mind: 99, joy: 34, fame: 97, charm: 52, luck: 36 },
+    rarity: 'UR',
+    attributes: { body: 58, mind: 96, joy: 34, fame: 99, charm: 52, luck: 36 },
     talentNames: ['胆大包天', '出口成章', '百折不挠'],
     wish: '天变不足畏，祖宗不足法，人言不足恤！该改的法子我照样改下去。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '临川幼童', wish: '看书一看进去就忘了吃饭，衣裳沾了墨点也顾不上洗，脑子里全是书里讲的治国理民道理。' },
+      { ageYears: 24, stageLabel: '青年县令', wish: '在鄞县当县令趁着农闲修好堤坝、借官粮给穷农户度荒，看到乡亲们秋收笑开了花，真有干劲！' },
+      { ageYears: 52, stageLabel: '变法之际', wish: '朝里守旧派天天写奏折骂我倔脾气，骂就骂吧！国家积贫积弱这么久，总得有人顶着骂名改一改！' }
+    ],
     bio: '诗文皆居唐宋八大家之列，主持熙宁变法力图富国强兵，“春风又绿江南岸”千古绝唱，晚年退居金陵钟山。'
   },
   {
@@ -2060,9 +2578,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山东诸城',
     occupation: '翰林待诏·《清明上河图》作者',
     rarity: 'SSR',
-    attributes: { body: 60, mind: 95, joy: 62, fame: 97, charm: 54, luck: 58 },
+    attributes: { body: 60, mind: 88, joy: 62, fame: 97, charm: 54, luck: 58 },
     talentNames: ['丹青妙手', '明察秋毫', '耐性绵长'],
     wish: '桥头卖茶的、拉纤的、赶驴的太热闹了，得一笔一笔全画进画里。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '诸城幼童', wish: '赶集的时候最爱挤在街头看木匠盖房、船夫撑篙，回家拿小炭笔把屋檐和车轮画得一丝不苟。' },
+      { ageYears: 24, stageLabel: '汴京青年', wish: '京城汴河两岸简直太热闹了！虹桥上的商贩、茶楼里的说书人、拉纤的船工，每天逛都看不够！' },
+      { ageYears: 45, stageLabel: '细绘市井', wish: '趁着眼睛还亮堂，把汴京清明时节的街巷店铺、桥头百态一笔笔全画进长卷里，留住这份人间烟火气。' }
+    ],
     bio: '北宋宫廷画师，工界画市井人物，传世风俗长卷《清明上河图》忠实再现了十二世纪中国城市繁华画卷。'
   },
   {
@@ -2078,9 +2601,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '浙江绍兴山阴',
     occupation: '爱国诗人·剑南诗稿作者',
     rarity: 'SSR',
-    attributes: { body: 78, mind: 97, joy: 28, fame: 97, charm: 66, luck: 34 },
+    attributes: { body: 78, mind: 90, joy: 28, fame: 97, charm: 66, luck: 34 },
     talentNames: ['出口成章', '耐性绵长', '百折不挠'],
     wish: '王师北定中原日，家祭无忘告乃翁。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '山阴幼童', wish: '大人们聚在一起总叹气说北方故土还没收复，我年纪小不懂大道理，只盼着长大了能去前线出力。' },
+      { ageYears: 24, stageLabel: '青年意气', wish: '白天下乡察看农事，晚上和朋友谈论兵事写诗，总觉得心里憋着一团火，随时准备骑马北上！' },
+      { ageYears: 75, stageLabel: '暮年卧榻', wish: '下着大雨躺在床上听窗外风声，身子老得走不动路了，可做梦还是梦见骑着铁马渡过冰河收复失地。' }
+    ],
     bio: '一生留下九千三百余首诗作居历代诗人数量之冠，虽半生抱负难伸、沈园情断，直到八十六岁临终仍念收复中原。'
   },
   {
@@ -2099,6 +2627,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 70, mind: 96, joy: 14, fame: 100, charm: 76, luck: 12 },
     talentNames: ['百折不挠', '出口成章', '一呼百应'],
     wish: '到了这一步也没什么好怕的，我只求守住心里这点骨气，对得起家国百姓就行。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '庐陵幼童', wish: '去乡贤祠看到先辈们的牌位心里肃然起敬，暗暗想自己长大后也要做一个顶天立地的人。' },
+      { ageYears: 20, stageLabel: '青年状元', wish: '一举高中状元固然风光，可看着朝廷内外危机重重，真不敢贪图安逸，只想着怎么替国家分忧。' },
+      { ageYears: 44, stageLabel: '身陷囹圄', wish: '关在这又湿又暗的牢房里好几年了，劝降的话听得耳朵都起茧子了，反正这颗心早就定下来绝不低头！' }
+    ],
     bio: '二十一岁状元及第，国难当头倾家产募兵勤王，兵败被俘囚大都三年拒降元朝，作《正气歌》《过零丁洋》从容就义。'
   },
   {
@@ -2117,6 +2650,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 88, mind: 95, joy: 62, fame: 99, charm: 68, luck: 90 },
     talentNames: ['审势布局', '一呼百应', '通译四方'],
     wish: '中原这么大，光靠草原那套管法不行，得把南北两头的路都打通。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '草原幼童', wish: '除了在草原上骑马弯弓，我还爱听母亲请来的中原先生讲故事，外头的世界原来这么大！' },
+      { ageYears: 24, stageLabel: '青年招贤', wish: '打仗光靠武力可管不好这么大的农耕地盘，多请些懂治国、懂算账、懂水利的各族人才来出主意！' },
+      { ageYears: 60, stageLabel: '一统大都', wish: '新都城建起来了，南北大运河也重新疏通，看着四面八方的商船驿使往来不断，这天下总算连成一家啦！' }
+    ],
     bio: '采纳汉法建元朝定都大都，完成全国大一统并创立行省制度，打通南北大运河与海运，使中外驿路商贸空前畅通。'
   },
   {
@@ -2132,9 +2670,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河北安国祁州',
     occupation: '元曲四大家之首·杂剧宗师',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 98, joy: 66, fame: 97, charm: 66, luck: 54 },
+    attributes: { body: 68, mind: 91, joy: 66, fame: 97, charm: 66, luck: 54 },
     talentNames: ['出口成章', '妙语解颐', '察言观色'],
     wish: '我是个蒸不烂、煮不熟、捶不扁、炒不爆、响珰珰一粒铜豌豆！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '祁州幼童', wish: '最爱钻进瓦舍勾栏听艺人唱曲说书，台上演到受委屈的小人物，我都跟着替他们着急拍桌子！' },
+      { ageYears: 24, stageLabel: '青年写戏', wish: '科举停了当不了大官正好，我就混在戏班子里写脚本、吹笛子、客串登台，帮老百姓把心里的冤屈唱出来！' },
+      { ageYears: 54, stageLabel: '梨园老将', wish: '我是个蒸不烂、煮不熟、捶不扁、炒不爆的铜豌豆！只要戏台子还在，我就一直替底层人写下去！' }
+    ],
     bio: '元代杂剧奠基人，一生创作六十余部杂剧，《窦娥冤》《救风尘》深切同情底层百姓与女性命运，自比“铜豌豆”傲骨铮铮。'
   },
   // ================= 明朝 =================
@@ -2154,6 +2697,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 84, mind: 95, joy: 44, fame: 100, charm: 34, luck: 96 },
     talentNames: ['一呼百应', '审势布局', '逢凶化吉'],
     wish: '当年讨饭在破庙里挨饿的滋味我一辈子忘不了，如今绝不能让乡亲们再没饭吃。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '放牛幼童', wish: '帮地主家放牛饿得前胸贴后背，真盼着哪天能顿顿吃上热腾腾的白米饭、再也不挨鞭子！' },
+      { ageYears: 22, stageLabel: '流浪青年', wish: '托着破碗四处讨饭走了好几个州县，虽然苦不堪言，可世道人心和山川地理全让我看透了。' },
+      { ageYears: 52, stageLabel: '宵衣旰食', wish: '每天批不完的奏折看得眼花，谁敢贪老百姓一文钱我绝不轻饶！穷苦出身，太知道百姓过日子有多难了。' }
+    ],
     bio: '中国历史上起点最低的开国皇帝，从游方乞丐僧徒起兵平定天下，开局一碗、重塑华夏礼制与大明两百七十六年基业。'
   },
   {
@@ -2172,6 +2720,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 74, mind: 94, joy: 58, fame: 99, charm: 58, luck: 76 },
     talentNames: ['识风认水', '一呼百应', '通译四方'],
     wish: '起风了，罗盘盯紧些，顺着洋流往前探探更远的海岛长什么样。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '滇池幼童', wish: '最爱听爷爷和爹讲他们当年坐大船去遥远海外朝圣的见闻，真想亲眼看看大海到底有多宽！' },
+      { ageYears: 24, stageLabel: '青年随军', wish: '跟着燕王南征北战练出了一身沉稳胆识，不管是陆上行军还是管大队人马，我都条理分明。' },
+      { ageYears: 45, stageLabel: '远航扬帆', wish: '几百艘宝船扬起大帆驶向西洋，带上丝绸瓷器和友善诚意，让远方各国都见识见识咱们的气象！' }
+    ],
     bio: '率领当时世界最庞大的远洋船队七下西洋，远达东非红海，比哥伦布早八十余年，以和平贸易与牵星过洋术名垂青史。'
   },
   {
@@ -2190,6 +2743,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 46, mind: 100, joy: 68, fame: 99, charm: 72, luck: 56 },
     talentNames: ['格物致知', '审势布局', '娓娓道来'],
     wish: '破山中贼易，破心中贼难，把自家这点良知守住比什么都强。',
+    stageWishes: [
+      { ageYears: 11, stageLabel: '余姚少年', wish: '先生说读书是为了考状元当大官，我倒觉得读书头等要紧的事，是学着怎么做一个堂堂正正的好人。' },
+      { ageYears: 21, stageLabel: '青年格竹', wish: '盯着院里这丛竹子看了七天七夜，啥道理没悟出来反倒病倒了，看来光往外头死盯不行，得往心里找！' },
+      { ageYears: 46, stageLabel: '军中讲学', wish: '心里想明白的事就得在行动上做出来才算数，平时在纷繁杂务里稳住心神，比躲深山里清修管用多啦！' }
+    ],
     bio: '立德立功立言三不朽，龙场悟道创立阳明心学，又以文臣领兵平定宁王叛乱，深刻影响东亚近世思想史。',
     quote: '此心光明，亦复何言。'
   },
@@ -2206,9 +2764,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '湖北蕲春',
     occupation: '医药学家·《本草纲目》作者',
     rarity: 'UR',
-    attributes: { body: 68, mind: 98, joy: 60, fame: 99, charm: 52, luck: 64 },
+    attributes: { body: 68, mind: 95, joy: 60, fame: 99, charm: 52, luck: 64 },
     talentNames: ['辨草识药', '行远耐劳', '格物致知'],
     wish: '旧方子上写错的地方太多了，我得亲自上山采草药核对一遍才放心。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '蕲春幼童', wish: '帮着爹在药铺里晒草药、捣药末，闻着满院子药香一点不嫌苦，倒觉得比背八股文章亲切多了。' },
+      { ageYears: 23, stageLabel: '青年行医', wish: '连考几回科举没中干脆死了心，老老实实跟着爹学医去！旧医书里错漏真多，以后我得一一核实清楚。' },
+      { ageYears: 55, stageLabel: '深山采药', wish: '背着药篓爬山涉水向老药农和猎户请教，一味药一味药亲眼看过、亲口尝过才敢落笔，马虎不得半点！' }
+    ],
     bio: '历时二十七年实地采药考证，写成一百九十万字《本草纲目》，收载药物近两千种，被誉为东方医药巨典。'
   },
   {
@@ -2227,6 +2790,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 88, mind: 92, joy: 86, fame: 97, charm: 60, luck: 54 },
     talentNames: ['行远耐劳', '识风认水', '娓娓道来'],
     wish: '鞋磨破了就换一双，前面这座没爬过的山头，今天非上去看看不可！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '江阴幼童', wish: '偷偷把山水游记夹在科举课本底下看，真不想一辈子关在考场里，外头那些名山大川在喊我呢！' },
+      { ageYears: 22, stageLabel: '青年远游', wish: '老娘亲手给我做了顶远游冠支持我出门，背上简单干粮和日记本，趁年轻腿脚利索先走遍东南名山！' },
+      { ageYears: 50, stageLabel: '西南探险', wish: '哪怕遇上强盗丢了盘缠、鞋底磨穿了也不打退堂鼓，把沿途溶洞暗河和水系源头记清楚，这辈子值啦！' }
+    ],
     bio: '三十余年徒步考察二十一省山水地貌，系统记录喀斯特地貌，纠正“岷山导江”旧说，留下六十万字《徐霞客游记》。'
   },
   {
@@ -2241,10 +2809,15 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     regionId: 'jingchu',
     birthplace: '江西奉新',
     occupation: '科技博物学家·《天工开物》作者',
-    rarity: 'SSR',
-    attributes: { body: 62, mind: 97, joy: 36, fame: 96, charm: 48, luck: 38 },
+    rarity: 'UR',
+    attributes: { body: 62, mind: 90, joy: 36, fame: 98, charm: 48, luck: 38 },
     talentNames: ['格物致知', '观火辨窑', '榫卯结构感'],
     wish: '功名利禄我不稀罕，倒觉得铁匠炉边、织机旁边的门道更值得写下来。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '奉新幼童', wish: '路过村里的打铁铺、榨油坊和织布机总挪不动步，站旁边看半天，琢磨它们是怎么转起来的。' },
+      { ageYears: 24, stageLabel: '青年赶考', wish: '一路进京赶考虽然屡屡落榜，可沿途看到的农具、窑炉、矿井和手艺人的绝活，全都让我开了大眼界！' },
+      { ageYears: 50, stageLabel: '实录百工', wish: '大伙儿都瞧不上种地做工的活计，其实衣食住行全靠这些巧手撑着，我把它们画成图记下来，比空谈强百倍！' }
+    ],
     bio: '打破“士大夫不谈百工”偏见，著就中国十七世纪工艺百科全书《天工开物》，详细记载农业与手工业生产技术。'
   },
   {
@@ -2263,6 +2836,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 88, mind: 96, joy: 56, fame: 99, charm: 72, luck: 86 },
     talentNames: ['胆大包天', '审势布局', '一呼百应'],
     wish: '北边门户总让人惦记，我得搬到北京去亲自守着才踏实。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '宫中幼童', wish: '爹管得严，读书练武一样不能落下，不过我最喜欢去校场看老将们演练阵法、听他们讲打仗的故事。' },
+      { ageYears: 22, stageLabel: '就藩北平', wish: '来到北平守边风沙真大，天天跟着老将骑马巡边、练精兵，北方的防线交到我手里绝不能出岔子。' },
+      { ageYears: 52, stageLabel: '迁都远略', wish: '天子守国门，把都城迁到北京坐镇北方！外头再派船队下西洋、屋里让文臣修大典，这股精气神不能泄！' }
+    ],
     bio: '靖难之役登基开启“永乐盛世”，迁都北京营建紫禁城、主持编修《永乐大典》、五征漠北并遣郑和七下西洋。'
   },
   {
@@ -2281,6 +2859,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 72, mind: 97, joy: 18, fame: 99, charm: 64, luck: 14 },
     talentNames: ['百折不挠', '一呼百应', '审势布局'],
     wish: '粉骨碎身浑不怕，要留清白在人间！谁敢说南逃，先问问我答应不答应！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '钱塘幼童', wish: '最佩服那些危难关头挺身而出的忠臣，就算以后碰上大风大浪，我也绝不做临阵退缩的软骨头。' },
+      { ageYears: 24, stageLabel: '青年巡抚', wish: '巡视河南山西看见百姓受灾心里难受，赶紧想法子建粮仓、修黄河堤，进京述职我也两手空空不送礼！' },
+      { ageYears: 51, stageLabel: '京城危局', wish: '敌军都打到北京城下了，谁敢再喊南迁逃跑我就当场斩了他！大伙儿齐心守住城墙，绝不让家园丢了！' }
+    ],
     bio: '土木堡之变后力排南迁之议指挥北京保卫战击退瓦剌、再造大明社稷，却在夺门之变后惨遭冤杀，家无余财。'
   },
   {
@@ -2296,9 +2879,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏苏州吴县',
     occupation: '唐伯虎·吴门四家画坛才子',
     rarity: 'SSR',
-    attributes: { body: 54, mind: 96, joy: 48, fame: 97, charm: 84, luck: 24 },
+    attributes: { body: 54, mind: 89, joy: 48, fame: 97, charm: 84, luck: 24 },
     talentNames: ['丹青妙手', '出口成章', '笔走龙蛇'],
     wish: '别人笑我太疯癫，我笑他人看不穿，倒不如卖画换壶酒喝痛快！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '姑苏幼童', wish: '爹在街口开酒馆热闹得很，我一边帮忙招呼客人，一边拿毛笔画画、和好友对诗，日子乐呵呵的。' },
+      { ageYears: 24, stageLabel: '青年才子', wish: '乡试考了个第一名，大伙儿都说我明年进京肯定能中状元，走，先跟兄弟们在秦淮河喝两杯庆祝庆祝！' },
+      { ageYears: 42, stageLabel: '桃花庵主', wish: '科场栽了大跟头看透了官场冷暖，干脆在城边种片桃花林，卖画换酒钱，笑呵呵过自己的小日子多痛快！' }
+    ],
     bio: '二十九岁南京乡试高中解元，却因会试牵连科场案仕途断绝，遂卖画为生成为“明四家”之一，才名传遍江南市井。'
   },
   {
@@ -2314,9 +2902,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '海南海口琼山',
     occupation: '南京右都御史·海青天',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 90, joy: 24, fame: 97, charm: 50, luck: 38 },
+    attributes: { body: 68, mind: 84, joy: 24, fame: 97, charm: 50, luck: 38 },
     talentNames: ['百折不挠', '明察秋毫', '胆大包天'],
     wish: '就算前面阻力再大，这份为民请命的奏疏我今天也非递到金銮殿上不可！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '琼山幼童', wish: '从小跟着阿娘过苦日子，阿娘教我再穷也不能拿别人一分不义之财，脊梁骨什么时候都得挺直。' },
+      { ageYears: 24, stageLabel: '青年教谕', wish: '当个小教官俸禄微薄，自己在家后院种点青菜吃也挺香，见了上官绝不弯腰下跪，读书人得有体面！' },
+      { ageYears: 56, stageLabel: '直言清官', wish: '买口棺材放家里、交代好后事再递这封奏折！当官要是不敢替百姓说句真话，穿这身官袍有什么用？' }
+    ],
     bio: '一生刚直清廉，任应天巡抚疏浚吴淞江抑豪强退占田，死后百姓罢市哭送百里，有“海青天”之誉。'
   },
   {
@@ -2331,10 +2924,15 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     regionId: 'jingchu',
     birthplace: '湖北荆州江陵',
     occupation: '内阁首辅·万历新政改革家',
-    rarity: 'SSR',
-    attributes: { body: 52, mind: 100, joy: 28, fame: 97, charm: 74, luck: 24 },
+    rarity: 'UR',
+    attributes: { body: 52, mind: 97, joy: 28, fame: 98, charm: 72, luck: 24 },
     talentNames: ['审势布局', '筹算心计', '耐性绵长'],
     wish: '底下官吏天天偷懒扯皮，不把账目和考成盯紧了，国库哪有银子用！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '江陵幼童', wish: '街坊都夸我记性好、文章写得老成，可我心里明白，光会写几句漂亮话不够，得真正懂天下大事。' },
+      { ageYears: 23, stageLabel: '青年翰林', wish: '进了京城才看清朝廷里有多松散拖沓，趁着年轻先多读律法、多摸清户部和边防的实底子。' },
+      { ageYears: 50, stageLabel: '铁腕新政', wish: '清丈田亩、整顿懒官、合并税法得罪了满朝权贵又怎样？只要国库充实、边关安稳，骂名我一个人扛！' }
+    ],
     bio: '独相十年力行万历新政，清丈田亩、推行“一条鞭法”、重用戚继光李成梁稳固边防，病逝后遭万历皇帝清算抄家。'
   },
   {
@@ -2353,6 +2951,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 94, mind: 96, joy: 46, fame: 99, charm: 72, luck: 48 },
     talentNames: ['审势布局', '奇思妙想', '一呼百应'],
     wish: '再加把劲把操练法子改妥当，赶在海风起前先把海盗流寇收拾干净，让渔民安心！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '蓬莱幼童', wish: '海边老闹海盗，我从小拿泥巴堆小城池、跟小伙伴们排兵练阵，长大了非把这帮抢劫的家伙全赶下海！' },
+      { ageYears: 24, stageLabel: '青年将领', wish: '老兵油子一打仗就散，干脆去义乌招一批朴实能吃苦的农家子弟，我亲自教他们长短兵器配合着打！' },
+      { ageYears: 45, stageLabel: '镇守蓟门', wish: '东南海盗平了又调来北方修长城，把空心敌台建结实了、把练兵法子写成册，弟兄们打起仗来心里就有底！' }
+    ],
     bio: '招募义乌矿工农民练成“戚家军”，自创鸳鸯阵与冷热兵器协同战术扫平东南倭患，又修筑空心敌台镇守北疆。'
   },
   {
@@ -2368,9 +2971,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '上海徐家汇',
     occupation: '礼部尚书·《农政全书》与译《几何原本》先驱',
     rarity: 'SSR',
-    attributes: { body: 64, mind: 99, joy: 62, fame: 97, charm: 56, luck: 66 },
+    attributes: { body: 64, mind: 96, joy: 62, fame: 97, charm: 56, luck: 66 },
     talentNames: ['格物致知', '通译四方', '筹算心计'],
     wish: '这本《几何原本》字字严密，早点译完刊印，也能让大伙长长见识。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '沪上幼童', wish: '帮家里照看菜园子，顺便琢磨怎么给庄稼浇水施肥长势更好，书本上的学问总得落到实处才管用。' },
+      { ageYears: 24, stageLabel: '青年教书', wish: '科举屡屡不中也不灰心，教书糊口之余到处实地考察农事水利，顺便学点新鲜的算学门道。' },
+      { ageYears: 52, stageLabel: '格物务实', wish: '西洋传教士带来的几何与历算真严谨，咱们把有用的学问译过来、结合自家农田试验，让百姓少挨饿！' }
+    ],
     bio: '中国近代科学启蒙先驱，合译欧几里得《几何原本》定名点线面三角形等术语，试种甘薯编著《农政全书》并推动历法改革。'
   },
   {
@@ -2389,6 +2997,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 58, mind: 82, joy: 8, fame: 97, charm: 66, luck: 6 },
     talentNames: ['百折不挠', '心无旁骛', '耐性绵长'],
     wish: '这几匣奏折批完天都快亮了，边关能不能有条好消息传回来？',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '深宫幼童', wish: '从小在冷清的宫院里长大，做事不敢有半点差池，凡事都习惯自己反复琢磨、不敢轻易相信外人。' },
+      { ageYears: 18, stageLabel: '少年登基', wish: '接手这么大一个烂摊子真是焦头烂额，先不动声色把专权太监收拾掉，再想办法把朝纲扶起来！' },
+      { ageYears: 31, stageLabel: '忧劳末年', wish: '天天熬夜批奏折连顿安稳饭都吃不上，天灾连年、国库空空，真不知道还能撑到哪一天啊。' }
+    ],
     bio: '明朝最后一位皇帝，勤政节俭却生性多疑，在内忧外患与小冰河期旱蝗交织中支撑十七年，终在煤山自缢殉国。'
   },
   {
@@ -2407,6 +3020,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 88, mind: 92, joy: 34, fame: 99, charm: 78, luck: 42 },
     talentNames: ['识风认水', '胆大包天', '一呼百应'],
     wish: '算准涨潮的时辰就扬帆过海，不能让红毛夷再占着咱们的台湾了！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '海滨幼童', wish: '从小在海边长大不怕风浪，读书之余爱看港口里进进出出的大帆船，听水手们讲远洋的故事。' },
+      { ageYears: 22, stageLabel: '青年弃儒', wish: '外头山河巨变，光坐书房里念书救不了家园，把儒生衣衫脱了换上铠甲，我要自己拉队伍出海抗争！' },
+      { ageYears: 36, stageLabel: '跨海收台', wish: '算准鹿耳门涨潮的时辰扬帆抢滩，赶走霸占岛屿的红毛洋人，再带着军民开荒屯田把海岛建好！' }
+    ],
     bio: '二十一岁弃儒从戎抗清，于1661年率舰队乘涨潮直入鹿耳门击败荷兰驻军收复台湾，加速台湾屯垦与文教发展。'
   },
   // ================= 清朝 =================
@@ -2426,6 +3044,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 82, mind: 96, joy: 64, fame: 99, charm: 68, luck: 88 },
     talentNames: ['审势布局', '筹算心计', '一呼百应'],
     wish: '朝事忙完正好看两页西洋算学书，今天这题还挺有意思。',
+    stageWishes: [
+      { ageYears: 8, stageLabel: '少年天子', wish: '小小年纪坐上龙椅，旁边权臣压得喘不过气，我装作天天跟小侍卫玩摔跤，暗地里把练兵和读书都抓紧！' },
+      { ageYears: 22, stageLabel: '青年平藩', wish: '三藩叛乱闹得天下震动，越是难关越得沉住气，前线调兵、后方筹粮，一定要把大一统局面彻底稳住！' },
+      { ageYears: 55, stageLabel: '治河勤政', wish: '黄河决口、漕运受阻、百姓税赋这三件大事我天天记在柱子上，多下江南实地走走看看才放心。' }
+    ],
     bio: '在位六十一年，亲习西方数学天文学并主持测绘《皇舆全览图》，实现社会休养生息与版图统一。'
   },
   {
@@ -2441,9 +3064,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏南京',
     occupation: '文学巨匠·《红楼梦》作者',
     rarity: 'UR',
-    attributes: { body: 30, mind: 100, joy: 16, fame: 100, charm: 64, luck: 14 },
+    attributes: { body: 30, mind: 96, joy: 16, fame: 100, charm: 64, luck: 14 },
     talentNames: ['出口成章', '察言观色', '五味调和'],
     wish: '家里虽只剩薄粥咸菜，可书里这些人的悲欢我非写完不可。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '金陵幼童', wish: '大宅院里花木扶疏、姐妹们凑在一起猜谜玩闹，总觉得这样热热闹闹的好日子会一直过下去。' },
+      { ageYears: 24, stageLabel: '青年落魄', wish: '家道中落搬到京郊破院子里，冬天冷得直哈气，还好有几个知心老友提着小酒来烤火聊往事。' },
+      { ageYears: 44, stageLabel: '西山灯下', wish: '喝碗稀粥点亮油灯，把记忆里那些鲜活的笑声、眼泪和繁华旧梦慢慢写下来，心里总算有个安放处。' }
+    ],
     bio: '于北京西山举家食粥之际披阅十载、增删五次写就巅峰小说《红楼梦》，将中华世情文化与悲悯美学推至极致。'
   },
   {
@@ -2462,6 +3090,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 62, mind: 94, joy: 34, fame: 98, charm: 64, luck: 36 },
     talentNames: ['一呼百应', '通译四方', '识风认水'],
     wish: '苟利国家生死以，岂因祸福避趋之！这烟土今天非烧光不可！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '福州幼童', wish: '家里穷得住破屋，爹教我读书时总说，做人不能只顾自己温饱，心里得装着街坊和天下人。' },
+      { ageYears: 24, stageLabel: '青年进士', wish: '出门做官最怕敷衍了事，不管管漕运还是修河堤，我都要亲自踩着泥巴去现场量尺寸、查账目。' },
+      { ageYears: 54, stageLabel: '南下禁烟', wish: '烟毒把大伙儿的身子和银子都掏空了！这趟去广州阻力肯定大得要命，可为了子孙后代，豁出去也得管！' }
+    ],
     bio: '主持虎门销烟捍卫民族尊严，并组织译编《四洲志》，倡导兴修水利与学习海外近代技术，被誉为中国开眼看世界第一人。'
   },
   {
@@ -2477,9 +3110,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '广东广州',
     occupation: '中国铁路之父',
     rarity: 'SSR',
-    attributes: { body: 56, mind: 97, joy: 58, fame: 97, charm: 56, luck: 62 },
+    attributes: { body: 56, mind: 94, joy: 58, fame: 97, charm: 56, luck: 62 },
     talentNames: ['机巧格算', '榫卯结构感', '格物致知'],
     wish: '洋人瞧不起咱们？这条翻山铁路我偏要自己设计、自己修通！',
+    stageWishes: [
+      { ageYears: 11, stageLabel: '留美幼童', wish: '坐着大轮船飘洋过海去读书，洋文听不懂就拼命背，等学好了盖大桥修铁路的真本事就早点回家！' },
+      { ageYears: 22, stageLabel: '青年归国', wish: '洋工程师总瞧不起咱们中国人，总说离了他们就修不成铁路，我偏要憋着一口气干出成绩给他们看！' },
+      { ageYears: 46, stageLabel: '山谷勘线', wish: '八达岭坡太陡、资金又紧，走！背上经纬仪自己爬山画图，设计个“人”字形折返线，火车照样稳稳爬上去！' }
+    ],
     bio: '首批留美幼童归国骨干，主持修建中国自主设计施工的第一条干线铁路京张铁路，创造“人”字形爬坡线惊艳世界。'
   },
   {
@@ -2495,9 +3133,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '辽宁新宾赫图阿拉',
     occupation: '清太祖·后金建国者',
     rarity: 'SSR',
-    attributes: { body: 94, mind: 92, joy: 54, fame: 97, charm: 60, luck: 86 },
+    attributes: { body: 94, mind: 92, joy: 54, fame: 97, charm: 60, luck: 82 },
     talentNames: ['一呼百应', '审势布局', '爆发惊人'],
     wish: '爷爷留下这十三副盔甲虽破，却足够带着弟兄们打出一片天地了。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '山林幼童', wish: '跟着长辈进深山挖人参、采松子，去边镇集市换粮食，从小就懂得在冰天雪地里怎么活下去。' },
+      { ageYears: 24, stageLabel: '青年起事', wish: '手里只有祖上传下来的十三副旧盔甲又怎样？只要弟兄们齐心抱团，谁也别想再随意欺压咱们！' },
+      { ageYears: 56, stageLabel: '统合诸部', wish: '把分散的部族按旗编好、再造出自己的文字，平时打猎种地、战时齐心出击，咱们才能越做越强！' }
+    ],
     bio: '二十五岁凭祖父十三副遗甲起兵，三十余年统一东北女真各部建后金、创八旗制度与满文，萨尔浒之战以少胜多改变明清格局。'
   },
   {
@@ -2513,9 +3156,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '辽宁新宾',
     occupation: '清太宗·大清国号确立者',
     rarity: 'SSR',
-    attributes: { body: 82, mind: 97, joy: 58, fame: 96, charm: 66, luck: 82 },
+    attributes: { body: 82, mind: 90, joy: 58, fame: 96, charm: 66, luck: 79 },
     talentNames: ['审势布局', '察言观色', '通译四方'],
     wish: '光会骑马射箭不够，中原读书人治国理政的好办法也得学着用起来。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '辽东幼童', wish: '哥哥们个个好勇斗狠，我除了练好骑射，还爱偷偷翻看汉人讲历史和谋略的书，觉得脑子比蛮力好用。' },
+      { ageYears: 24, stageLabel: '青年历练', wish: '带兵打仗得懂人心，光靠抢掠立不住脚，对归顺的汉人官员和百姓宽厚些，往后大业才铺得开。' },
+      { ageYears: 44, stageLabel: '谋划大局', wish: '整顿八旗、开科取士、联姻草原诸部，把各方力量拧成一股绳，眼界放长远些才能真正成就大事。' }
+    ],
     bio: '清太祖第八子，重用范文程等汉族士人改革六部官制、招抚蒙古并定国号“大清”，在松锦大战击溃明军主力。'
   },
   {
@@ -2531,9 +3179,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山东淄川',
     occupation: '聊斋先生·《聊斋志异》作者',
     rarity: 'SSR',
-    attributes: { body: 58, mind: 98, joy: 38, fame: 97, charm: 54, luck: 24 },
+    attributes: { body: 58, mind: 91, joy: 38, fame: 97, charm: 54, luck: 24 },
     talentNames: ['出口成章', '奇思妙想', '娓娓道来'],
     wish: '考不上举人算了，大碗茶凉好了，哪位路过的歇歇脚给我讲个狐仙故事？',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '淄川幼童', wish: '夏天晚上最爱蹲在村口槐树底下，听过路货郎和老人讲山里狐狸精、书生奇遇的怪故事，听得入了神！' },
+      { ageYears: 24, stageLabel: '青年屡试', wish: '明明文章写得不错，偏偏每回乡试都差那么一口气，只好先去东家当私塾先生糊口，闲了就写点故事解闷。' },
+      { ageYears: 56, stageLabel: '煮茶听闻', wish: '在路边摆张小桌泡壶粗茶，过路人讲段奇闻我就请他喝碗茶，把世间冷暖全借着花妖狐魅写得痛痛快快！' }
+    ],
     bio: '屡试不第坐馆教书数十年，却以超绝想象力和犀利笔锋写成文言短篇小说巅峰《聊斋志异》，被郭沫若赞“写鬼写妖高人一等”。'
   },
   {
@@ -2549,9 +3202,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '北京紫禁城',
     occupation: '雍正帝·清世宗',
     rarity: 'SSR',
-    attributes: { body: 54, mind: 97, joy: 32, fame: 97, charm: 62, luck: 68 },
+    attributes: { body: 54, mind: 90, joy: 32, fame: 97, charm: 62, luck: 68 },
     talentNames: ['心无旁骛', '明察秋毫', '筹算心计'],
     wish: '今儿这几百份折子又得批到半夜，睡四个时辰就够了。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '宫中幼童', wish: '阿玛和兄弟们个个精明强干，我平时性子急，只能天天练字抄经磨性子，把分内的差事办得滴水不漏。' },
+      { ageYears: 24, stageLabel: '青年贝勒', wish: '外头兄弟们拉帮结派争得不可开交，我还是躲在庄子里读书喝茶、踏踏实实替皇阿玛把户部欠账查清楚。' },
+      { ageYears: 48, stageLabel: '深夜朱批', wish: '每天只睡两个时辰，几百份奏折全得亲自写批语！官场积弊太深，不狠下心查贪官、改税制，国库哪有钱？' }
+    ],
     bio: '康乾盛世中承前启后的铁腕改革帝王，推行摊丁入亩、火耗归公、设立军机处与秘密立储制度，使国库充盈达六千万两。'
   },
   {
@@ -2567,9 +3225,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏兴化',
     occupation: '扬州八怪代表·诗书画三绝县令',
     rarity: 'SSR',
-    attributes: { body: 66, mind: 94, joy: 70, fame: 97, charm: 62, luck: 54 },
+    attributes: { body: 66, mind: 87, joy: 70, fame: 97, charm: 62, luck: 54 },
     talentNames: ['笔走龙蛇', '丹青妙手', '妙语解颐'],
     wish: '衙斋卧听萧萧竹，疑是民间疾苦声；再穷也得开仓放粮，大不了不干这县令！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '兴化幼童', wish: '家里穷得叮当响，乳母省下自己的饭喂我，我拿着树枝在地上学画院墙外的竹子，画着画着挺开心。' },
+      { ageYears: 24, stageLabel: '扬州青年', wish: '在扬州卖画教书虽然清贫，可结识了一帮性情古怪又真诚的画友，大家喝点小酒聊艺术真舒坦！' },
+      { ageYears: 56, stageLabel: '潍县父母官', wish: '大灾之年百姓快饿死了，还等上面慢吞吞批复干嘛？先开仓放粮救人再说，大不了脱官帽回扬州卖画去！' }
+    ],
     bio: '自创“六分半书”与瘦劲兰竹画风，“难得糊涂”“吃亏是福”传遍民间，任潍县知县时开仓放粮救荒而罢官返乡卖画。'
   },
   {
@@ -2585,9 +3248,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '北京',
     occupation: '清代第一词人·御前侍卫',
     rarity: 'SSR',
-    attributes: { body: 48, mind: 97, joy: 22, fame: 97, charm: 90, luck: 20 },
+    attributes: { body: 48, mind: 90, joy: 22, fame: 97, charm: 90, luck: 20 },
     talentNames: ['出口成章', '耳辨宫商', '身手敏捷'],
     wish: '要是人与人之间能一直像刚认识那会儿那么好，别变来变去的，该多省心啊。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '京城幼童', wish: '虽然出生在显赫高门里，可我一点不喜欢那些应酬排场，只想安静看几卷唐宋旧词、听窗外雨声。' },
+      { ageYears: 20, stageLabel: '青年侍卫', wish: '穿着御前侍卫的衣裳随驾出行外人看着风光，其实心里空落落的，还是和几个寒门诗友喝酒谈心最自在。' },
+      { ageYears: 28, stageLabel: '塞外秋风', wish: '大风吹得帐篷呼呼响，想起逝去的故人和远方的京城，心里那股说不出的惆怅，全化成手里寥寥几句词了。' }
+    ],
     bio: '出身八旗名门却淡泊功名，“北宋以来，一人而已”，以《饮水词》真挚凄婉的词风倾倒清初文坛，惜年仅三十一岁病逝。'
   },
   {
@@ -2606,6 +3274,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 88, mind: 90, joy: 92, fame: 99, charm: 78, luck: 99 },
     talentNames: ['福至心灵', '逢凶化吉', '耐性绵长'],
     wish: '这首诗写得挺顺口，回头再挑几块好石头刻个印章盖上去。',
+    stageWishes: [
+      { ageYears: 11, stageLabel: '圆明园少年', wish: '今天在园子里见到了皇玛法，他夸我骑射稳、书背得熟，心里高兴极了，往后更要事事做到最好！' },
+      { ageYears: 24, stageLabel: '青年亲政', wish: '皇阿玛这些年把国库攒得满满当当，轮到我当家了，打算宽严相济，让官员和百姓都松口气、过得舒展些。' },
+      { ageYears: 65, stageLabel: '古稀天子', wish: '喜欢收藏天下名画古籍，也爱下江南看看风景顺手写几首诗，只盼这盛世风光能一直稳稳传下去。' }
+    ],
     bio: '实际掌权六十三年、享寿八十九岁居中国帝王之冠，在位期间全国人口破三亿、疆域稳固，《四库全书》与《红楼梦》皆成于此时。'
   },
   {
@@ -2620,10 +3293,15 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     regionId: 'jingchu',
     birthplace: '湖南双峰荷叶镇',
     occupation: '两江总督·晚清四大名臣之首',
-    rarity: 'SSR',
-    attributes: { body: 54, mind: 95, joy: 40, fame: 97, charm: 48, luck: 66 },
+    rarity: 'UR',
+    attributes: { body: 54, mind: 92, joy: 40, fame: 98, charm: 48, luck: 66 },
     talentNames: ['耐性绵长', '审势布局', '百折不挠'],
     wish: '笨功夫才是最踏实的功夫，今晚把今天犯的糊涂事记进日记里反省。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '湘乡幼童', wish: '我这脑瓜子确实比不上村里的聪明孩子，一篇课文背十遍还磕磕巴巴，没关系，笨鸟先飞，我背三十遍总行了吧！' },
+      { ageYears: 24, stageLabel: '京城青年', wish: '考中进士在京城住着真拘束，每天记日记反省自己今天有没有偷懒、有没有说大话，改掉毛病比啥都重要。' },
+      { ageYears: 52, stageLabel: '稳扎稳打', wish: '办事切忌贪快逞强，结硬寨、打呆仗，顺便写封家书叮嘱家里孩子早起扫地种菜，勤俭家风不能丢！' }
+    ],
     bio: '自承天资中下却靠日课自省与“尚拙”定力立功立言，编练湘军平定内乱并倡导洋务运动，所著家书成为近代家庭教育经典。'
   },
   {
@@ -2639,9 +3317,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '广东广州番禺',
     occupation: '致远舰管带·甲午海战民族英雄',
     rarity: 'SSR',
-    attributes: { body: 84, mind: 88, joy: 20, fame: 97, charm: 74, luck: 14 },
+    attributes: { body: 84, mind: 88, joy: 20, fame: 97, charm: 72, luck: 14 },
     talentNames: ['胆大包天', '识风认水', '百折不挠'],
     wish: '弹药打光了又怎样？开足马力撞上去，也要把那艘吉野舰拉下水！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '番禺幼童', wish: '家门口港口停着好多西洋大铁船，跑得比帆船快多了，长大了我也要学着开这样的大铁船守海疆！' },
+      { ageYears: 22, stageLabel: '船政青年', wish: '在学堂学航海测绘和英文一点不敢马虎，每天在甲板上风吹日晒练操炮，真本事都是练出来的。' },
+      { ageYears: 44, stageLabel: '海疆守望', wish: '平时带着弟兄们天天操练、严禁赌博偷懒，一旦海上开战，咱们连人带船绝不给大伙儿丢脸！' }
+    ],
     bio: '福建船政学堂首期优等生，黄海海战时致远舰弹药告罄且重创倾斜，仍下令满舵全速撞击日军主力“吉野”号，壮烈殉国。'
   },
   // ================= 民国 =================
@@ -2682,9 +3365,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '福建闽县',
     occupation: '建筑学家·诗人',
     rarity: 'SSR',
-    attributes: { body: 28, mind: 97, joy: 52, fame: 97, charm: 98, luck: 46 },
+    attributes: { body: 28, mind: 94, joy: 52, fame: 97, charm: 98, luck: 46 },
     talentNames: ['榫卯结构感', '出口成章', '丹青妙手'],
     wish: '希望这阵子身子争点气，别再发烧，我还想出门看看。',
+    stageWishes: [
+      { ageYears: 10, stageLabel: '书香女童', wish: '跟着家人搬过好几座城市，最爱趴在院子里看老屋檐的木头花纹，顺手写封长信给远方出差的爸爸。' },
+      { ageYears: 20, stageLabel: '留学青年', wish: '在国外读建筑学画图熬通宵虽然累，可越学越觉得咱们老祖宗留下来的古建筑真美，回国一定要好好测绘！' },
+      { ageYears: 40, stageLabel: '病中坚守', wish: '战乱搬到小村子里条件苦、肺病也老犯，可只要还能坐起来，就想把这些年爬房梁测出来的数据整理完。' }
+    ],
     bio: '与梁思成翻山越岭考察百余处中国古建筑，发现唐代佛光寺木构，参与人民英雄纪念碑与国徽设计，才情绝代。'
   },
   {
@@ -2703,6 +3391,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 78, mind: 88, joy: 66, fame: 98, charm: 99, luck: 72 },
     talentNames: ['音律通神', '手巧心灵', '行远耐劳'],
     wish: '蓄起这把胡子就不上台了，等哪天赶跑了侵略者再剃干净开唱。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '梨园幼童', wish: '老师说我眼神有点发呆、记词慢，天天天没亮就顶着寒风吊嗓子、盯着天上飞的鸽子练眼神，我就不信练不活！' },
+      { ageYears: 22, stageLabel: '青年登台', wish: '唱戏不能光照搬老套路，把古画里的身段和水袖动作融进来，台下观众眼睛一亮，这功夫就没白下！' },
+      { ageYears: 48, stageLabel: '蓄须明志', wish: '外头世道乱，想逼我登台给侵略者唱戏？门儿都没有！留起胡子关门卖画过清苦日子，这身骨气绝不能丢！' }
+    ],
     bio: '将中国戏曲推向世界舞台，创造婉转典雅的梅派表演体系，抗战期间蓄须罢演，艺德与风骨共垂梨园。'
   },
   {
@@ -2721,6 +3414,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 36, mind: 100, joy: 62, fame: 98, charm: 52, luck: 60 },
     talentNames: ['筹算心计', '格物致知', '娓娓道来'],
     wish: '铺子没人来买东西正好，借着油灯把这道数学题再往下推两步。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '金坛幼童', wish: '帮着家里看杂货铺子，闲下来就拿包糖的废纸片演算算术题，算着算着连客人进来买东西都忘了招呼！' },
+      { ageYears: 20, stageLabel: '青年自学', wish: '一场大病落下腿疾没法上学了，没关系，找来旧杂志和算学书自己在家一点点啃，有错的地方写文章指出来！' },
+      { ageYears: 55, stageLabel: '普及统筹', wish: '光在屋里做高深研究不够，我要跑遍工厂农村，把省料省时的统筹法教给工人师傅，让算学真正帮到大家！' }
+    ],
     bio: '初中毕业自学成才，破格入清华任教，建立中国现代数学学派，晚年坚持讲学直到生命最后一刻。'
   },
   {
@@ -2736,9 +3434,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '湖南湘潭',
     occupation: '人民艺术家·写意花鸟画宗师',
     rarity: 'UR',
-    attributes: { body: 86, mind: 96, joy: 82, fame: 99, charm: 56, luck: 84 },
+    attributes: { body: 77, mind: 96, joy: 82, fame: 99, charm: 56, luck: 84 },
     talentNames: ['丹青妙手', '手巧心灵', '耐性绵长'],
     wish: '水里游的小虾米真灵动，今天非得把它们画活在纸上不可。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '湘潭幼童', wish: '身子弱干不了重农活，放完牛就爱拿根树枝在泥地上画牛画鸡，爹说以后送我学木匠手艺肯定饿不着。' },
+      { ageYears: 24, stageLabel: '青年木匠', wish: '给人雕床雕花板挣工钱养家，晚上点盏松油灯照着借来的旧画谱临摹，这手艺越练越觉得心里欢喜！' },
+      { ageYears: 65, stageLabel: '京城老画师', wish: '六十岁才狠下心变画风，画院子里的青菜萝卜、水盆里的活虾，大伙儿看着亲切接地气，比附庸风雅强多啦！' }
+    ],
     bio: '幼年放牛砍柴、雕花木匠出身，五十七岁定居北京“衰年变法”开创“红花墨叶”大写意花鸟，笔下虾蟹蛙雏形神兼备。'
   },
   {
@@ -2754,9 +3457,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '广东中山翠亨村',
     occupation: '中华民国临时大总统·中国民主革命先行者',
     rarity: 'UR',
-    attributes: { body: 58, mind: 97, joy: 40, fame: 100, charm: 76, luck: 52 },
+    attributes: { body: 58, mind: 94, joy: 40, fame: 100, charm: 76, luck: 52 },
     talentNames: ['一呼百应', '百折不挠', '通译四方'],
     wish: '心里认准的强国理想还没实现，这一次受挫没关系，咱们打起精神从头再来！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '翠亨幼童', wish: '爱听村里老兵讲过去的故事，总觉得大人们那些旧规矩太束缚人，好想看看大海那头是什么模样。' },
+      { ageYears: 22, stageLabel: '青年学医', wish: '学医虽然能治好一个个病人，可眼看国家这么积弱挨打，光靠开药方救不了这么多人，得想办法救这个世道！' },
+      { ageYears: 46, stageLabel: '奔走半生', wish: '失败了一次又一次也没啥好气馁的，只要心里认准了让老百姓过上好日子的念头，摔倒了爬起来接着干！' }
+    ],
     bio: '弃医从政奔走海内外组织起义十余次不屈不挠，领导辛亥革命终结中国两千余年封建帝制，创立三民主义深刻改写近代史。'
   },
   {
@@ -2772,9 +3480,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '浙江绍兴',
     occupation: '北京大学校长·学界泰斗',
     rarity: 'UR',
-    attributes: { body: 60, mind: 98, joy: 54, fame: 98, charm: 68, luck: 62 },
+    attributes: { body: 60, mind: 95, joy: 54, fame: 98, charm: 68, luck: 62 },
     talentNames: ['传道授业', '审势布局', '通译四方'],
     wish: '只要是有真才实学的先生，管他什么派别，北大都请得动、容得下！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '绍兴幼童', wish: '家里经商讲究诚信和气，我每天安安静静在书塾读书，最喜欢看各种不同门派的书互相印证。' },
+      { ageYears: 24, stageLabel: '青年翰林', wish: '年纪轻轻中了进士进翰林院，却发现光靠老八股救不了国家，干脆辞官去办新学堂、出国看看人家怎么办学！' },
+      { ageYears: 50, stageLabel: '执掌学府', wish: '大学就该海纳百川！不管穿长衫的还是留洋的，只要有真学问就请来教书，让学生们学会独立思考、懂美懂礼。' }
+    ],
     bio: '清代翰林出身却投身现代教育与美育改革，出任北大校长提倡“思想自由，兼容并包”，催生新文化运动与五四精神。'
   },
   {
@@ -2790,9 +3503,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏宜兴',
     occupation: '中央美院首任院长·中国现代美术奠基人',
     rarity: 'SSR',
-    attributes: { body: 60, mind: 96, joy: 52, fame: 97, charm: 76, luck: 60 },
+    attributes: { body: 60, mind: 89, joy: 52, fame: 97, charm: 73, luck: 60 },
     talentNames: ['丹青妙手', '慧眼辨色', '百折不挠'],
     wish: '墨汁调好了，今天画一匹撒开蹄子往前狂奔的烈马给大家提提气！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '宜兴幼童', wish: '每天放学就跟着画师父亲临摹人像、去乡里集市观察耕牛和奔马，晚上练素描练到手腕发酸。' },
+      { ageYears: 23, stageLabel: '巴黎青年', wish: '在法国留学穷得天天啃面包喝凉水，可博物馆里的名画看都看不够，把西洋素描功底练扎实了早点带回国！' },
+      { ageYears: 45, stageLabel: '义卖筹款', wish: '国家遭难的时候画画不能只顾自己清闲，多画些昂首奔跑的骏马义卖筹款，给前线和灾民尽一份心力！' }
+    ],
     bio: '留欧八载归国革新中国画教学，创作《愚公移山》《田横五百士》及奔马图激励抗战民心，发掘提携齐白石、傅抱石等名家。'
   },
   {
@@ -2808,9 +3526,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '广东新会',
     occupation: '建筑学家·中国建筑史奠基人',
     rarity: 'SSR',
-    attributes: { body: 50, mind: 98, joy: 44, fame: 97, charm: 70, luck: 46 },
+    attributes: { body: 50, mind: 95, joy: 44, fame: 97, charm: 70, luck: 46 },
     talentNames: ['榫卯结构感', '格物致知', '耐性绵长'],
     wish: '趁这些老屋子老城墙还没拆，赶紧拿卷尺一一量好画下来吧。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '书香幼童', wish: '从小跟着父亲读了不少古书，性子温和耐心，最喜欢动手拆装小木头模型，看看里头怎么搭起来的。' },
+      { ageYears: 24, stageLabel: '海外学建', wish: '国外书里居然说中国没有古建筑史，我偏不信！等学成回国，我要骑着毛驴把中国古老的木塔古庙一座座找出来！' },
+      { ageYears: 48, stageLabel: '守护古城', wish: '爬上几十米高的老屋梁量尺寸灰头土脸的也不怕，这些老城墙、老木构拆了就再也回不来了，能护住一座是一座啊！' }
+    ],
     bio: '梁启超长子，拖着伤脊与林徽因跋涉十五省考察两千余处古建，写成《中国建筑史》，以现代建筑学守护中华木构文脉。'
   },
   {
@@ -2829,6 +3552,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 48, mind: 76, joy: 24, fame: 97, charm: 66, luck: 18 },
     talentNames: ['通译四方', '过目不忘', '耐性绵长'],
     wish: '能自己买张公交车票去植物园上班，比关在深宫大院里自在多啦。',
+    stageWishes: [
+      { ageYears: 7, stageLabel: '紫禁幼童', wish: '宫院大得吓人却连大门都出不去，每天对着一大堆规矩和太监发呆，真想骑着自行车去胡同里逛逛！' },
+      { ageYears: 18, stageLabel: '深宫青年', wish: '外头世界早就翻天覆地了，我剪了辫子戴上眼镜，心里满是迷茫，不知道自己将来到底算个什么身份。' },
+      { ageYears: 54, stageLabel: '平凡晚年', wish: '学会了自己系鞋带、洗衣服、坐公交车去植物园给花浇水，当个自食其力的普通人，心里反倒从来没这么踏实过。' }
+    ],
     bio: '中国两千余年帝制最后一位皇帝，三度“登基”又跌入战犯管理所，晚年特赦后成为植物园普通职员并口述《我的前半生》。'
   },
   {
@@ -2844,9 +3572,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '云南昆明',
     occupation: '人民音乐家·国歌作曲者',
     rarity: 'SSR',
-    attributes: { body: 58, mind: 96, joy: 38, fame: 97, charm: 74, luck: 12 },
+    attributes: { body: 58, mind: 89, joy: 38, fame: 97, charm: 72, luck: 12 },
     talentNames: ['音律通神', '耳辨宫商', '奇思妙想'],
     wish: '把这段激昂的调子拉出来，得让大伙听着心里立刻冒出股劲儿！',
+    stageWishes: [
+      { ageYears: 8, stageLabel: '昆明幼童', wish: '家里开小药铺日子紧巴，只要街上有卖艺的吹笛子拉二胡，我就跑去蹲旁边听，回家自己拿竹管也能吹出调子！' },
+      { ageYears: 18, stageLabel: '沪上青年', wish: '跑到上海打拼住阁楼啃大饼，白天去店里当伙计，晚上拼命练小提琴、听码头工人喊号子，心里全是节奏感！' },
+      { ageYears: 22, stageLabel: '谱曲时刻', wish: '外头国难当头，软绵绵的小调唱着太憋气了，我要写出那种大伙儿一听就热血沸腾、齐步往前冲的曲子！' }
+    ],
     bio: '自学多门中西乐器，在短短二十三年生命里创作《义勇军进行曲》《卖报歌》《金蛇狂舞》等三十余首经典，终成人民共和国国歌。'
   },
   {
@@ -2862,9 +3595,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '上海',
     occupation: '现代文学大师·《倾城之恋》作者',
     rarity: 'SSR',
-    attributes: { body: 52, mind: 98, joy: 24, fame: 97, charm: 84, luck: 30 },
+    attributes: { body: 52, mind: 91, joy: 24, fame: 97, charm: 79, luck: 30 },
     talentNames: ['出口成章', '察言观色', '慧眼辨色'],
     wish: '出名要趁早呀，来得太晚的话，快乐也不那么痛快。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '弄堂女童', wish: '屋里大人们总有吵不完的架，我躲在阳台上画小人、看弄堂里卖点心的吆喝声，暗暗记下每个人的表情。' },
+      { ageYears: 21, stageLabel: '港沪青年', wish: '战火把念书的计划全打乱了，回到上海靠写文章挣稿费养活自己，买块喜欢花色的布做件新衣裳真痛快！' },
+      { ageYears: 45, stageLabel: '异乡独居', wish: '年纪大了更喜欢清静独处，关起门来翻译旧书、偶尔看看窗外街景，把繁华和苍凉都留在纸上就好。' }
+    ],
     bio: '二十三岁以《沉香屑·第一炉香》《金锁记》《倾城之恋》惊艳上海文坛，文字兼备古典底蕴与现代心理洞察，影响华语文学至今。'
   },
   // ================= 新中国与当代 =================
@@ -2884,6 +3622,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 84, mind: 100, joy: 78, fame: 100, charm: 72, luck: 84 },
     talentNames: ['机巧格算', '格物致知', '一呼百应'],
     wish: '算盘、计算尺都备好了，咱们自己的火箭总算能往天上试一试了。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '杭城幼童', wish: '家里书多、玩具也多，我最爱折纸飞机和拆装发条玩具，总想弄明白它们怎么才能飞得更远更稳。' },
+      { ageYears: 24, stageLabel: '留美青年', wish: '算了一整晚的空气动力学公式总算跑通了，哪怕在异国他乡拿再高的待遇，心里始终惦记着早点回去建设自家。' },
+      { ageYears: 55, stageLabel: '大漠攻坚', wish: '条件再简陋、底子再薄也别怕，咱们一帮年轻人把图纸一笔笔算准、把零件一个个磨好，外国人能造的咱们照样能造！' }
+    ],
     bio: '冲破五年软禁归国，白手起家领导奠基中国航天与导弹事业，“五年归国路，十年两弹成”，护佑大国苍穹安宁。'
   },
   {
@@ -2902,6 +3645,11 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     attributes: { body: 32, mind: 99, joy: 54, fame: 99, charm: 64, luck: 42 },
     talentNames: ['格物致知', '筹算心计', '行远耐劳'],
     wish: '只要大漠深处这声响雷能响起来，苦点累点算得了什么。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '京城幼童', wish: '放学爱跟邻居小伙伴打弹珠、看京剧，数学题算起来特别顺手，家里书桌上总是摆得整整齐齐。' },
+      { ageYears: 24, stageLabel: '留洋博士', wish: '不到两年就把博士学位拿下来了，一刻也不想多待，赶紧买船票回国，国家正缺咱们这代学物理的年轻人呢！' },
+      { ageYears: 46, stageLabel: '戈壁坚守', wish: '隐姓埋名在戈壁滩里干活，连家人问起来都不能多说一句，不过看到大伙儿夜以继日算通数据，心里比啥都踏实！' }
+    ],
     bio: '领导原子弹与氢弹理论设计，亲赴核试验危险一线，以生命铸就罗布泊的东方巨响。',
     quote: '假如生命终结后可以再生，那么，我仍选择中国，选择核事业。'
   },
@@ -2918,9 +3666,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '湖北黄冈',
     occupation: '地质学家·中国地质力学创立者',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 98, joy: 70, fame: 97, charm: 62, luck: 78 },
+    attributes: { body: 72, mind: 95, joy: 70, fame: 97, charm: 62, luck: 76 },
     talentNames: ['格物致知', '识风认水', '行远耐劳'],
     wish: '谁说咱们地下没有石油？拿着地质锤再去东北大平原敲几块石头看看！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '黄冈幼童', wish: '家门口山坡上有好多奇形怪状的大石头，我老爱爬上去敲敲打打，琢磨这些石头几万年前是怎么堆成这样的。' },
+      { ageYears: 24, stageLabel: '留英青年', wish: '本来学的是造船，可转念一想国家连钢铁和矿产都没摸清家底，干脆改行学地质，回去给咱们找矿找石油！' },
+      { ageYears: 65, stageLabel: '踏勘寻油', wish: '外国专家一口咬定中国贫油，我偏不信邪！背着地质锤把全国山脉构造重新梳理一遍，咱们的地下一定藏着大油田！' }
+    ],
     bio: '留学英伦归国创立地质力学与中国第四纪冰川学说，为新中国发现大庆、大港、胜利等大油田摘掉“贫油国”帽子提供理论基石。'
   },
   {
@@ -2936,9 +3689,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '浙江绍兴',
     occupation: '气象与物候学大师·浙大老校长',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 98, joy: 72, fame: 96, charm: 58, luck: 76 },
+    attributes: { body: 74, mind: 95, joy: 72, fame: 96, charm: 58, luck: 76 },
     talentNames: ['观星测历', '耐性绵长', '格物致知'],
     wish: '今天风向、气温和门口柳芽长势都记本子上了，明天继续！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '绍兴幼童', wish: '家里开米行很看重天气，我每天早上都抬头看看云彩和风向，记下哪天燕子飞回来、哪天桃花开。' },
+      { ageYears: 24, stageLabel: '留美青年', wish: '在国外专攻气象学，每天记录风速气温，心里盼着回国后能建起咱们自己的观象台，帮农民提前防灾！' },
+      { ageYears: 52, stageLabel: '西迁办学', wish: '战火逼着学校一路往西搬了上千里，哪怕借破庙当教室，只要书声不断、实验不停，这群好苗子就能长成栋梁！' }
+    ],
     bio: '中国现代气象学与物候学奠基人，战乱中率浙江大学西迁两千六百公里被李约瑟赞为“东方剑桥”，连续记气象日记直至逝世前一天。'
   },
   {
@@ -2954,28 +3712,15 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '浙江湖州',
     occupation: '两弹一星元勋·中国原子能之父',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 99, joy: 72, fame: 97, charm: 66, luck: 74 },
+    attributes: { body: 74, mind: 96, joy: 72, fame: 97, charm: 66, luck: 74 },
     talentNames: ['格物致知', '审势布局', '通译四方'],
     wish: '法国实验再好也是别人的，得赶紧回去把咱自己的实验室搭起来。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '京城幼童', wish: '从小跟着家里长辈听了不少新鲜学问，课余爱打篮球、滑冰，也爱动手鼓捣些小电路和小实验。' },
+      { ageYears: 24, stageLabel: '巴黎青年', wish: '在巴黎实验室里每天盯着显微镜和核乳胶片看到眼酸，能跟世界最前沿的老师一起做实验，得把本事全学回国！' },
+      { ageYears: 48, stageLabel: '统筹招才', wish: '干大工程靠一个人不行，得像搭积木一样把全国最顶尖的物理、化学和工程人才聚到一块儿，大伙儿齐心干大事！' }
+    ],
     bio: '师从居里夫妇并发现铀核三分裂与四分裂现象，1948年毅然归国筹建中国近代物理所，培养并汇聚邓稼先等一代核科学栋梁。'
-  },
-  {
-    id: 'guoyonghuai',
-    name: '郭永怀',
-    gender: '男',
-    eraId: 'modern_early',
-    eraLabel: '新中国',
-    year: 1909,
-    yearText: '公元1909年',
-    lifespan: 59,
-    regionId: 'qilu',
-    birthplace: '山东荣成',
-    occupation: '两弹一星烈士·空气动力学大师',
-    rarity: 'SSR',
-    attributes: { body: 66, mind: 100, joy: 38, fame: 97, charm: 66, luck: 14 },
-    talentNames: ['机巧格算', '格物致知', '百折不挠'],
-    wish: '哪怕飞不回去了，怀里这包数据也一定得保住，千万不能烧掉！',
-    bio: '冯·卡门得意门生，临行前当众烧毁全部未发表手稿归国，唯一同时参与核弹、导弹、人造卫星研制的元勋，空难殉职时与警卫员紧抱护住绝密文件。'
   },
   {
     id: 'chen_jingrun',
@@ -2990,9 +3735,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '福建福州',
     occupation: '数学家·哥德巴赫猜想“1+2”证明者',
     rarity: 'SSR',
-    attributes: { body: 32, mind: 100, joy: 46, fame: 97, charm: 44, luck: 42 },
+    attributes: { body: 32, mind: 97, joy: 46, fame: 97, charm: 44, luck: 42 },
     talentNames: ['心算如飞', '心无旁骛', '耐性绵长'],
     wish: '别吵别吵，这行算式就差最后一步了，再拿草稿纸算一遍就能顺通！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '福州幼童', wish: '平时不太爱跟人扎堆说话，就喜欢一个人安安静静蹲在角落里算数字，一道难题解出来比吃糖还高兴！' },
+      { ageYears: 22, stageLabel: '青年书痴', wish: '在图书室当管理员正好天天泡在数学书堆里，走在路上脑子里还在转公式，一不留神又撞电线杆上啦！' },
+      { ageYears: 40, stageLabel: '小屋演算', wish: '六平米的小屋里堆了几麻袋演算草稿纸，虽然条件简陋、身子也弱，可离那个百年难题的答案又近了一大步！' }
+    ],
     bio: '体弱木讷却对数论痴迷至极，用几麻袋稿纸独自完成哥德巴赫猜想至今最佳结果“陈氏定理”，激励一代中国青年投身科学。'
   },
   {
@@ -3008,7 +3758,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江西德安',
     occupation: '杂交水稻之父·共和国勋章获得者',
     rarity: 'UR',
-    attributes: { body: 86, mind: 98, joy: 88, fame: 100, charm: 66, luck: 86 },
+    attributes: { body: 77, mind: 98, joy: 88, fame: 100, charm: 66, luck: 86 },
     talentNames: ['辨草识药', '行远耐劳', '格物致知'],
     wish: '要是稻穗长得像高粱一样高，我就能在禾下乘凉了。',
     stageWishes: [
@@ -3031,9 +3781,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '吉林辽源',
     occupation: '“中国天眼”FAST总工程师',
     rarity: 'SSR',
-    attributes: { body: 38, mind: 98, joy: 58, fame: 96, charm: 58, luck: 48 },
+    attributes: { body: 38, mind: 95, joy: 58, fame: 96, charm: 58, luck: 48 },
     talentNames: ['观星测历', '机巧格算', '行远耐劳'],
     wish: '贵州这个山坳够静、信号干扰也少，在这儿架口“大锅”准能听清星星说话。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '辽源幼童', wish: '东北冬天的夜空特别清亮，裹着棉袄仰头看银河，真想知道那些遥远星星后面到底藏着什么声音。' },
+      { ageYears: 24, stageLabel: '青年技工', wish: '分配到无线电厂当工人一点没荒废，画图、焊电路、修仪器全练得滚瓜烂熟，动手能力强到哪儿都吃香！' },
+      { ageYears: 58, stageLabel: '贵州寻洼', wish: '背着水壶在贵州大山里走了十几年，翻了几百个喀斯特洼地，总算找到最合适建大望远镜的天然大锅啦！' }
+    ],
     bio: '踏遍贵州数百个洼地选址，耗尽二十二年心血建成世界最大单口径射电望远镜 FAST，让中国射电天文站上世界最前沿。'
   },
   {
@@ -3049,9 +3804,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏南京',
     occupation: '诗人·散文家',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 96, joy: 70, fame: 95, charm: 68, luck: 74 },
+    attributes: { body: 72, mind: 89, joy: 70, fame: 95, charm: 68, luck: 74 },
     talentNames: ['出口成章', '通译四方', '娓娓道来'],
     wish: '离家太久太远了，真希望有天能早点回到魂牵梦萦的老家看看！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '金陵幼童', wish: '从小跟着家人躲避战乱搬去四川，晚上听着山谷里的虫鸣和江水声，常常想念老家院子里的桂花香。' },
+      { ageYears: 24, stageLabel: '青年译诗', wish: '白天学外文、翻洋书，晚上还是最迷恋中文的声调和韵味，用母语把心里那股思念写出来才最解渴。' },
+      { ageYears: 56, stageLabel: '临海望乡', wish: '离家几十年，每次站在海边吹风总觉得那海峡浅得像张邮票，真想早点回去再听听熟悉的乡音啊。' }
+    ],
     bio: '《乡愁》传诵海峡两岸，融合古典诗词韵律与现代汉语美感，成为全球华人共鸣的文化乡音。'
   },
   {
@@ -3067,9 +3827,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '福建闽清',
     occupation: '中国肝胆外科之父·最高科技奖得主',
     rarity: 'SSR',
-    attributes: { body: 92, mind: 98, joy: 86, fame: 97, charm: 66, luck: 90 },
+    attributes: { body: 79, mind: 91, joy: 86, fame: 97, charm: 66, luck: 85 },
     talentNames: ['手巧心灵', '辨草识药', '耐性绵长'],
     wish: '我的手还稳得很，只要病人需要，今天这台手术我还能主刀。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '南洋幼童', wish: '跟着父母在马来西亚割胶过日子，虽然天天起早贪黑很辛苦，但老师说多读书将来就能回国帮家乡人。' },
+      { ageYears: 24, stageLabel: '青年医科', wish: '选择学外科就得把解剖图背得滚瓜烂熟，手指练稳了、基本功打牢了，以后上了手术台才能救人一命！' },
+      { ageYears: 82, stageLabel: '老当益壮', wish: '只要手不抖、眼睛还亮，我就还能上手术台！能把病人背过河去，多做一台手术心里就多一份踏实。' }
+    ],
     bio: '归国华侨，首创“五叶四段”肝脏解剖法与常温下间歇肝门阻断切肝术，亲手完成一万六千余台手术，九十多岁仍坚持每周主刀。'
   },
   {
@@ -3085,9 +3850,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '浙江海宁',
     occupation: '武侠小说泰斗·查良镛',
     rarity: 'UR',
-    attributes: { body: 82, mind: 99, joy: 84, fame: 100, charm: 72, luck: 88 },
+    attributes: { body: 82, mind: 95, joy: 84, fame: 100, charm: 72, luck: 88 },
     talentNames: ['出口成章', '奇思妙想', '娓娓道来'],
     wish: '下一章连载写点什么好呢？不如让大侠为了家国大义再痛快干一场。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '海宁幼童', wish: '家里藏书楼里书堆成山，放学一头扎进去看旧小说和历史故事，看得天黑透了都不想下楼吃饭！' },
+      { ageYears: 24, stageLabel: '报馆青年', wish: '在报社当翻译兼写专栏挺忙碌，每天赶完新闻稿，脑子里还老蹦出些重情重义的侠客故事想写给大家看。' },
+      { ageYears: 48, stageLabel: '静心改稿', wish: '每天写连载的日子总算告一段落了，现在有空泡壶龙井茶，把从前仓促写下的章节从头到尾细细润色一遍。' }
+    ],
     bio: '创办香港《明报》，并以十五部武侠小说构建起全球华人共同的精神江湖，文字雅俗共赏，“凡有井水处，皆读金庸”。'
   },
   {
@@ -3103,9 +3873,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏无锡',
     occupation: '当代毕昇·汉字激光照排发明者',
     rarity: 'SSR',
-    attributes: { body: 46, mind: 100, joy: 72, fame: 97, charm: 60, luck: 70 },
+    attributes: { body: 46, mind: 97, joy: 72, fame: 97, charm: 60, luck: 70 },
     talentNames: ['数字织网', '机巧格算', '格物致知'],
     wish: '方块字这么复杂，偏要靠数学算式把它装进计算机里印出来！',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '沪上幼童', wish: '从小对算术和拆装小机器最感兴趣，碰到不懂的道理非得追着大人问个水落石出才罢休。' },
+      { ageYears: 22, stageLabel: '青年算机', wish: '选了个冷门的计算机数学专业，虽然大伙儿都不太懂这行将来能干啥，可我觉得它以后肯定能派上大用场！' },
+      { ageYears: 42, stageLabel: '攻坚照排', wish: '大家都说直接跳过二代三代搞激光排版太冒险，可既然看准了方向，熬几个通宵把字形压缩算法啃下来，准能彻底告别铅字！' }
+    ],
     bio: '跨越二代三代直接研制第四代汉字激光照排系统，用轮廓加参数数学法压缩海量字形，使中国印刷业告别“铅与火”、迎来“光与电”。'
   },
   {
@@ -3121,9 +3896,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '北京',
     occupation: '当代作家·《黄金时代》作者',
     rarity: 'SSR',
-    attributes: { body: 42, mind: 98, joy: 58, fame: 97, charm: 48, luck: 32 },
+    attributes: { body: 42, mind: 91, joy: 58, fame: 97, charm: 48, luck: 32 },
     talentNames: ['妙语解颐', '出口成章', '奇思妙想'],
     wish: '人活一辈子，最重要的还是保持点幽默感，做个有趣且清醒的人吧。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '京城幼童', wish: '平时话不多，爱坐在院子角落里胡思乱想，总觉得大人们一本正经讲的好多大道理其实挺滑稽的。' },
+      { ageYears: 20, stageLabel: '插队青年', wish: '在云南农场干农活累得腰酸背痛，晚上借着昏黄油灯写点随笔自娱自乐，顺便琢磨怎么把日子过得有点意思。' },
+      { ageYears: 40, stageLabel: '键盘写作', wish: '辞了公职在家用自己编的中文程序敲字真自在！不求大富大贵，只要每天写出几句清醒好玩的大实话就挺痛快。' }
+    ],
     bio: '插过队、当过工人与程序员，以《时代三部曲》和犀利诙谐杂文成为当代华语文学独特精神坐标，遗憾四十五岁心脏病突发早逝。'
   },
   {
@@ -3139,9 +3919,14 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '广西南宁',
     occupation: '地球物理学家·战略科学家',
     rarity: 'SSR',
-    attributes: { body: 38, mind: 99, joy: 56, fame: 96, charm: 62, luck: 34 },
+    attributes: { body: 38, mind: 96, joy: 56, fame: 96, charm: 62, luck: 34 },
     talentNames: ['机巧格算', '心无旁骛', '百折不挠'],
     wish: '时间紧任务重，今晚加个通宵把这套深地探测仪器的参数定下来。',
+    stageWishes: [
+      { ageYears: 9, stageLabel: '南宁幼童', wish: '父母都是搞地质的，家里到处是矿石标本和地图，我从小就对地底下藏着什么宝贝充满好奇。' },
+      { ageYears: 24, stageLabel: '青年留校', wish: '在大学里专攻地球物理探测，恨不得每天多出几个小时泡在实验室里，把深层探测的算法弄得更精准。' },
+      { ageYears: 52, stageLabel: '夜灯科研', wish: '回国后时间紧得像在打仗，办公室这盏灯能亮到后半夜，趁着还能拼，一定要帮咱们把深地探测装备赶到世界前列！' }
+    ],
     bio: '放弃英国优厚科研职位全职回母校吉林大学任教，七年带领四百余名科学家突破多项深地探测关键技术，积劳成疾倒在工作岗位。'
   },
 
@@ -3159,7 +3944,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南淅川（楚国宛地）',
     occupation: '商圣·陶朱公·越国上将军',
     rarity: 'SSR',
-    attributes: { body: 78, mind: 98, joy: 92, fame: 97, charm: 78, luck: 95 },
+    attributes: { body: 78, mind: 91, joy: 92, fame: 97, charm: 75, luck: 95 },
     talentNames: ['筹算心计', '审势布局', '逢凶化吉'],
     wish: '等这事儿了结了，就带着家当找个太湖边的小镇安安生生做买卖去。',
     stageWishes: [
@@ -3183,7 +3968,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '浙江绍兴（会稽）',
     occupation: '越王·春秋霸主',
     rarity: 'SSR',
-    attributes: { body: 76, mind: 92, joy: 38, fame: 97, charm: 66, luck: 80 },
+    attributes: { body: 76, mind: 86, joy: 38, fame: 97, charm: 66, luck: 78 },
     talentNames: ['百折不挠', '耐性绵长', '审势布局'],
     wish: '这挂在梁上的苦胆每天舔一口，会稽那笔旧账我一天都不敢忘。',
     stageWishes: [
@@ -3207,7 +3992,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山东鄄城',
     occupation: '战国兵家·齐国军师',
     rarity: 'SSR',
-    attributes: { body: 32, mind: 99, joy: 46, fame: 96, charm: 56, luck: 52 },
+    attributes: { body: 32, mind: 96, joy: 46, fame: 96, charm: 56, luck: 52 },
     talentNames: ['审势布局', '奇思妙想', '百折不挠'],
     wish: '腿没了不要紧，脑子还在，照样在马陵道给庞涓备好一份大礼。',
     stageWishes: [
@@ -3231,7 +4016,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南滑县（卫国濮阳）',
     occupation: '秦国相邦·《吕氏春秋》主编',
     rarity: 'SSR',
-    attributes: { body: 64, mind: 96, joy: 54, fame: 95, charm: 74, luck: 76 },
+    attributes: { body: 64, mind: 89, joy: 54, fame: 95, charm: 72, luck: 76 },
     talentNames: ['筹算心计', '审势布局', '察言观色'],
     wish: '贩珠玉才赚几倍利？押宝一个落魄王孙，赚的可是天下大买卖！',
     stageWishes: [
@@ -3255,7 +4040,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山东临沂',
     occupation: '中华第一勇士·筑长城统帅',
     rarity: 'SSR',
-    attributes: { body: 94, mind: 88, joy: 44, fame: 96, charm: 76, luck: 36 },
+    attributes: { body: 94, mind: 88, joy: 44, fame: 96, charm: 73, luck: 36 },
     talentNames: ['天生神力', '一呼百应', '手巧心灵'],
     wish: '把北边这道城墙夯实了，匈奴骑兵就再也冲不进关内抢粮了。',
     stageWishes: [
@@ -3279,7 +4064,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山东德州（平原厌次）',
     occupation: '西汉辞赋家·滑稽智士',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 96, joy: 82, fame: 94, charm: 76, luck: 84 },
+    attributes: { body: 72, mind: 89, joy: 82, fame: 94, charm: 73, luck: 81 },
     talentNames: ['妙语解颐', '舌灿莲花', '过目不忘'],
     wish: '小隐隐于野，大隐隐于朝，在金马门混口饭吃顺便说几句滑稽实话挺好。',
     stageWishes: [
@@ -3303,7 +4088,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '四川邛崃（临邛）',
     occupation: '西汉才女·《白头吟》作者',
     rarity: 'SSR',
-    attributes: { body: 62, mind: 94, joy: 68, fame: 95, charm: 95, luck: 70 },
+    attributes: { body: 62, mind: 87, joy: 68, fame: 95, charm: 95, luck: 70 },
     talentNames: ['音律通神', '出口成章', '胆大包天'],
     wish: '真情真意过一辈子就够了，要是他负了心，我照样转身离开。',
     stageWishes: [
@@ -3327,7 +4112,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南杞县（陈留圉）',
     occupation: '东汉才女·《胡笳十八拍》作者',
     rarity: 'SSR',
-    attributes: { body: 60, mind: 98, joy: 34, fame: 96, charm: 90, luck: 42 },
+    attributes: { body: 60, mind: 91, joy: 34, fame: 96, charm: 90, luck: 42 },
     talentNames: ['音律通神', '过目不忘', '出口成章'],
     wish: '趁记忆还没模糊，把父亲留下的旧书稿一字字默写出来吧。',
     stageWishes: [
@@ -3375,7 +4160,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '内蒙古包头（五原九原）',
     occupation: '无双飞将·辕门射戟',
     rarity: 'SSR',
-    attributes: { body: 100, mind: 54, joy: 52, fame: 97, charm: 88, luck: 34 },
+    attributes: { body: 100, mind: 54, joy: 52, fame: 97, charm: 82, luck: 34 },
     talentNames: ['天生神力', '爆发惊人', '身手敏捷'],
     wish: '骑上赤兔马拎起画戟，这天底下单挑谁能挡住我三回合？',
     stageWishes: [
@@ -3399,7 +4184,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南禹州（颍川阳翟）',
     occupation: '鬼才谋士·魏武祭酒',
     rarity: 'SSR',
-    attributes: { body: 36, mind: 99, joy: 62, fame: 96, charm: 82, luck: 38 },
+    attributes: { body: 36, mind: 96, joy: 62, fame: 96, charm: 78, luck: 38 },
     talentNames: ['审势布局', '察言观色', '奇思妙想'],
     wish: '趁北方还没防备，轻装急行军赶过去准能抢个先手！',
     stageWishes: [
@@ -3423,7 +4208,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南太康（陈郡阳夏）',
     occupation: '咏絮才女·东晋名士',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 96, joy: 66, fame: 95, charm: 88, luck: 62 },
+    attributes: { body: 68, mind: 89, joy: 66, fame: 95, charm: 88, luck: 62 },
     talentNames: ['出口成章', '胆大包天', '舌灿莲花'],
     wish: '风这么大雪这么紧，撒盐哪比得上柳絮飞起来好看呢。',
     stageWishes: [
@@ -3447,7 +4232,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河北涿州（范阳涿县）',
     occupation: '北魏地理学家·《水经注》作者',
     rarity: 'SSR',
-    attributes: { body: 78, mind: 97, joy: 64, fame: 95, charm: 60, luck: 48 },
+    attributes: { body: 78, mind: 94, joy: 64, fame: 95, charm: 60, luck: 48 },
     talentNames: ['行远耐劳', '识风认水', '笔走龙蛇'],
     wish: '旧书上写的水路早变样了，干脆自己沿着每条河走一遍记下来。',
     stageWishes: [
@@ -3471,7 +4256,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山西朔州（朔州善阳）',
     occupation: '凌烟阁名将·鄂国公·门神',
     rarity: 'SSR',
-    attributes: { body: 97, mind: 74, joy: 76, fame: 96, charm: 56, luck: 86 },
+    attributes: { body: 97, mind: 74, joy: 76, fame: 96, charm: 56, luck: 82 },
     talentNames: ['天生神力', '身手敏捷', '逢凶化吉'],
     wish: '老了就不掺和外头破事了，关起门来听听小曲儿多快活。',
     stageWishes: [
@@ -3495,7 +4280,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山西太原（并州太原）',
     occupation: '一代名相·神探断案大师',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 98, joy: 74, fame: 97, charm: 72, luck: 84 },
+    attributes: { body: 74, mind: 91, joy: 74, fame: 97, charm: 72, luck: 81 },
     talentNames: ['明察秋毫', '察言观色', '审势布局'],
     wish: '积压了这么多卷宗，今晚熬个通宵也得把冤案理清一个是一个。',
     stageWishes: [
@@ -3519,7 +4304,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南洛阳',
     occupation: '诗豪·《陋室铭》作者',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 97, joy: 80, fame: 97, charm: 74, luck: 54 },
+    attributes: { body: 74, mind: 90, joy: 80, fame: 97, charm: 72, luck: 54 },
     talentNames: ['出口成章', '百折不挠', '妙语解颐'],
     wish: '自古逢秋悲寂寥，我言秋日胜春朝，贬到哪儿都照样乐呵！',
     stageWishes: [
@@ -3543,7 +4328,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '陕西西安（京兆万年）',
     occupation: '晚唐诗人·小杜·《阿房宫赋》作者',
     rarity: 'SSR',
-    attributes: { body: 58, mind: 96, joy: 58, fame: 96, charm: 88, luck: 48 },
+    attributes: { body: 58, mind: 89, joy: 58, fame: 96, charm: 82, luck: 48 },
     talentNames: ['出口成章', '审势布局', '笔走龙蛇'],
     wish: '十年一觉扬州梦，趁秋风刚好，再上山看一回红枫吧。',
     stageWishes: [
@@ -3567,7 +4352,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏苏州（吴郡吴县）',
     occupation: '草圣·饮中八仙',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 93, joy: 88, fame: 96, charm: 72, luck: 78 },
+    attributes: { body: 74, mind: 87, joy: 88, fame: 96, charm: 72, luck: 76 },
     talentNames: ['笔走龙蛇', '奇思妙想', '踏歌有节'],
     wish: '再来一壶好酒！趁酒劲还没散，这面大白墙今天非画满狂草不可！',
     stageWishes: [
@@ -3615,7 +4400,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '浙江青田',
     occupation: '诚意伯·大明开国军师',
     rarity: 'SSR',
-    attributes: { body: 66, mind: 99, joy: 52, fame: 97, charm: 66, luck: 58 },
+    attributes: { body: 66, mind: 96, joy: 52, fame: 97, charm: 66, luck: 58 },
     talentNames: ['审势布局', '观星测历', '明察秋毫'],
     wish: '外头仗打完了，只想早点回青田老家种两亩地喝喝清茶。',
     stageWishes: [
@@ -3639,7 +4424,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山西太原',
     occupation: '小说家·《三国演义》作者',
     rarity: 'UR',
-    attributes: { body: 70, mind: 98, joy: 68, fame: 99, charm: 64, luck: 72 },
+    attributes: { body: 70, mind: 95, joy: 68, fame: 99, charm: 64, luck: 72 },
     talentNames: ['出口成章', '娓娓道来', '审势布局'],
     wish: '古往今来这么多英雄兴衰，全融进这一壶浊酒里的笑谈算了。',
     stageWishes: [
@@ -3662,8 +4447,8 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     regionId: 'jiangnan',
     birthplace: '江苏兴化',
     occupation: '小说家·《水浒传》作者',
-    rarity: 'SSR',
-    attributes: { body: 72, mind: 98, joy: 66, fame: 97, charm: 62, luck: 68 },
+    rarity: 'UR',
+    attributes: { body: 72, mind: 91, joy: 66, fame: 98, charm: 62, luck: 68 },
     talentNames: ['娓娓道来', '察言观色', '出口成章'],
     wish: '世道这么窝囊，不如在书里替这群好汉痛痛快快大碗喝酒、大块吃肉！',
     stageWishes: [
@@ -3687,7 +4472,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏淮安（山阳）',
     occupation: '小说家·《西游记》作者',
     rarity: 'UR',
-    attributes: { body: 74, mind: 99, joy: 72, fame: 100, charm: 62, luck: 62 },
+    attributes: { body: 74, mind: 95, joy: 72, fame: 100, charm: 62, luck: 62 },
     talentNames: ['奇思妙想', '妙语解颐', '娓娓道来'],
     wish: '八股文章老考不中算啦，不如让笔下的孙猴子替我砸了那凌霄殿！',
     stageWishes: [
@@ -3711,7 +4496,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河北沧州（直隶献县）',
     occupation: '《四库全书》总纂官·阅微草堂主人',
     rarity: 'SSR',
-    attributes: { body: 80, mind: 98, joy: 82, fame: 97, charm: 66, luck: 86 },
+    attributes: { body: 80, mind: 91, joy: 82, fame: 97, charm: 66, luck: 82 },
     talentNames: ['过目不忘', '妙语解颐', '出口成章'],
     wish: '白天校书累得眼花，晚上点着旱烟袋听门客讲两段鬼怪故事最解乏。',
     stageWishes: [
@@ -3735,7 +4520,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '北京',
     occupation: '人民艺术家·《茶馆》《骆驼祥子》作者',
     rarity: 'UR',
-    attributes: { body: 68, mind: 98, joy: 62, fame: 99, charm: 70, luck: 46 },
+    attributes: { body: 68, mind: 95, joy: 62, fame: 99, charm: 70, luck: 46 },
     talentNames: ['妙语解颐', '娓娓道来', '出口成章'],
     wish: '院子里的菊花该浇水了，写完这段胡同里的俏皮话再去泡壶花茶。',
     stageWishes: [
@@ -3759,7 +4544,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏东海（籍贯浙江绍兴）',
     occupation: '散文大家·清华大学教授',
     rarity: 'SSR',
-    attributes: { body: 50, mind: 97, joy: 64, fame: 97, charm: 70, luck: 50 },
+    attributes: { body: 50, mind: 90, joy: 64, fame: 97, charm: 70, luck: 50 },
     talentNames: ['出口成章', '笔走龙蛇', '百折不挠'],
     wish: '院里那几株荷花开得静悄悄的，今晚心里总算踏实了一点。',
     stageWishes: [
@@ -3783,7 +4568,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏无锡',
     occupation: '文化昆仑·《围城》作者',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 100, joy: 84, fame: 97, charm: 76, luck: 84 },
+    attributes: { body: 74, mind: 93, joy: 84, fame: 97, charm: 73, luck: 81 },
     talentNames: ['过目不忘', '通译四方', '妙语解颐'],
     wish: '假如你吃了个鸡蛋觉得不错，又何必认识那下蛋的母鸡呢？',
     stageWishes: [
@@ -3807,7 +4592,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏高邮',
     occupation: '抒情的人道主义者·文学美食家',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 96, joy: 92, fame: 96, charm: 72, luck: 78 },
+    attributes: { body: 74, mind: 89, joy: 92, fame: 96, charm: 72, luck: 76 },
     talentNames: ['舌尖知味', '五味调和', '娓娓道来'],
     wish: '今天菜市场新上市的菌子真鲜，炒一盘温二两酒，这日子挺美。',
     stageWishes: [
@@ -3833,7 +4618,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山东高密（齐国夷维）',
     occupation: '齐国名相·晏子',
     rarity: 'SSR',
-    attributes: { body: 58, mind: 97, joy: 76, fame: 96, charm: 48, luck: 84 },
+    attributes: { body: 58, mind: 90, joy: 76, fame: 96, charm: 48, luck: 81 },
     talentNames: ['舌灿莲花', '妙语解颐', '察言观色'],
     wish: '只要齐国百姓安安稳稳的，我这件旧狐裘再穿十年也不丢人。',
     stageWishes: [
@@ -3857,7 +4642,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '湖北监利（楚国）',
     occupation: '吴国相国·姑苏城筑城者',
     rarity: 'SSR',
-    attributes: { body: 90, mind: 95, joy: 28, fame: 96, charm: 72, luck: 40 },
+    attributes: { body: 90, mind: 92, joy: 28, fame: 96, charm: 72, luck: 40 },
     talentNames: ['百折不挠', '审势布局', '天生神力'],
     wish: '这口委屈憋了十几年，不把当年那笔公道讨回来，我这心里实在咽不下！',
     stageWishes: [
@@ -3881,7 +4666,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河北邯郸（赵国）',
     occupation: '赵国上卿·完璧归赵',
     rarity: 'SSR',
-    attributes: { body: 70, mind: 97, joy: 74, fame: 97, charm: 78, luck: 80 },
+    attributes: { body: 70, mind: 90, joy: 74, fame: 97, charm: 75, luck: 78 },
     talentNames: ['胆大包天', '舌灿莲花', '审势布局'],
     wish: '秦王要真敢耍赖，我宁可摔碎玉璧，也绝不叫赵国白白受欺负！',
     stageWishes: [
@@ -3905,7 +4690,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南洛阳',
     occupation: '纵横家·佩六国相印',
     rarity: 'SSR',
-    attributes: { body: 64, mind: 98, joy: 58, fame: 96, charm: 76, luck: 66 },
+    attributes: { body: 64, mind: 95, joy: 58, fame: 96, charm: 73, luck: 66 },
     talentNames: ['舌灿莲花', '审势布局', '百折不挠'],
     wish: '当初嫂子连碗热饭都不肯盛给我，如今这六国相印我倒要戴给她瞧瞧！',
     stageWishes: [
@@ -3929,7 +4714,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南安阳（魏国）',
     occupation: '纵横家·秦国相邦·连横大师',
     rarity: 'SSR',
-    attributes: { body: 66, mind: 98, joy: 66, fame: 96, charm: 78, luck: 76 },
+    attributes: { body: 66, mind: 95, joy: 66, fame: 96, charm: 75, luck: 76 },
     talentNames: ['舌灿莲花', '察言观色', '审势布局'],
     wish: '媳妇快看看我嘴里的舌头还在不在？只要它还在，东山再起就有指望！',
     stageWishes: [
@@ -3953,7 +4738,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南上蔡（楚国）',
     occupation: '秦朝丞相·小篆规范者',
     rarity: 'SSR',
-    attributes: { body: 64, mind: 98, joy: 46, fame: 97, charm: 70, luck: 44 },
+    attributes: { body: 64, mind: 95, joy: 46, fame: 97, charm: 70, luck: 44 },
     talentNames: ['审势布局', '笔走龙蛇', '出口成章'],
     wish: '当粮仓里的老鼠才威风呢，趁这把年纪还能折腾，绝不窝囊一辈子！',
     stageWishes: [
@@ -3977,7 +4762,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河北邯郸（赵国）',
     occupation: '赵国雄主·胡服骑射改革家',
     rarity: 'SSR',
-    attributes: { body: 90, mind: 95, joy: 50, fame: 95, charm: 80, luck: 42 },
+    attributes: { body: 90, mind: 92, joy: 50, fame: 95, charm: 76, luck: 42 },
     talentNames: ['胆大包天', '审势布局', '一呼百应'],
     wish: '宽袍大袖骑马打仗太碍事了，换成胡人紧身短褂，跑起来多痛快！',
     stageWishes: [
@@ -4001,7 +4786,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏沛县',
     occupation: '西汉开国丞相·汉初三杰',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 98, joy: 78, fame: 97, charm: 68, luck: 88 },
+    attributes: { body: 72, mind: 95, joy: 78, fame: 97, charm: 68, luck: 84 },
     talentNames: ['筹算心计', '明察秋毫', '审势布局'],
     wish: '前面打仗抢金银珠宝我不管，先把咸阳官府里的户籍账本和地图抱走！',
     stageWishes: [
@@ -4025,7 +4810,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '四川蓬安（蜀郡成都）',
     occupation: '辞宗赋圣·《子虚赋》《上林赋》作者',
     rarity: 'SSR',
-    attributes: { body: 52, mind: 98, joy: 72, fame: 96, charm: 88, luck: 76 },
+    attributes: { body: 52, mind: 91, joy: 72, fame: 96, charm: 82, luck: 76 },
     talentNames: ['出口成章', '音律通神', '笔走龙蛇'],
     wish: '家徒四壁又怎的，把这曲琴弹响了，再写篇惊艳天下的好赋！',
     stageWishes: [
@@ -4049,7 +4834,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '甘肃天水（陇西成纪）',
     occupation: '汉代飞将军·神射手',
     rarity: 'SSR',
-    attributes: { body: 96, mind: 76, joy: 42, fame: 97, charm: 76, luck: 18 },
+    attributes: { body: 96, mind: 76, joy: 42, fame: 97, charm: 73, luck: 18 },
     talentNames: ['爆发惊人', '身手敏捷', '胆大包天'],
     wish: '趁我这把老骨头还能拉得开硬弓，最后出塞痛痛快快再打一仗！',
     stageWishes: [
@@ -4073,7 +4858,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河北景县（广川）',
     occupation: '西汉大儒·罢黜百家独尊儒术',
     rarity: 'SSR',
-    attributes: { body: 64, mind: 98, joy: 70, fame: 96, charm: 64, luck: 74 },
+    attributes: { body: 64, mind: 91, joy: 70, fame: 96, charm: 64, luck: 74 },
     talentNames: ['心无旁骛', '过目不忘', '娓娓道来'],
     wish: '门帘拉下来就不出门了，先把这卷《春秋》读透彻再说。',
     stageWishes: [
@@ -4097,7 +4882,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '陕西兴平（扶风茂陵）',
     occupation: '锦马超·蜀汉五虎上将',
     rarity: 'SSR',
-    attributes: { body: 97, mind: 74, joy: 40, fame: 97, charm: 94, luck: 38 },
+    attributes: { body: 97, mind: 74, joy: 40, fame: 97, charm: 84, luck: 38 },
     talentNames: ['爆发惊人', '天生神力', '一呼百应'],
     wish: '弟兄们把西凉马骑上，今天冲过潼关，谁也别想小瞧了凉州兵！',
     stageWishes: [
@@ -4121,7 +4906,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南许昌（颍川颍阴）',
     occupation: '王佐之才·曹魏第一谋主',
     rarity: 'SSR',
-    attributes: { body: 60, mind: 99, joy: 48, fame: 96, charm: 90, luck: 42 },
+    attributes: { body: 60, mind: 96, joy: 48, fame: 96, charm: 83, luck: 42 },
     talentNames: ['审势布局', '明察秋毫', '察言观色'],
     wish: '只盼曹公心里还记着咱们当年起兵时“匡扶汉室”的那句老话。',
     stageWishes: [
@@ -4145,7 +4930,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '上海松江（吴郡吴县）',
     occupation: '东吴大都督·火烧连营',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 98, joy: 56, fame: 97, charm: 84, luck: 54 },
+    attributes: { body: 72, mind: 95, joy: 56, fame: 97, charm: 79, luck: 54 },
     talentNames: ['审势布局', '耐性绵长', '明察秋毫'],
     wish: '三伏天树林子又干又热，再忍两天，一把火就够刘备喝一壶了！',
     stageWishes: [
@@ -4169,7 +4954,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山东鄄城（沛国谯县）',
     occupation: '建安才子·《洛神赋》作者',
     rarity: 'SSR',
-    attributes: { body: 50, mind: 99, joy: 38, fame: 97, charm: 88, luck: 30 },
+    attributes: { body: 50, mind: 92, joy: 38, fame: 97, charm: 88, luck: 30 },
     talentNames: ['出口成章', '笔走龙蛇', '奇思妙想'],
     wish: '满腹诗才又有什么用？连上战场替家国出趟力的机会都没有。',
     stageWishes: [
@@ -4193,7 +4978,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南太康（陈郡阳夏）',
     occupation: '东晋名相·淝水之战总指挥',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 98, joy: 86, fame: 97, charm: 90, luck: 86 },
+    attributes: { body: 72, mind: 95, joy: 86, fame: 97, charm: 83, luck: 82 },
     talentNames: ['审势布局', '逢凶化吉', '察言观色'],
     wish: '急什么，先把这局棋下完，前线真打赢了我自然高兴。',
     stageWishes: [
@@ -4217,7 +5002,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山东济南（齐州历城）',
     occupation: '凌烟阁名将·胡国公·门神',
     rarity: 'SSR',
-    attributes: { body: 95, mind: 78, joy: 70, fame: 97, charm: 80, luck: 76 },
+    attributes: { body: 95, mind: 78, joy: 70, fame: 97, charm: 76, luck: 76 },
     talentNames: ['天生神力', '胆大包天', '一呼百应'],
     wish: '朋友有难能不帮吗？手里这对铁锏拿稳了，前面再乱咱也得闯一闯！',
     stageWishes: [
@@ -4241,7 +5026,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山东东平（济州东阿）',
     occupation: '混世魔王·卢国公·凌烟阁名将',
     rarity: 'SSR',
-    attributes: { body: 94, mind: 80, joy: 92, fame: 97, charm: 68, luck: 96 },
+    attributes: { body: 94, mind: 80, joy: 92, fame: 97, charm: 68, luck: 86 },
     talentNames: ['天生神力', '逢凶化吉', '妙语解颐'],
     wish: '咱也没那么多花花肠子，上阵就是三斧头劈下去，能吃能睡比啥都强！',
     stageWishes: [
@@ -4289,7 +5074,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山东淄博（齐州临淄）',
     occupation: '贞观名相·房谋杜断',
     rarity: 'SSR',
-    attributes: { body: 70, mind: 98, joy: 80, fame: 96, charm: 72, luck: 88 },
+    attributes: { body: 70, mind: 95, joy: 80, fame: 96, charm: 72, luck: 84 },
     talentNames: ['审势布局', '明察秋毫', '筹算心计'],
     wish: '我出主意、杜克明拍板，只要底下不扯皮，今年这政令准能顺当办完。',
     stageWishes: [
@@ -4313,7 +5098,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '湖北襄阳',
     occupation: '山水田园诗宗·孟襄阳',
     rarity: 'SSR',
-    attributes: { body: 64, mind: 95, joy: 76, fame: 97, charm: 80, luck: 52 },
+    attributes: { body: 64, mind: 88, joy: 76, fame: 97, charm: 76, luck: 52 },
     talentNames: ['出口成章', '品茗识香', '娓娓道来'],
     wish: '做官哪有在鹿门山喝点小酒、听窗外春雨打落花来得自在！',
     stageWishes: [
@@ -4337,7 +5122,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南孟州（河阳）',
     occupation: '唐宋八大家之首·文起八代之衰',
     rarity: 'SSR',
-    attributes: { body: 66, mind: 99, joy: 62, fame: 97, charm: 66, luck: 58 },
+    attributes: { body: 66, mind: 92, joy: 62, fame: 97, charm: 66, luck: 58 },
     talentNames: ['出口成章', '胆大包天', '百折不挠'],
     wish: '闻道有先后，术业有专攻，这文章啊，总得写点实实在在的真东西。',
     stageWishes: [
@@ -4361,7 +5146,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山西永济（河东解县）',
     occupation: '唐宋八大家·柳河东·《小石潭记》作者',
     rarity: 'SSR',
-    attributes: { body: 48, mind: 99, joy: 40, fame: 97, charm: 74, luck: 32 },
+    attributes: { body: 48, mind: 92, joy: 40, fame: 97, charm: 72, luck: 32 },
     talentNames: ['出口成章', '笔走龙蛇', '明察秋毫'],
     wish: '满山冷清清的没个说话的人，坐在寒江雪地里钓会儿鱼反倒清静。',
     stageWishes: [
@@ -4385,7 +5170,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏扬州（广陵江阳）',
     occupation: '律宗高僧·六次东渡文化使者',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 96, joy: 80, fame: 97, charm: 72, luck: 46 },
+    attributes: { body: 72, mind: 89, joy: 80, fame: 97, charm: 72, luck: 46 },
     talentNames: ['百折不挠', '耐性绵长', '辨草识药'],
     wish: '眼睛看不见也没关系，风向对了，这条船这回一定能靠上岸。',
     stageWishes: [
@@ -4409,7 +5194,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南宜阳（福昌昌谷）',
     occupation: '诗鬼·中唐奇才诗人',
     rarity: 'SSR',
-    attributes: { body: 28, mind: 99, joy: 34, fame: 96, charm: 74, luck: 24 },
+    attributes: { body: 28, mind: 92, joy: 34, fame: 96, charm: 72, luck: 24 },
     talentNames: ['奇思妙想', '出口成章', '慧眼辨色'],
     wish: '天若有情天亦老！今天骑驴转山头又琢磨出两句怪绝的好诗，快塞进破袋子里！',
     stageWishes: [
@@ -4433,7 +5218,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '福建武夷山（崇安）',
     occupation: '婉约词宗·奉旨填词柳三变',
     rarity: 'SSR',
-    attributes: { body: 64, mind: 96, joy: 68, fame: 97, charm: 80, luck: 44 },
+    attributes: { body: 64, mind: 89, joy: 68, fame: 97, charm: 76, luck: 44 },
     talentNames: ['音律通神', '出口成章', '耳辨宫商'],
     wish: '忍把浮名，换了浅斟低唱！当什么官呀，还是填词给歌女唱痛快。',
     stageWishes: [
@@ -4457,7 +5242,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '湖北襄阳（祖籍山西太原）',
     occupation: '宋四家·书画大师·米颠',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 97, joy: 88, fame: 96, charm: 76, luck: 78 },
+    attributes: { body: 72, mind: 90, joy: 88, fame: 96, charm: 73, luck: 76 },
     talentNames: ['笔走龙蛇', '丹青妙手', '慧眼辨色'],
     wish: '这块石头长得太精神了！穿好衣服赶紧给“石丈”行个大礼去！',
     stageWishes: [
@@ -4481,7 +5266,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '安徽凤阳（濠州）',
     occupation: '明朝开国第一功臣·魏国公',
     rarity: 'SSR',
-    attributes: { body: 94, mind: 95, joy: 72, fame: 97, charm: 76, luck: 78 },
+    attributes: { body: 94, mind: 92, joy: 72, fame: 97, charm: 73, luck: 76 },
     talentNames: ['审势布局', '一呼百应', '耐性绵长'],
     wish: '进城后大伙把军纪守住了，谁敢抢老百姓半粒粮食，按军法办！',
     stageWishes: [
@@ -4505,7 +5290,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏苏州（长洲）',
     occupation: '吴门四家·诗文书画全才',
     rarity: 'SSR',
-    attributes: { body: 88, mind: 96, joy: 86, fame: 96, charm: 74, luck: 86 },
+    attributes: { body: 78, mind: 89, joy: 86, fame: 96, charm: 72, luck: 82 },
     talentNames: ['丹青妙手', '笔走龙蛇', '耐性绵长'],
     wish: '笨一点怕什么，老老实实每天多临几遍帖，字总能写漂亮。',
     stageWishes: [
@@ -4553,7 +5338,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '安徽绩溪（居杭州）',
     occupation: '红顶商人·胡庆余堂创始人',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 97, joy: 64, fame: 97, charm: 78, luck: 58 },
+    attributes: { body: 72, mind: 90, joy: 64, fame: 97, charm: 75, luck: 58 },
     talentNames: ['筹算心计', '察言观色', '胆大包天'],
     wish: '做买卖讲究个“戒欺”，尤其是抓药铺子，半钱药材也不能掺假！',
     stageWishes: [
@@ -4579,7 +5364,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '四川成都',
     occupation: '文学巨匠·《家》《随想录》作者',
     rarity: 'SSR',
-    attributes: { body: 88, mind: 98, joy: 70, fame: 97, charm: 70, luck: 80 },
+    attributes: { body: 78, mind: 91, joy: 70, fame: 97, charm: 70, luck: 78 },
     talentNames: ['出口成章', '百折不挠', '耐性绵长'],
     wish: '只盼能把心里滚烫的真话老老实实写出来，别留遗憾在纸外头。',
     stageWishes: [
@@ -4603,7 +5388,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '湖南凤凰',
     occupation: '乡土文学大师·服饰史学家·《边城》作者',
     rarity: 'SSR',
-    attributes: { body: 78, mind: 98, joy: 74, fame: 97, charm: 72, luck: 68 },
+    attributes: { body: 78, mind: 91, joy: 74, fame: 97, charm: 72, luck: 68 },
     talentNames: ['娓娓道来', '慧眼辨色', '耐性绵长'],
     wish: '这几天总想起茶峒小河边上的渡船和翠翠，干脆再拿笔接着往下写点吧。',
     stageWishes: [
@@ -4627,7 +5412,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '福建福州（祖籍长乐）',
     occupation: '世纪老人·儿童文学与散文大家',
     rarity: 'SSR',
-    attributes: { body: 88, mind: 96, joy: 86, fame: 97, charm: 78, luck: 86 },
+    attributes: { body: 78, mind: 89, joy: 86, fame: 97, charm: 75, luck: 82 },
     talentNames: ['出口成章', '娓娓道来', '耐性绵长'],
     wish: '有了爱就有了一切，愿孩子们心里永远亮着一盏小小温暖的橘灯。',
     stageWishes: [
@@ -4651,7 +5436,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '浙江海宁',
     occupation: '新月派诗人·《再别康桥》作者',
     rarity: 'SSR',
-    attributes: { body: 60, mind: 96, joy: 72, fame: 97, charm: 88, luck: 26 },
+    attributes: { body: 60, mind: 89, joy: 72, fame: 97, charm: 88, luck: 26 },
     talentNames: ['出口成章', '踏歌有节', '奇思妙想'],
     wish: '在康河的柔波里，我甘心做一条水草！',
     stageWishes: [
@@ -4675,7 +5460,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '福建漳州（龙溪）',
     occupation: '幽默大师·《京华烟云》《吾国与吾民》作者',
     rarity: 'SSR',
-    attributes: { body: 78, mind: 98, joy: 88, fame: 97, charm: 76, luck: 80 },
+    attributes: { body: 78, mind: 91, joy: 88, fame: 97, charm: 73, luck: 78 },
     talentNames: ['通译四方', '妙语解颐', '奇思妙想'],
     wish: '管他别人怎么吵，泡一壶好茶抽口烟斗，咱用幽默的法子慢慢把日子过美。',
     stageWishes: [
@@ -4699,7 +5484,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '四川内江',
     occupation: '五百年来一大千·泼墨泼彩大师',
     rarity: 'SSR',
-    attributes: { body: 80, mind: 97, joy: 86, fame: 97, charm: 80, luck: 86 },
+    attributes: { body: 80, mind: 90, joy: 86, fame: 97, charm: 76, luck: 82 },
     talentNames: ['丹青妙手', '慧眼辨色', '奇思妙想'],
     wish: '眼睛看不太清反倒不用拘束了，这大块青绿石青直接往纸上泼，真够劲儿！',
     stageWishes: [
@@ -4723,7 +5508,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '澳门（祖籍广东番禺）',
     occupation: '人民音乐家·《黄河大合唱》作曲者',
     rarity: 'SSR',
-    attributes: { body: 54, mind: 98, joy: 46, fame: 97, charm: 74, luck: 30 },
+    attributes: { body: 54, mind: 91, joy: 46, fame: 97, charm: 72, luck: 30 },
     talentNames: ['音律通神', '耳辨宫商', '百折不挠'],
     wish: '再抓紧写一宿！趁着这股劲儿正足，把大合唱的最后几段鼓点谱完！',
     stageWishes: [
@@ -4747,7 +5532,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏镇江',
     occupation: '中国现代桥梁之父·钱塘江大桥主持者',
     rarity: 'SSR',
-    attributes: { body: 84, mind: 99, joy: 76, fame: 97, charm: 68, luck: 80 },
+    attributes: { body: 84, mind: 96, joy: 76, fame: 97, charm: 68, luck: 78 },
     talentNames: ['榫卯结构感', '机巧格算', '百折不挠'],
     wish: '造桥是我从小发过的愿，这一回哪怕流着泪炸了，打胜仗后也得亲手再建起来！',
     stageWishes: [
@@ -4771,7 +5556,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '北京（祖籍江苏无锡）',
     occupation: '作家·翻译家·《我们仨》作者',
     rarity: 'SSR',
-    attributes: { body: 90, mind: 98, joy: 82, fame: 97, charm: 80, luck: 86 },
+    attributes: { body: 79, mind: 91, joy: 82, fame: 97, charm: 76, luck: 82 },
     talentNames: ['通译四方', '娓娓道来', '耐性绵长'],
     wish: '我和谁都不争，和谁争我都不屑，安安静静在家里多读几本好书。',
     stageWishes: [
@@ -4795,7 +5580,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '浙江桐乡（乌镇）',
     occupation: '文学巨匠·《子夜》作者·茅盾文学奖设奖人',
     rarity: 'SSR',
-    attributes: { body: 78, mind: 98, joy: 70, fame: 97, charm: 68, luck: 78 },
+    attributes: { body: 78, mind: 91, joy: 70, fame: 97, charm: 68, luck: 76 },
     talentNames: ['出口成章', '明察秋毫', '审势布局'],
     wish: '趁脑子还灵光，把这年头上海滩上上下下的世道写进新小说里。',
     stageWishes: [
@@ -4844,7 +5629,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南安阳',
     occupation: '商朝中兴之主·武丁盛世开创者',
     rarity: 'SSR',
-    attributes: { body: 82, mind: 92, joy: 68, fame: 96, charm: 74, luck: 80 },
+    attributes: { body: 82, mind: 86, joy: 68, fame: 96, charm: 72, luck: 78 },
     talentNames: ['审势布局', '一呼百应', '明察秋毫'],
     wish: '挑个不靠出身的真能干人来帮我干活，哪怕他是筑泥墙的又如何！',
     stageWishes: [
@@ -4868,7 +5653,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山西平陆',
     occupation: '商朝版筑名相·武丁辅政重臣',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 96, joy: 66, fame: 94, charm: 72, luck: 84 },
+    attributes: { body: 74, mind: 89, joy: 66, fame: 94, charm: 72, luck: 81 },
     talentNames: ['榫卯结构感', '审势布局', '察言观色'],
     wish: '做人嘛，知道道理容易，照着踏实做下去才最难。',
     stageWishes: [
@@ -4892,7 +5677,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河北卢龙',
     occupation: '孤竹国高士·义不食周粟者',
     rarity: 'SSR',
-    attributes: { body: 58, mind: 90, joy: 50, fame: 95, charm: 82, luck: 42 },
+    attributes: { body: 58, mind: 84, joy: 50, fame: 95, charm: 78, luck: 42 },
     talentNames: ['耐性绵长', '百折不挠', '出口成章'],
     wish: '宁可躲进山里啃苦野菜，周家的粟米我是一粒也不想咽下去！',
     stageWishes: [
@@ -4940,7 +5725,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '湖北房县',
     occupation: '西周太师·《诗经》采编与名将',
     rarity: 'SSR',
-    attributes: { body: 80, mind: 95, joy: 72, fame: 94, charm: 76, luck: 78 },
+    attributes: { body: 80, mind: 82, joy: 72, fame: 94, charm: 73, luck: 76 },
     talentNames: ['出口成章', '审势布局', '音律通神'],
     wish: '田埂上老农随口哼的歌比朝堂祝词好听多了，得用竹简抄下来才行。',
     stageWishes: [
@@ -5013,7 +5798,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '内蒙古巴林左旗',
     occupation: '辽太祖·契丹大帝国缔造者',
     rarity: 'SSR',
-    attributes: { body: 94, mind: 96, joy: 60, fame: 97, charm: 84, luck: 80 },
+    attributes: { body: 94, mind: 93, joy: 60, fame: 97, charm: 79, luck: 78 },
     talentNames: ['天生神力', '审势布局', '一呼百应'],
     wish: '草原上不能光靠放羊过日子，咱们也该筑起大城、创出自己的文字把文化传下去！',
     stageWishes: [
@@ -5061,7 +5846,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山东潍坊',
     occupation: '南唐名臣·《韩熙载夜宴图》主角',
     rarity: 'SSR',
-    attributes: { body: 60, mind: 94, joy: 58, fame: 95, charm: 84, luck: 54 },
+    attributes: { body: 60, mind: 87, joy: 58, fame: 95, charm: 79, luck: 54 },
     talentNames: ['出口成章', '明察秋毫', '察言观色'],
     wish: '既然主上嫌我太清醒，不如叫一帮乐妓喝酒听曲儿，装糊涂图个平安吧。',
     stageWishes: [
@@ -5085,7 +5870,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '四川青城',
     occupation: '后蜀才女词人·《述国亡诗》作者',
     rarity: 'SSR',
-    attributes: { body: 48, mind: 92, joy: 44, fame: 93, charm: 96, luck: 28 },
+    attributes: { body: 48, mind: 86, joy: 44, fame: 93, charm: 96, luck: 28 },
     talentNames: ['出口成章', '音律通神', '过目不忘'],
     wish: '城破降了就降了，倒叫你们这群须眉男儿脸往哪儿搁呢！',
     stageWishes: [
@@ -5110,7 +5895,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '山东单县',
     occupation: '汉高后·中国首位临朝称制太后',
     rarity: 'SSR',
-    attributes: { body: 66, mind: 96, joy: 40, fame: 97, charm: 68, luck: 70 },
+    attributes: { body: 66, mind: 89, joy: 40, fame: 97, charm: 68, luck: 70 },
     talentNames: ['审势布局', '察言观色', '百折不挠'],
     wish: '好不容易打下来的天下，先别折腾了，让老百姓安心种两年地吧。',
     stageWishes: [
@@ -5134,7 +5919,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河北无极',
     occupation: '魏文昭皇后·《塘上行》作者与洛神原型',
     rarity: 'SSR',
-    attributes: { body: 54, mind: 90, joy: 38, fame: 95, charm: 98, luck: 32 },
+    attributes: { body: 54, mind: 79, joy: 38, fame: 95, charm: 98, luck: 32 },
     talentNames: ['出口成章', '过目不忘', '察言观色'],
     wish: '只愿深院高墙里平平静静过日子，可怎么偏偏连一句心声也没人信。',
     stageWishes: [
@@ -5158,7 +5943,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '陕西长安',
     occupation: '唐蕃和亲使者·汉藏文化交流先驱',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 92, joy: 72, fame: 97, charm: 88, luck: 74 },
+    attributes: { body: 68, mind: 86, joy: 72, fame: 97, charm: 82, luck: 74 },
     talentNames: ['通译四方', '行远耐劳', '百折不挠'],
     wish: '日月山风这么冷，回头再望一眼长安，但愿这趟去真能换来高原安稳。',
     stageWishes: [
@@ -5182,7 +5967,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河南陕州',
     occupation: '唐代巾帼宰相·昭容女诗人',
     rarity: 'SSR',
-    attributes: { body: 58, mind: 97, joy: 54, fame: 96, charm: 88, luck: 44 },
+    attributes: { body: 58, mind: 90, joy: 54, fame: 96, charm: 82, luck: 44 },
     talentNames: ['出口成章', '明察秋毫', '察言观色'],
     wish: '手里的笔握稳了，这满朝风波里，唯独文章才气骗不了人。',
     stageWishes: [
@@ -5206,7 +5991,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '四川成都',
     occupation: '唐代蜀中女诗人·薛涛笺创制者',
     rarity: 'SSR',
-    attributes: { body: 60, mind: 94, joy: 70, fame: 94, charm: 90, luck: 66 },
+    attributes: { body: 60, mind: 87, joy: 70, fame: 94, charm: 83, luck: 66 },
     talentNames: ['出口成章', '手巧心灵', '妙语解颐'],
     wish: '拿浣花溪的水新染了一批深红小诗笺，颜色清亮极了，拿去写诗正好。',
     stageWishes: [
@@ -5230,7 +6015,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '陕西长安',
     occupation: '晚唐女诗人·咸宜观才女',
     rarity: 'SSR',
-    attributes: { body: 46, mind: 93, joy: 38, fame: 92, charm: 88, luck: 24 },
+    attributes: { body: 46, mind: 87, joy: 38, fame: 92, charm: 88, luck: 24 },
     talentNames: ['出口成章', '奇思妙想', '娓娓道来'],
     wish: '自能窥宋玉，何必恨王昌，长安春色这么好，才不整天指着别人脸色过。',
     stageWishes: [
@@ -5254,7 +6039,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏淮安',
     occupation: '南宋抗金女英雄·击鼓战金山统领',
     rarity: 'SSR',
-    attributes: { body: 84, mind: 88, joy: 48, fame: 96, charm: 86, luck: 44 },
+    attributes: { body: 84, mind: 88, joy: 48, fame: 96, charm: 80, luck: 44 },
     talentNames: ['踏歌有节', '胆大包天', '一呼百应'],
     wish: '金兀术那帮人的船就在前面打转！把鼓锤递给我，今天别放跑一只大船！',
     stageWishes: [
@@ -5278,7 +6063,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '重庆忠州',
     occupation: '明末抗清抗乱名将·唯一正史单独立传女将',
     rarity: 'SSR',
-    attributes: { body: 92, mind: 92, joy: 54, fame: 97, charm: 84, luck: 66 },
+    attributes: { body: 92, mind: 80, joy: 54, fame: 97, charm: 79, luck: 66 },
     talentNames: ['天生神力', '审势布局', '百折不挠'],
     wish: '只要我这把白杆长矛还拎得动，谁也别想从忠州踩过去半步！',
     stageWishes: [
@@ -5302,7 +6087,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '浙江嘉兴',
     occupation: '明末清初女诗人·秦淮八艳之首',
     rarity: 'SSR',
-    attributes: { body: 54, mind: 94, joy: 46, fame: 95, charm: 96, luck: 38 },
+    attributes: { body: 54, mind: 87, joy: 46, fame: 95, charm: 96, luck: 38 },
     talentNames: ['出口成章', '笔走龙蛇', '胆大包天'],
     wish: '水太凉嫌什么凉，大明没了，咱们读书人这点骨气总不能也跟着没了吧。',
     stageWishes: [
@@ -5327,7 +6112,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '内蒙古科尔沁',
     occupation: '清初杰出女政治家·三朝太后太皇太后',
     rarity: 'UR',
-    attributes: { body: 78, mind: 99, joy: 60, fame: 98, charm: 84, luck: 86 },
+    attributes: { body: 78, mind: 95, joy: 60, fame: 98, charm: 84, luck: 86 },
     talentNames: ['审势布局', '察言观色', '耐性绵长'],
     wish: '家底子这么大摊子全靠自家人撑着，一步都不能走错啊。',
     stageWishes: [
@@ -5351,7 +6136,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '福建晋江',
     occupation: '清初水师名将·收复台湾统帅',
     rarity: 'SSR',
-    attributes: { body: 86, mind: 92, joy: 58, fame: 96, charm: 68, luck: 78 },
+    attributes: { body: 86, mind: 92, joy: 58, fame: 96, charm: 68, luck: 76 },
     talentNames: ['识风认水', '审势布局', '胆大包天'],
     wish: '南风终于起啦！二十年没白等，今天全军扬帆往澎湖出发！',
     stageWishes: [
@@ -5375,7 +6160,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '安徽怀远',
     occupation: '雍正朝抚远大将军·平定青海名将',
     rarity: 'SSR',
-    attributes: { body: 84, mind: 90, joy: 42, fame: 95, charm: 66, luck: 44 },
+    attributes: { body: 84, mind: 79, joy: 42, fame: 95, charm: 66, luck: 44 },
     talentNames: ['审势布局', '爆发惊人', '一呼百应'],
     wish: '青海这仗打得真痛快！不过心里总有点发虚，皇上到底还信不信我？',
     stageWishes: [
@@ -5399,7 +6184,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '安徽全椒',
     occupation: '清代小说家·《儒林外史》作者',
     rarity: 'SSR',
-    attributes: { body: 52, mind: 96, joy: 56, fame: 95, charm: 74, luck: 46 },
+    attributes: { body: 52, mind: 89, joy: 56, fame: 95, charm: 72, luck: 46 },
     talentNames: ['明察秋毫', '妙语解颐', '娓娓道来'],
     wish: '家产败光了倒落个清净，秦淮河边正好冷眼看看这帮儒林人物怎么出丑。',
     stageWishes: [
@@ -5423,7 +6208,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '北京',
     occupation: '乾隆宠臣·清代第一权相巨贪',
     rarity: 'SSR',
-    attributes: { body: 66, mind: 95, joy: 70, fame: 97, charm: 84, luck: 50 },
+    attributes: { body: 66, mind: 88, joy: 70, fame: 97, charm: 79, luck: 50 },
     talentNames: ['察言观色', '筹算心计', '通译四方'],
     wish: '皇上心里惦记的差事我最清楚，把这笔账盘活办妥了，才能一直稳稳当当受重用。',
     stageWishes: [
@@ -5447,7 +6232,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '安徽合肥',
     occupation: '晚清重臣·洋务运动与北洋水师创建者',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 95, joy: 34, fame: 97, charm: 66, luck: 42 },
+    attributes: { body: 72, mind: 88, joy: 34, fame: 97, charm: 66, luck: 42 },
     talentNames: ['审势布局', '察言观色', '耐性绵长'],
     wish: '我不过是个大清破屋的裱糊匠罢了，东边补块纸、西边撑根木头，实在撑不住了。',
     stageWishes: [
@@ -5471,7 +6256,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '北京',
     occupation: '晚清实际统治者·垂帘听政四十七年',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 90, joy: 62, fame: 97, charm: 66, luck: 66 },
+    attributes: { body: 68, mind: 84, joy: 62, fame: 97, charm: 66, luck: 66 },
     talentNames: ['察言观色', '审势布局', '百折不挠'],
     wish: '这紫禁城里的规矩和权柄得紧紧攥在手心，谁也别想抢去半毫！',
     stageWishes: [
@@ -5495,7 +6280,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '河北南皮',
     occupation: '晚清名臣·“中学为体，西学为用”实业兴学者',
     rarity: 'SSR',
-    attributes: { body: 62, mind: 95, joy: 54, fame: 95, charm: 70, luck: 68 },
+    attributes: { body: 62, mind: 88, joy: 54, fame: 95, charm: 70, luck: 68 },
     talentNames: ['格物致知', '审势布局', '出口成章'],
     wish: '光是背些酸诗没用，赶紧开铁厂、办新学堂，才算给国家扎下实底子！',
     stageWishes: [
@@ -5519,7 +6304,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '福建侯官',
     occupation: '近代启蒙思想家·《天演论》译者',
     rarity: 'SSR',
-    attributes: { body: 54, mind: 98, joy: 46, fame: 96, charm: 74, luck: 52 },
+    attributes: { body: 54, mind: 95, joy: 46, fame: 96, charm: 72, luck: 52 },
     talentNames: ['通译四方', '出口成章', '格物致知'],
     wish: '物竞天择，适者生存！再不把这些西洋道理译出来警醒大家，国就保不住了！',
     stageWishes: [
@@ -5543,7 +6328,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '广东南海',
     occupation: '戊戌变法领袖·《大同书》作者',
     rarity: 'SSR',
-    attributes: { body: 64, mind: 94, joy: 54, fame: 97, charm: 76, luck: 50 },
+    attributes: { body: 64, mind: 91, joy: 54, fame: 97, charm: 73, luck: 50 },
     talentNames: ['出口成章', '舌灿莲花', '胆大包天'],
     wish: '不破不立！这老一套祖宗成法再不变一变，大伙儿都要亡国啦！',
     stageWishes: [
@@ -5567,7 +6352,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '广东新会',
     occupation: '近代维新领袖·《少年中国说》作者',
     rarity: 'SSR',
-    attributes: { body: 58, mind: 99, joy: 70, fame: 97, charm: 88, luck: 64 },
+    attributes: { body: 58, mind: 92, joy: 70, fame: 97, charm: 82, luck: 64 },
     talentNames: ['出口成章', '舌灿莲花', '过目不忘'],
     wish: '笔尖带点滚烫的感情写给年轻人看，盼他们心里早点燃起新火苗。',
     stageWishes: [
@@ -5591,7 +6376,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '浙江绍兴',
     occupation: '鉴湖女侠·近代女权与民主革命先驱',
     rarity: 'SSR',
-    attributes: { body: 78, mind: 92, joy: 46, fame: 97, charm: 94, luck: 24 },
+    attributes: { body: 78, mind: 86, joy: 46, fame: 97, charm: 84, luck: 24 },
     talentNames: ['胆大包天', '出口成章', '百折不挠'],
     wish: '身不得，男儿列；心却比，男儿烈！女儿家照样能干一番轰轰烈烈的大事！',
     stageWishes: [
@@ -5616,7 +6401,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '湖南长沙',
     occupation: '辛亥革命元勋·与孙中山并称“孙黄”',
     rarity: 'SSR',
-    attributes: { body: 84, mind: 92, joy: 50, fame: 97, charm: 84, luck: 48 },
+    attributes: { body: 84, mind: 86, joy: 50, fame: 97, charm: 79, luck: 48 },
     talentNames: ['胆大包天', '一呼百应', '百折不挠'],
     wish: '少说废话多干实事，真到拼命那会儿，我带头冲在最前边！',
     stageWishes: [
@@ -5640,7 +6425,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '辽宁海城',
     occupation: '奉系军阀首领·北洋政府末代陆海军大元帅',
     rarity: 'SSR',
-    attributes: { body: 80, mind: 88, joy: 54, fame: 96, charm: 74, luck: 52 },
+    attributes: { body: 80, mind: 88, joy: 54, fame: 96, charm: 72, luck: 52 },
     talentNames: ['察言观色', '胆大包天', '审势布局'],
     wish: '东北这片地盘是咱自己挣下来的，日本人想白白伸手拿走？门儿都没有！',
     stageWishes: [
@@ -5664,7 +6449,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '浙江海宁',
     occupation: '现代国学大师·《人间词话》作者',
     rarity: 'SSR',
-    attributes: { body: 44, mind: 100, joy: 40, fame: 97, charm: 74, luck: 42 },
+    attributes: { body: 44, mind: 93, joy: 40, fame: 97, charm: 72, luck: 42 },
     talentNames: ['过目不忘', '格物致知', '出口成章'],
     wish: '地下刚出土的甲骨和纸上古书一对，千年以前的真事儿就明明白白了。',
     stageWishes: [
@@ -5674,30 +6459,6 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     ],
     bio: '字静安，号观堂，浙江海宁人，近代中国最杰出的学术大师之一，“清华四大导师”之一。学术跨越哲学、美学、文学、甲骨文与古史研究，著《人间词话》《宋元戏曲考》并提出“二重证据法”，1927年自沉于颐和园昆明湖。',
     quote: '昨夜西风凋碧树，独上高楼，望尽天涯路。'
-  },
-  {
-    id: 'chenduxiu',
-    name: '陈独秀',
-    gender: '男',
-    eraId: 'republic',
-    eraLabel: '民国',
-    year: 1879,
-    yearText: '公元1879年',
-    lifespan: 63,
-    regionId: 'jiangnan',
-    birthplace: '安徽怀宁',
-    occupation: '新文化运动总司令·《新青年》创办者',
-    rarity: 'UR',
-    attributes: { body: 68, mind: 98, joy: 46, fame: 99, charm: 84, luck: 46 },
-    talentNames: ['出口成章', '胆大包天', '一呼百应'],
-    wish: '青年人就该多看《新青年》，请来民主和科学，别再闷在老礼教里发霉！',
-    stageWishes: [
-      { ageYears: 18, stageLabel: '安庆秀才', wish: '考场上那些八股酸臭文章看得直恶心，不如办份白话小报痛快！' },
-      { ageYears: 36, stageLabel: '创办新青年', wish: '杂志名字就叫《新青年》！趁年轻，把旧摊子全掀了重来！' },
-      { ageYears: 60, stageLabel: '江津晚年', wish: '外头热闹散了也好，窝在江津小院里安静查查古字音韵挺清闲。' }
-    ],
-    bio: '字仲甫，安徽怀宁人，中国近现代思想启蒙运动核心领袖。1915年创办《青年杂志》（后改名《新青年》），与李大钊、胡适等发起新文化运动，任北京大学文科学长，后参与创建中国共产党并出任早期主要领导人。',
-    quote: '只有“德先生”和“赛先生”可以救治中国政治上道德上学术上思想上一切的黑暗！'
   },
   {
     id: 'songjiaoren',
@@ -5712,7 +6473,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '湖南桃源',
     occupation: '中国近代宪政先驱·《中华民国临时约法》起草核心',
     rarity: 'SSR',
-    attributes: { body: 64, mind: 96, joy: 48, fame: 96, charm: 82, luck: 20 },
+    attributes: { body: 64, mind: 93, joy: 48, fame: 96, charm: 78, luck: 20 },
     talentNames: ['审势布局', '舌灿莲花', '百折不挠'],
     wish: '选票都赢下来了，这回上北京组阁，非把责任内阁的规矩立起来不可！',
     stageWishes: [
@@ -5736,7 +6497,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '湖南邵阳',
     occupation: '护国军神·反袁称帝护国运动领袖',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 96, joy: 46, fame: 97, charm: 90, luck: 36 },
+    attributes: { body: 72, mind: 89, joy: 46, fame: 97, charm: 83, luck: 36 },
     talentNames: ['审势布局', '胆大包天', '百折不挠'],
     wish: '袁世凯真敢登基称帝？那咱就算拖着病身子也得回云南起兵把他拉下来！',
     stageWishes: [
@@ -5746,30 +6507,6 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     ],
     bio: '原名艮寅，字松坡，湖南邵阳人，近代杰出军事家与政治家。早年师从梁启超并留学日本陆军士官学校，1911年在云南发动重九起义，1915年率先发动反对袁世凯称帝的护国战争并率军在川南血战克敌，积劳成疾逝于日本，被尊为“护国军神”。',
     quote: '此役非为个人权位，乃为四万万人争人格也！'
-  },
-  {
-    id: 'lidazhao',
-    name: '李大钊',
-    gender: '男',
-    eraId: 'republic',
-    eraLabel: '民国',
-    year: 1889,
-    yearText: '公元1889年',
-    lifespan: 38,
-    regionId: 'yanzhao',
-    birthplace: '河北乐亭',
-    occupation: '中国马克思主义先驱·北大图书馆主任',
-    rarity: 'UR',
-    attributes: { body: 68, mind: 98, joy: 62, fame: 99, charm: 90, luck: 34 },
-    talentNames: ['出口成章', '一呼百应', '百折不挠'],
-    wish: '以青春之我，创建青春之家庭、青春之国家，试看将来的环球，必是赤旗的世界！',
-    stageWishes: [
-      { ageYears: 18, stageLabel: '永平学子', wish: '国家都快被人瓜分完了，年轻人不先站出来拼一把，还指望谁呢！' },
-      { ageYears: 30, stageLabel: '北大红楼', wish: '红楼书库里这几盏灯亮着真好，喊上几个投缘的朋友再聊聊新思想、新书目。' },
-      { ageYears: 38, stageLabel: '绞刑台前', wish: '该安排的都安排好了我不走，第一个上绞刑台，给弟兄们带个头吧。' }
-    ],
-    bio: '字守常，河北乐亭人，中国共产主义运动先驱与杰出学者。曾任北京大学图书馆主任兼教授，率先系统传播马克思主义，与陈独秀共同筹建中国共产党；1927年在北京被奉系军阀逮捕后英勇就义，年仅38岁。',
-    quote: '铁肩担道义，妙手著文章。'
   },
   {
     id: 'chenyinke',
@@ -5784,7 +6521,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '湖南长沙',
     occupation: '现代史学大师·通晓十余种古文字的“教授之教授”',
     rarity: 'SSR',
-    attributes: { body: 40, mind: 100, joy: 46, fame: 97, charm: 78, luck: 50 },
+    attributes: { body: 40, mind: 93, joy: 46, fame: 97, charm: 75, luck: 50 },
     talentNames: ['通译四方', '过目不忘', '耐性绵长'],
     wish: '拿不拿什么洋学位打紧啥？把这十几种冷门古文字学明白才是真学问。',
     stageWishes: [
@@ -5808,7 +6545,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '安徽绩溪',
     occupation: '新文化运动领袖·白话文运动首倡者',
     rarity: 'SSR',
-    attributes: { body: 66, mind: 98, joy: 72, fame: 97, charm: 88, luck: 74 },
+    attributes: { body: 66, mind: 91, joy: 72, fame: 97, charm: 82, luck: 74 },
     talentNames: ['娓娓道来', '格物致知', '过目不忘'],
     wish: '容忍比自由更重要，写文章嘛，用老百姓平时说话的白话才痛快！',
     stageWishes: [
@@ -5832,7 +6569,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '辽宁海城',
     occupation: '民国“少帅”·西安事变发起者',
     rarity: 'SSR',
-    attributes: { body: 92, mind: 84, joy: 56, fame: 97, charm: 88, luck: 66 },
+    attributes: { body: 92, mind: 84, joy: 56, fame: 97, charm: 82, luck: 66 },
     talentNames: ['胆大包天', '识途老马', '耐性绵长'],
     wish: '枪口不能老对着自己人打呀，大敌当前，啥时候才能痛快打回老家去！',
     stageWishes: [
@@ -5880,7 +6617,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '黑龙江呼兰',
     occupation: '民国四大才女之一·《呼兰河传》作者',
     rarity: 'SSR',
-    attributes: { body: 40, mind: 96, joy: 36, fame: 95, charm: 82, luck: 24 },
+    attributes: { body: 40, mind: 89, joy: 36, fame: 95, charm: 82, luck: 24 },
     talentNames: ['娓娓道来', '出口成章', '百折不挠'],
     wish: '真想再回呼兰河老院子晒晒太阳，看院墙根下倭瓜花开得黄澄澄的。',
     stageWishes: [
@@ -5929,7 +6666,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '浙江鄞县',
     occupation: '中国实验胚胎学奠基人·克隆技术先驱',
     rarity: 'SSR',
-    attributes: { body: 72, mind: 98, joy: 74, fame: 95, charm: 76, luck: 76 },
+    attributes: { body: 72, mind: 95, joy: 74, fame: 95, charm: 73, luck: 76 },
     talentNames: ['手巧心灵', '格物致知', '耐性绵长'],
     wish: '手稳住、别喘大气，拿这根自己拉细的玻璃针再试一次剥卵膜！',
     stageWishes: [
@@ -5953,7 +6690,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏常州',
     occupation: '汉语拼音之父·百岁语言学家与经济学家',
     rarity: 'SSR',
-    attributes: { body: 98, mind: 99, joy: 88, fame: 97, charm: 84, luck: 92 },
+    attributes: { body: 82, mind: 96, joy: 88, fame: 97, charm: 79, luck: 86 },
     talentNames: ['通译四方', '语言天成', '耐性绵长'],
     wish: '用这二十六个字母拼好汉语，往后十亿人识字打字可就省事多啦。',
     stageWishes: [
@@ -5977,7 +6714,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏无锡',
     occupation: '中国近代力学之父·“三钱”之一',
     rarity: 'SSR',
-    attributes: { body: 88, mind: 100, joy: 76, fame: 97, charm: 82, luck: 82 },
+    attributes: { body: 78, mind: 97, joy: 76, fame: 97, charm: 78, luck: 79 },
     talentNames: ['格物致知', '机巧格算', '一学就会'],
     wish: '国家眼下最缺什么我就学什么，哪怕从头啃硬骨头也绝不打退堂鼓！',
     stageWishes: [
@@ -6001,7 +6738,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '上海',
     occupation: '首届国家最高科技奖得主·数学机械化先驱',
     rarity: 'SSR',
-    attributes: { body: 86, mind: 100, joy: 82, fame: 97, charm: 76, luck: 86 },
+    attributes: { body: 77, mind: 97, joy: 82, fame: 97, charm: 73, luck: 82 },
     talentNames: ['机巧格算', '心无旁骛', '奇思妙想'],
     wish: '老祖宗《九章算术》的路子真巧妙，搬到计算机里算几何题肯定飞快！',
     stageWishes: [
@@ -6011,78 +6748,6 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     ],
     bio: '生于上海，祖籍浙江嘉兴，世界著名数学家，首届国家最高科学技术奖得主、“人民科学家”。早年创立拓扑学“吴示性类”，五十七岁后开辟数学机械化领域并创立“吴方法”，将中国古代算法思想融入现代人工智能与机器证明。',
     quote: '中国古代数学是算法化的，这正是计算机时代最需要的精神。'
-  },
-  {
-    id: 'jiaoyulu',
-    name: '焦裕禄',
-    gender: '男',
-    eraId: 'modern_early',
-    eraLabel: '新中国建设期',
-    year: 1922,
-    yearText: '公元1922年',
-    lifespan: 42,
-    regionId: 'qilu',
-    birthplace: '山东博山',
-    occupation: '兰考县委书记·治沙抗灾楷模',
-    rarity: 'SSR',
-    attributes: { body: 58, mind: 88, joy: 54, fame: 97, charm: 88, luck: 32 },
-    talentNames: ['一呼百应', '行远耐劳', '百折不挠'],
-    wish: '泡桐树苗赶紧扎下根长起来吧，风沙和盐碱地再不治好，乡亲们可怎么过！',
-    stageWishes: [
-      { ageYears: 18, stageLabel: '淄博苦孩子', wish: '吃过那么多苦总算挺过来了，往后不管干啥，绝不能看着老百姓饿肚子。' },
-      { ageYears: 40, stageLabel: '兰考治沙', wish: '外头下大雨刚好出门看水往哪儿流！骑上破车再去风口那几个大队转一圈。' },
-      { ageYears: 42, stageLabel: '泡桐花开', wish: '肝疼得顶着木椅背也得坚持，真想亲眼看看兰考漫山开满泡桐花啊……' }
-    ],
-    bio: '山东淄博博山人，1962年调任河南兰考县委书记时正值严重内涝、风沙、盐碱三害肆虐。他忍着严重肝病带队普查风口沙丘、带头种植泡桐固沙治碱，积劳成疾逝世，年仅42岁，“焦裕禄精神”传颂全国。',
-    quote: '活着我没有治好沙丘，死了也要看着你们把沙丘治好！'
-  },
-  {
-    id: 'wangjinxi',
-    name: '王进喜',
-    gender: '男',
-    eraId: 'modern_early',
-    eraLabel: '新中国建设期',
-    year: 1923,
-    yearText: '公元1923年',
-    lifespan: 47,
-    regionId: 'xibei',
-    birthplace: '甘肃玉门',
-    occupation: '大庆“铁人”·中国石油工业先锋',
-    rarity: 'SSR',
-    attributes: { body: 94, mind: 82, joy: 68, fame: 97, charm: 84, luck: 46 },
-    talentNames: ['天生神力', '不畏寒暑', '百折不挠'],
-    wish: '井喷快压不住了！别废话，大伙跟我一起跳进泥浆池用身子搅匀水泥！',
-    stageWishes: [
-      { ageYears: 15, stageLabel: '玉门放牛娃', wish: '进了油矿学徒干得起劲，哪天咱自己能钻出大油井才真露脸呢。' },
-      { ageYears: 37, stageLabel: '大庆会战', wish: '没吊车咋啦？几十吨钻机大伙肩扛手抬也得给它竖到荒原上！' },
-      { ageYears: 45, stageLabel: '甩掉贫油帽', wish: '看着黑亮亮的石油往外直冒，浑身冻得发麻也觉着热乎！' }
-    ],
-    bio: '甘肃玉门人，中国石油工人楷模、全国劳动模范，人称“铁人”。1960年率1205钻井队参加大庆石油会战，以人拉肩扛运钻机、跳入泥浆池以身制服井喷的拼搏事迹闻名全国，为中国摘掉“贫油国”帽子立下不朽功勋。',
-    quote: '宁可少活二十年，拼命也要拿下大油田！'
-  },
-  {
-    id: 'leifeng',
-    name: '雷锋',
-    gender: '男',
-    eraId: 'modern_early',
-    eraLabel: '新中国建设期',
-    year: 1940,
-    yearText: '公元1940年',
-    lifespan: 22,
-    regionId: 'jingchu',
-    birthplace: '湖南望城',
-    occupation: '时代楷模·全心全意助人为乐的汽车兵',
-    rarity: 'SSR',
-    attributes: { body: 74, mind: 80, joy: 88, fame: 97, charm: 92, luck: 30 },
-    talentNames: ['心无旁骛', '行远耐劳', '妙语解颐'],
-    wish: '当一颗永不生锈的螺丝钉，每天多帮战友和乡亲办两件小事，心里踏实！',
-    stageWishes: [
-      { ageYears: 10, stageLabel: '望城孤儿', wish: '总算能背着书包免费进学堂念书啦，以后我一定要做个对大伙有用的人！' },
-      { ageYears: 18, stageLabel: '鞍钢拖拉机手', wish: '哪儿缺人手开机器我就去哪儿，累出点汗睡得反而更香。' },
-      { ageYears: 21, stageLabel: '军营日记', wish: '帮战友缝完袜子再寄点津贴去灾区，晚上翻翻日记觉得日子过得真甜。' }
-    ],
-    bio: '原名雷正兴，湖南望城人，中国人民解放军沈阳部队汽车连班长。幼年饱尝旧社会苦难成为孤儿，建国后成长为优秀青年与战士，生前热心助人、省吃俭用支援灾区并记下大量真挚日记，1962年因公牺牲，年仅22岁。',
-    quote: '人的生命是有限的，可是，为人民服务是无限的。'
   },
   // ================= 扩充：其他时代高人气经典人物（9人） =================
   {
@@ -6122,7 +6787,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '安徽亳州',
     occupation: '魏文帝·《典论·论文》作者',
     rarity: 'SSR',
-    attributes: { body: 74, mind: 94, joy: 56, fame: 96, charm: 82, luck: 72 },
+    attributes: { body: 74, mind: 87, joy: 56, fame: 96, charm: 78, luck: 72 },
     talentNames: ['出口成章', '审势布局', '察言观色'],
     wish: '文章乃是经国大业，写诗论事绝不比打仗差，先定下魏国的体统再说！',
     stageWishes: [
@@ -6146,7 +6811,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '陕西长安',
     occupation: '唐高祖·大唐帝国开国皇帝',
     rarity: 'SSR',
-    attributes: { body: 82, mind: 90, joy: 60, fame: 97, charm: 78, luck: 84 },
+    attributes: { body: 82, mind: 90, joy: 60, fame: 97, charm: 75, luck: 81 },
     talentNames: ['审势布局', '察言观色', '一呼百应'],
     wish: '隋朝这摊子快散架了，趁太原兵马齐整，咱们顺势打进长安去！',
     stageWishes: [
@@ -6242,7 +6907,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     birthplace: '江苏周庄',
     occupation: '明初江南首富·“活财神”传奇商圣',
     rarity: 'SSR',
-    attributes: { body: 68, mind: 94, joy: 76, fame: 96, charm: 84, luck: 72 },
+    attributes: { body: 68, mind: 87, joy: 76, fame: 96, charm: 79, luck: 72 },
     talentNames: ['筹算心计', '识风认水', '察言观色'],
     wish: '货殖讲究的是快进快出活络生财，可钱攒得太多了，反而让人夜里睡不踏实。',
     stageWishes: [
@@ -6313,5 +6978,8 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
   ...FAMOUS_EXTRA_800_MODERN,
   ...FAMOUS_EXTRA_822,
   ...FAMOUS_EXTRA_900_ANCIENT,
-  ...FAMOUS_EXTRA_900_MODERN
+  ...FAMOUS_EXTRA_900_MODERN,
+  ...FAMOUS_EXTRA_ANCIENT_REPL,
+  ...FAMOUS_EXTRA_950,
+  ...FAMOUS_EXTRA_1000
 ];

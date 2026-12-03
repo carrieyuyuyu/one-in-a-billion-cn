@@ -947,6 +947,149 @@ function mapFamousAttrScore(raw: number, isUr: boolean, jitter: number): number 
   return clamp(mapped + jitter, 1, 178.5);
 }
 
+const BODY_TALENTS = new Set([
+  '天生神力', '身手敏捷', '身轻如燕', '爆发惊人', '不畏寒暑', '筋骨易愈', '行远耐劳', '夜目如炬', '打制石器', '留存火种'
+]);
+const CHARM_TALENTS = new Set([
+  '一呼百应', '舌灿莲花', '娓娓道来', '妙语解颐', '踏歌有节', '语言天成'
+]);
+const CRAFT_TALENTS = new Set([
+  '丹青妙手', '笔走龙蛇', '音律通神', '耳辨宫商', '慧眼辨色', '品茗识香', '五味调和', '舌尖知味', '嗅觉灵敏', '手巧心灵', '榫卯结构感', '观火辨窑'
+]);
+const LUCK_TALENTS = new Set(['逢凶化吉', '福至心灵', '胆大包天', '百折不挠']);
+
+/** 各领域公认的“圣 / 祖 / 殿堂宗师”锚点加权，避免跨界或现代数值溢价压倒历史标杆 */
+const TALENT_MASTER_BONUS: Record<string, Record<string, number>> = {
+  丹青妙手: {
+    wudaozi: 24, gukaizhi: 20, zhangzeduan: 18, wangximeng: 17, qibaishi: 15,
+    huanggongwang: 14, fankuan: 14, zhangdaqian: 13, tangyin: 12, shitao: 12
+  },
+  天生神力: {
+    xiangyu: 22, licunxiao: 20, guanyu: 14, chiyou: 14, lvbu: 12, dianwei: 10
+  },
+  音律通神: {
+    shikuang: 28, boya: 26, kui_music: 24, jikang: 21, jiangkui: 20,
+    nieer: 19, xianxinghai: 18, abing: 17, liutianhua: 16, caiwenji: 15,
+    heluting: 14, meilanfang: 10
+  },
+  五味调和: {
+    yiyin: 24, paoding: 18, yiya: 15, songwusao: 13, husihui: 11
+  },
+  辨草识药: {
+    shennong: 24, zhangzhongjing: 20, lishizhen: 19, sunsimiao: 18, huatuo: 16, bianque: 15
+  },
+  观火辨窑: {
+    ouyezi: 22, tangying: 18, ganjiang: 16, shidabin: 15, bisheng: 13
+  },
+  出口成章: {
+    libai: 18, dufu: 17, sushi: 16, caoxueqin: 15, quyuan: 14, luxun: 13, liqingzhao: 12
+  },
+  审势布局: {
+    sunwu: 18, zhugeliang: 18, hanxin: 15, caocao: 14, lishimin: 14, zhangliang: 13
+  },
+  一呼百应: {
+    huangdi: 18, qinshihuang: 16, sunzhongshan: 13, liubang: 11
+  },
+  笔走龙蛇: {
+    wangxizhi: 22, yanzhenqing: 17, zhangxu: 15, huaisu: 14, liugongquan: 14, ouyangxun: 13, zhaomengfu: 12
+  },
+  传道授业: {
+    kongzi: 24, mengzi: 17, zhuxi: 15, caiyuanpei: 14, taoxingzhi: 13, xunzi: 13
+  },
+  妙语解颐: {
+    houbaolin: 20, laoshe: 18, zhaolirong: 17, masanli: 16, liubaorui: 15, lin_yutang: 14, wumengda: 12
+  },
+  娓娓道来: {
+    shantianfang: 20, shinaian: 16, shencongwen: 15, shitiesheng: 14, hushi: 13, sanmao: 12, wangzengqi: 12
+  },
+  榫卯结构感: {
+    luban: 22, mozi: 16, liang_sicheng: 14, maoyisheng: 13, beiyuming: 13, linhuiyin: 12, lijie: 12, yuhao: 12, leifada: 12
+  }
+};
+
+function talentFitScore(def: FamousPersonDef, talentName: string, slotIdx: number): number {
+  const a = def.attributes;
+  let attrScore: number;
+  if (BODY_TALENTS.has(talentName)) {
+    // 体能武艺类纯看体魄，不掺智识干扰
+    attrScore = a.body;
+  } else if (CHARM_TALENTS.has(talentName)) {
+    attrScore = a.charm * 0.55 + a.mind * 0.45;
+  } else if (CRAFT_TALENTS.has(talentName)) {
+    // 书画、音乐、烹饪、制瓷等专业技艺剥离颜值 charm 绑架，专注造诣与声望
+    attrScore = a.mind * 0.7 + a.fame * 0.3;
+  } else if (LUCK_TALENTS.has(talentName)) {
+    attrScore = a.luck * 0.55 + a.body * 0.25 + a.mind * 0.2;
+  } else {
+    attrScore = a.mind * 0.8 + a.fame * 0.2;
+  }
+  // 主业壁垒：第 1 核心天赋稳压跨界第 2/3 副业，防止副业大咖挤掉行业鼻祖
+  const slotBonus = slotIdx === 0 ? 48 : slotIdx === 1 ? 16 : 0;
+  const fameBonus = (a.fame - 88) * 1.15 + (def.rarity === 'UR' ? 4.5 : 0);
+  const masterBonus = slotIdx === 0 ? (TALENT_MASTER_BONUS[talentName]?.[def.id] ?? 0) : 0;
+  const tieBreak = (hashString(`${def.id}:${talentName}`) % 1000) * 1e-5;
+  return slotBonus + attrScore * 0.65 + fameBonus + masterBonus + tieBreak;
+}
+
+let famousTalentRankCache: Map<string, number> | null = null;
+
+function ensureFamousTalentRanks(): Map<string, number> {
+  if (famousTalentRankCache) return famousTalentRankCache;
+  const byTalent = new Map<string, { def: FamousPersonDef; slot: number; power: number }[]>();
+  for (const def of FAMOUS_POOL) {
+    def.talentNames.forEach((tName, slot) => {
+      let arr = byTalent.get(tName);
+      if (!arr) {
+        arr = [];
+        byTalent.set(tName, arr);
+      }
+      arr.push({ def, slot, power: talentFitScore(def, tName, slot) });
+    });
+  }
+
+  const map = new Map<string, number>();
+  for (const [tName, entries] of byTalent.entries()) {
+    entries.sort((a, b) => b.power - a.power);
+    // 该天赋是否存在以它为第 1 核心主业的名人
+    const hasPrimaryOwner = entries.some((e) => e.slot === 0);
+    let lastRank = 0;
+
+    entries.forEach((entry, pos) => {
+      const { def, slot } = entry;
+      let rank: number;
+      if (!hasPrimaryOwner) {
+        // 极少数纯辅助感官天赋（全池无人放在第 1 顺位）：从前几十名起平滑排布，为百亿普通人留出榜首空间
+        const base = 18 + pos * 24 + (slot === 2 ? 35 : 0);
+        rank = Math.max(lastRank + 1, base);
+      } else if (pos < 10) {
+        // 有主业名人的天赋：前 10 席严格连续占满 #1 ~ #10，不跳号、不留空
+        rank = pos + 1;
+      } else if (pos < 30) {
+        // #11 ~ #90 区间：平滑展开（步长 2 ~ 4）
+        const step = slot === 0 ? 2 : slot === 1 ? 3 : 4;
+        rank = lastRank + step;
+      } else if (pos < 80) {
+        // #90 ~ #550 区间：步长 5 ~ 9
+        const step = slot === 0 ? 5 : slot === 1 ? 7 : 9;
+        rank = lastRank + step;
+      } else {
+        // 超热门天赋后段（#550 ~ #1800）：步长 10 ~ 14，稳居两千名以内
+        const step = slot === 0 ? 9 : slot === 1 ? 11 : 14;
+        rank = lastRank + step;
+      }
+      if (rank <= lastRank) rank = lastRank + 1;
+      lastRank = rank;
+      map.set(`${def.id}:${tName}:${slot}`, rank);
+    });
+  }
+  famousTalentRankCache = map;
+  return map;
+}
+
+function famousPeakTalentRank(defId: string, talentName: string, slot: number): number {
+  return ensureFamousTalentRanks().get(`${defId}:${talentName}:${slot}`) ?? 120;
+}
+
 function famousCore(identity: Identity, age: number, legacy = false): Core {
   const def = identity.famous!;
   const tier = famousStageTier(identity, age);
@@ -999,47 +1142,29 @@ function famousCore(identity: Identity, age: number, legacy = false): Core {
     const rank = happinessRank(happiness.value);
     attrs[2] = { score: happiness.score, rank, tier: tierForRank(rank) };
   }
-  // 天赋排名：按主次正序递增（第 1 核心天赋排名最靠前），结合人物最终地位、人生阶段与个体微扰，避免撞车与倒序
-  let prevRank = 0;
-  const tags: TagValue[] = def.talentNames.flatMap((name, k) => {
-    const i = TALENTS.findIndex((t) => t.id === TALENT_BY_NAME[name]?.id);
-    if (i < 0) return [];
-    const tDef = TALENTS[i];
-    const u = randomFor(identity.id, 0x71c3 + k * 97)();
-    // 根据天赋关联属性（智力/体质）对顶尖宗师再给一定倾斜
-    const domRaw = tDef.group === 'body' ? def.attributes.body : def.attributes.mind;
-    const masteryFactor = domRaw >= 99 ? 0.45 : domRaw >= 97 ? 0.72 : 1.0;
-
-    // [lo, hi] 为该人生阶段、该稀有度、该顺位下的名次区间（严格正序）
-    let lo: number;
-    let hi: number;
-    if (st === 2) {
-      if (isUr) {
-        [lo, hi] = k === 0 ? [1, 22] : k === 1 ? [18, 90] : [65, 420];
+  // 天赋排名：直接使用全池真实唯一巅峰排位（青年/幼年按成长进度平滑缩放），按名次从强到弱排序展示，不篡改真实名次
+  const tags: TagValue[] = def.talentNames
+    .flatMap((name, k) => {
+      const i = TALENTS.findIndex((t) => t.id === TALENT_BY_NAME[name]?.id);
+      if (i < 0) return [];
+      const u = randomFor(identity.id, 0x71c3 + k * 97)();
+      const peakRank = famousPeakTalentRank(def.id, name, k);
+      let rank: number;
+      if (st === 2) {
+        rank = peakRank;
+      } else if (st === 1) {
+        const progress = smoothStep((age - childBound) / Math.max(12, riseBound - childBound));
+        const mult = (6.8 - 3.2 * progress) * (0.9 + u * 0.2);
+        rank = Math.max(peakRank + 6, Math.round(peakRank * mult));
       } else {
-        [lo, hi] = k === 0 ? [35, 420] : k === 1 ? [320, 2200] : [1600, 8200];
+        const childProgress = smoothStep(age / Math.max(12, childBound));
+        const mult = (85 - 45 * childProgress) * (0.88 + u * 0.24);
+        rank = Math.max(peakRank + 30, Math.round(peakRank * mult));
       }
-    } else if (st === 1) {
-      if (isUr) {
-        [lo, hi] = k === 0 ? [35, 320] : k === 1 ? [280, 1800] : [1200, 6800];
-      } else {
-        [lo, hi] = k === 0 ? [550, 5200] : k === 1 ? [3800, 24000] : [18000, 95000];
-      }
-    } else {
-      if (isUr) {
-        [lo, hi] = k === 0 ? [1200, 15000] : k === 1 ? [12000, 85000] : [60000, 280000];
-      } else {
-        [lo, hi] = k === 0 ? [15000, 140000] : k === 1 ? [95000, 480000] : [320000, 950000];
-      }
-    }
-    const adjLo = Math.max(1, Math.round(lo * (k === 0 ? masteryFactor : 1)));
-    const adjHi = Math.max(adjLo + 2, Math.round(hi * (k === 0 ? masteryFactor : 1)));
-    // 对数均匀采样，使排名分布自然
-    let rank = Math.round(Math.exp(Math.log(adjLo) + u * (Math.log(adjHi) - Math.log(adjLo))));
-    if (rank <= prevRank) rank = prevRank + Math.max(1, Math.round(prevRank * (0.18 + u * 0.25)));
-    prevRank = rank;
-    return [{ i, rank, tier: tierForRank(rank) }];
-  });
+      rank = Math.min(rank, TOTAL - 1);
+      return [{ i, rank, tier: tierForRank(rank) }];
+    })
+    .sort((a, b) => a.rank - b.rank);
   const u = randomFor(identity.id, 0x3c6ef372 + tier)();
   const thresholds = legacy ? LEGACY_TIER_X : TIER_X;
   const x = tier >= 1 ? thresholds[tier] * (0.35 + 0.5 * u) : (legacy ? LEGACY_SCORE_A : SCORE_A) * (1.3 + u);
