@@ -103,7 +103,7 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
   const famousStageTag = card.isFamous && card.famousStage !== undefined ? FAMOUS_STAGE_LABELS[card.famousStage] : null;
 
   return (
-    <div className={`card-stage ${card.rarity}`}>
+    <div className={`card-stage ${card.rarity} phase-${phase} ${card.isFoil ? 'is-foil' : ''}`}>
       {(card.rarity === 'SR' || card.rarity === 'SSR' || card.rarity === 'UR') && (
         <div className="rays" aria-hidden="true" />
       )}
@@ -131,6 +131,9 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
             />
           ))}
 
+          {(card.rarity === 'SSR' || card.rarity === 'UR') && (
+            <div className="card-gold-rim" aria-hidden="true" />
+          )}
           {phase !== 'shown' && (
             <div className="card-back-face" aria-hidden="true">
               <div className="cbf-moon">

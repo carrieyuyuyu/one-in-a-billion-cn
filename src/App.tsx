@@ -99,8 +99,8 @@ export function App() {
   const pendingMultiRef = useRef<{ packId: PackId; count: number; cards: PersonCard[] } | null>(null);
   const lockTimerRef = useRef<number | null>(null);
 
-  const startCeremony = useCallback((rarity: Rarity, origin?: { x: number; y: number }) => {
-    setCeremony({ id: Date.now(), rarity, origin });
+  const startCeremony = useCallback((rarity: Rarity, origin?: { x: number; y: number }, isFoil?: boolean) => {
+    setCeremony({ id: Date.now(), rarity, origin, isFoil });
     setRevealLocked(true);
     if (lockTimerRef.current) window.clearTimeout(lockTimerRef.current);
     lockTimerRef.current = window.setTimeout(() => setRevealLocked(false), REVEAL_DONE[rarity]);
@@ -227,7 +227,7 @@ export function App() {
 
     const card = prepareCard(packId);
     delete pendingRef.current[packId];
-    startCeremony(card.rarity, origin);
+    startCeremony(card.rarity, origin, card.isFoil);
 
     const nextInv = { ...save.packInventory };
     let nextSelected = save.selectedPack;
@@ -316,7 +316,7 @@ export function App() {
     }
 
     soundEngine.playFuse();
-    startCeremony(targetRarity);
+    startCeremony(targetRarity, undefined, results.some((c) => c.isFoil));
 
     const now = Date.now();
     const trimmedState: SaveState = {
@@ -376,7 +376,7 @@ export function App() {
 
     const consumedIds = new Set([sourceCardId, ...fuels.map((f) => f.id)]);
     soundEngine.playFuse();
-    startCeremony(result.rarity);
+    startCeremony(result.rarity, undefined, result.isFoil);
 
     const trimmedState: SaveState = {
       ...save,
@@ -467,7 +467,7 @@ export function App() {
       'N'
     );
     soundEngine.playFuse();
-    startCeremony(bestRarity);
+    startCeremony(bestRarity, undefined, results.some((c) => c.isFoil));
 
     const now = Date.now();
     const trimmedState: SaveState = {
@@ -582,7 +582,7 @@ export function App() {
       showToast('已拥有这张卡');
       return;
     }
-    startCeremony(card.rarity);
+    startCeremony(card.rarity, undefined, card.isFoil);
     const next = applyTrophyCheck(withCard(save, card, { packId: 'standard', drawnAt: Date.now(), gifted: true }));
     if (next.level > save.level) setPendingLevelUp({ fromLevel: save.level, toLevel: next.level });
     setSave(next);
@@ -615,6 +615,7 @@ export function App() {
   };
 
   const handleBackToStage = () => {
+    soundEngine.stopCeremonyAudio();
     soundEngine.playClick();
     setAutoOpen(null);
     if (currentPackQty <= 0 && save.selectedPack !== 'standard') {
@@ -627,6 +628,7 @@ export function App() {
 
   /** 连续开包 / 再来多连：自动播 3D 撕包 + 透光炸裂动画后再揭晓，不跳过动画 */
   const handleContinuePack = (count = 1, overridePack?: PackId) => {
+    soundEngine.stopCeremonyAudio();
     const targetPack: PackId = overridePack ?? save.selectedPack;
     const finalPack: PackId =
       targetPack !== 'standard' && (save.packInventory[targetPack] || 0) < count
@@ -778,7 +780,7 @@ export function App() {
               homeRegion={save.homeRegion ?? null}
               famousStageCounts={famousStageCounts}
               revealLocked={revealLocked}
-              onRevealCard={(rarity) => startCeremony(rarity)}
+              onRevealCard={(rarity, isFoil) => startCeremony(rarity, undefined, isFoil)}
               onToggleFavorite={handleToggleFavorite}
               onShareCard={(c) => {
                 setShareTarget(c);

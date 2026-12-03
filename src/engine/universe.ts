@@ -1100,11 +1100,60 @@ export function drawFamousStage(famousId: string, stageIdx: 0 | 1 | 2, owned: Se
   return snapshot(id, start + Math.floor(span / 2));
 }
 
-// 大幅提升 R/SR/SSR/UR 中历史名人的出现比例，增强代入感与年龄融卡体验
-const FAMOUS_SHARE = [0, 0.06, 0.28, 0.62, 0.9];
+// 大幅提升 R/SR 中历史名人的出现比例；SSR 与 UR 固定 100% 为真实历史名人
+const FAMOUS_SHARE = [0, 0.06, 0.28, 1, 1];
+
+/** 从指定档位的真实历史名人切片中兜底抽取（仅在随机抽样未命中未拥有切片或全切片均已收集时触发，绝不回退为虚构人物） */
+function drawAnyFamousOfTier(tier: number, owned: Set<string>, filter?: DrawFilter): Snapshot | null {
+  let pool = famousStageList().filter(
+    (s) => s.tier === tier && eraAllowed(s.identity.eraIndex, filter)
+  );
+  if (!pool.length && filter) {
+    pool = famousStageList().filter((s) => s.tier === tier);
+  }
+  if (!pool.length) return null;
+
+  const people = new Map<number, FamousStage[]>();
+  for (const s of pool) {
+    const list = people.get(s.identity.id) ?? [];
+    list.push(s);
+    people.set(s.identity.id, list);
+  }
+  const ids = [...people.keys()];
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(secureRandom() * (i + 1));
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+
+  for (const id of ids) {
+    const stages = people.get(id)!;
+    const totalMonths = stages.reduce((s, st) => s + st.span, 0);
+    // 先随机探查，若人数极少或接近全收集则做线性扫描确保找出未拥有切片
+    const probes = totalMonths <= 240 ? totalMonths : Math.min(36, totalMonths);
+    const startOffset = Math.floor(secureRandom() * totalMonths);
+    for (let p = 0; p < probes; p++) {
+      let offset = (startOffset + p) % totalMonths;
+      const stage = stages.find((st) => (offset < st.span ? true : ((offset -= st.span), false)))!;
+      const age = stage.start + offset;
+      if (!owned.has(personKey(id, age))) {
+        return snapshot(id, age);
+      }
+    }
+  }
+
+  // 若该档位全部名人的全部月龄切片都已被收集，仍返回真实历史名人切片
+  const fallbackStage = pool[Math.floor(secureRandom() * pool.length)];
+  const fallbackAge = fallbackStage.start + Math.floor(secureRandom() * fallbackStage.span);
+  return snapshot(fallbackStage.identity.id, fallbackAge);
+}
 
 export function drawSnapshotOfTier(tier: number, owned: Set<string>, filter?: DrawFilter): Snapshot {
   for (let t = tier; t >= 0; t--) {
+    if (t >= 3) {
+      const famous = drawFamousOfTiers([t], owned, filter) ?? drawAnyFamousOfTier(t, owned, filter);
+      if (famous) return famous;
+      continue;
+    }
     if (t >= 1 && secureRandom() < FAMOUS_SHARE[t]) {
       const famous = drawFamousOfTiers([t], owned, filter);
       if (famous) return famous;

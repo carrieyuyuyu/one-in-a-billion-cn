@@ -1,12 +1,74 @@
 import { Rarity } from '../types/game';
 
+export type VoiceKey = 'ssr' | 'ur' | 'foil';
+export type SfxName =
+  | 'flip'
+  | 'swell'
+  | 'gong'
+  | 'stamp'
+  | 'beat'
+  | 'drop'
+  | 'shimmer'
+  | 'land'
+  | 'bloop'
+  | 'foil';
+
+const VOICE_TEXT: Record<VoiceKey, string> = {
+  ssr: '哇！风云人物！',
+  ur: '哇！绝世无双！',
+  foil: '天呐！异彩降世！'
+};
+
+function voiceUrl(key: VoiceKey): string {
+  const base = import.meta.env.BASE_URL || '/';
+  return `${base.endsWith('/') ? base : `${base}/`}audio/voice-${key}.mp3`;
+}
+
 class SoundEngine {
   private ctx: AudioContext | null = null;
-  public muted = false;
+  private sfxBus: GainNode | null = null;
+  private voiceBus: GainNode | null = null;
+  private reverbBus: GainNode | null = null;
+  private _muted = false;
+
+  private voiceCache = new Map<VoiceKey, AudioBuffer>();
+  private voiceLoading = new Map<VoiceKey, Promise<AudioBuffer | null>>();
+  private preloaded = false;
+
+  private activeVoiceSource: AudioBufferSourceNode | null = null;
+  private activeVoiceAudio: HTMLAudioElement | null = null;
+  private duckTimer: number | null = null;
+  private ceremonySources = new Set<AudioScheduledSourceNode>();
+
+  public get muted(): boolean {
+    return this._muted;
+  }
+
+  public set muted(val: boolean) {
+    this._muted = val;
+    if (val) {
+      this.stopCeremonyAudio();
+    }
+  }
+
+  private createImpulseResponse(ctx: AudioContext, duration = 1.3, decay = 2.6): AudioBuffer {
+    const length = Math.max(1, Math.floor(ctx.sampleRate * duration));
+    const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buffer.getChannelData(ch);
+      for (let i = 0; i < length; i++) {
+        const t = i / length;
+        const env = Math.pow(1 - t, decay) * (i < 120 ? i / 120 : 1);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+    }
+    return buffer;
+  }
 
   private ensureContext(): AudioContext | null {
-    if (this.muted) return null;
+    if (this._muted) return null;
     if (typeof window === 'undefined') return null;
+
     if (!this.ctx) {
       const AudioCtx =
         window.AudioContext ||
@@ -15,10 +77,267 @@ class SoundEngine {
         this.ctx = new AudioCtx();
       }
     }
-    if (this.ctx && this.ctx.state === 'suspended') {
+
+    if (!this.ctx) return null;
+
+    if (this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
+
+    if (!this.sfxBus || !this.voiceBus || !this.reverbBus) {
+      const ctx = this.ctx;
+
+      const sfxBus = ctx.createGain();
+      sfxBus.gain.setValueAtTime(1, ctx.currentTime);
+      sfxBus.connect(ctx.destination);
+
+      const reverbFilter = ctx.createBiquadFilter();
+      reverbFilter.type = 'lowpass';
+      reverbFilter.frequency.setValueAtTime(3400, ctx.currentTime);
+
+      const convolver = ctx.createConvolver();
+      convolver.buffer = this.createImpulseResponse(ctx, 1.3, 2.5);
+
+      const reverbWet = ctx.createGain();
+      reverbWet.gain.setValueAtTime(0.22, ctx.currentTime);
+
+      reverbFilter.connect(convolver);
+      convolver.connect(reverbWet);
+      reverbWet.connect(ctx.destination);
+
+      const voiceBus = ctx.createGain();
+      voiceBus.gain.setValueAtTime(1.05, ctx.currentTime);
+      voiceBus.connect(ctx.destination);
+
+      const voiceReverbSend = ctx.createGain();
+      voiceReverbSend.gain.setValueAtTime(0.18, ctx.currentTime);
+      voiceBus.connect(voiceReverbSend);
+      voiceReverbSend.connect(reverbFilter);
+
+      this.sfxBus = sfxBus;
+      this.voiceBus = voiceBus;
+      this.reverbBus = reverbFilter;
+    }
+
+    if (!this.preloaded) {
+      this.preloaded = true;
+      this.preloadVoices();
+    }
+
     return this.ctx;
+  }
+
+  public preloadVoices(): void {
+    if (typeof window === 'undefined' || typeof fetch === 'undefined') return;
+    (['ssr', 'ur', 'foil'] as VoiceKey[]).forEach((key) => {
+      void this.loadVoiceBuffer(key);
+    });
+  }
+
+  private async loadVoiceBuffer(key: VoiceKey): Promise<AudioBuffer | null> {
+    const cached = this.voiceCache.get(key);
+    if (cached) return cached;
+
+    const existing = this.voiceLoading.get(key);
+    if (existing) return existing;
+
+    const ctx = this.ctx;
+    if (!ctx) return null;
+
+    const promise = (async () => {
+      try {
+        const res = await fetch(voiceUrl(key));
+        if (!res.ok) return null;
+        const arr = await res.arrayBuffer();
+        const decoded = await ctx.decodeAudioData(arr);
+        this.voiceCache.set(key, decoded);
+        return decoded;
+      } catch {
+        return null;
+      } finally {
+        this.voiceLoading.delete(key);
+      }
+    })();
+
+    this.voiceLoading.set(key, promise);
+    return promise;
+  }
+
+  private trackCeremonySource(node: AudioScheduledSourceNode) {
+    this.ceremonySources.add(node);
+    node.onended = () => {
+      this.ceremonySources.delete(node);
+    };
+  }
+
+  private connectOutput(gain: AudioNode, sendReverb = 0) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    if (this.sfxBus) {
+      gain.connect(this.sfxBus);
+    } else {
+      gain.connect(ctx.destination);
+    }
+    if (sendReverb > 0 && this.reverbBus) {
+      const send = ctx.createGain();
+      send.gain.setValueAtTime(sendReverb, ctx.currentTime);
+      gain.connect(send);
+      send.connect(this.reverbBus);
+    }
+  }
+
+  private duckSfx(durationSec: number) {
+    const ctx = this.ctx;
+    const sfxBus = this.sfxBus;
+    if (!ctx || !sfxBus) return;
+    if (this.duckTimer !== null) {
+      window.clearTimeout(this.duckTimer);
+      this.duckTimer = null;
+    }
+    const now = ctx.currentTime;
+    sfxBus.gain.cancelScheduledValues(now);
+    sfxBus.gain.setValueAtTime(sfxBus.gain.value, now);
+    sfxBus.gain.linearRampToValueAtTime(0.62, now + 0.08);
+
+    const holdMs = Math.max(400, Math.round(durationSec * 1000));
+    this.duckTimer = window.setTimeout(() => {
+      this.duckTimer = null;
+      if (!this.ctx || !this.sfxBus) return;
+      const t = this.ctx.currentTime;
+      this.sfxBus.gain.cancelScheduledValues(t);
+      this.sfxBus.gain.setValueAtTime(this.sfxBus.gain.value, t);
+      this.sfxBus.gain.linearRampToValueAtTime(1, t + 0.35);
+    }, holdMs);
+  }
+
+  private restoreSfxImmediately() {
+    if (this.duckTimer !== null) {
+      window.clearTimeout(this.duckTimer);
+      this.duckTimer = null;
+    }
+    if (this.ctx && this.sfxBus) {
+      const t = this.ctx.currentTime;
+      this.sfxBus.gain.cancelScheduledValues(t);
+      this.sfxBus.gain.setValueAtTime(1, t);
+    }
+  }
+
+  private stopActiveVoice() {
+    if (this.activeVoiceSource) {
+      try {
+        this.activeVoiceSource.onended = null;
+        this.activeVoiceSource.stop();
+        this.activeVoiceSource.disconnect();
+      } catch {
+        // already stopped
+      }
+      this.activeVoiceSource = null;
+    }
+    if (this.activeVoiceAudio) {
+      try {
+        this.activeVoiceAudio.pause();
+        this.activeVoiceAudio.currentTime = 0;
+      } catch {
+        // ignore
+      }
+      this.activeVoiceAudio = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  public stopCeremonyAudio(): void {
+    this.stopActiveVoice();
+    for (const src of Array.from(this.ceremonySources)) {
+      try {
+        src.onended = null;
+        src.stop();
+        src.disconnect();
+      } catch {
+        // ignore
+      }
+    }
+    this.ceremonySources.clear();
+    this.restoreSfxImmediately();
+  }
+
+  private speakFallback(key: VoiceKey) {
+    if (this._muted || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    try {
+      const utter = new SpeechSynthesisUtterance(VOICE_TEXT[key]);
+      const voices = window.speechSynthesis.getVoices();
+      const zhVoice =
+        voices.find((v) => v.lang.toLowerCase().startsWith('zh-cn')) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith('zh'));
+      if (zhVoice) utter.voice = zhVoice;
+      utter.lang = 'zh-CN';
+      utter.rate = 1.08;
+      utter.pitch = 1.12;
+      utter.volume = 0.95;
+      this.duckSfx(1.8);
+      window.speechSynthesis.speak(utter);
+    } catch {
+      // ignore unsupported environments
+    }
+  }
+
+  public playVoice(key: VoiceKey): void {
+    if (this._muted || typeof window === 'undefined') return;
+    const ctx = this.ensureContext();
+    this.stopActiveVoice();
+
+    if (ctx && this.voiceBus) {
+      const cached = this.voiceCache.get(key);
+      if (cached) {
+        const src = ctx.createBufferSource();
+        src.buffer = cached;
+        src.connect(this.voiceBus);
+        src.onended = () => {
+          if (this.activeVoiceSource === src) {
+            this.activeVoiceSource = null;
+          }
+        };
+        this.activeVoiceSource = src;
+        this.duckSfx(cached.duration || 1.8);
+        src.start(ctx.currentTime);
+        return;
+      }
+      void this.loadVoiceBuffer(key);
+    }
+
+    try {
+      const audio = new Audio(voiceUrl(key));
+      audio.volume = 0.92;
+      this.activeVoiceAudio = audio;
+      this.duckSfx(1.8);
+      audio.onended = () => {
+        if (this.activeVoiceAudio === audio) {
+          this.activeVoiceAudio = null;
+        }
+      };
+      audio.onerror = () => {
+        if (this.activeVoiceAudio === audio) {
+          this.activeVoiceAudio = null;
+          this.speakFallback(key);
+        }
+      };
+      const playPromise = audio.play();
+      if (playPromise) {
+        playPromise.catch(() => {
+          if (this.activeVoiceAudio === audio) {
+            this.activeVoiceAudio = null;
+          }
+          this.speakFallback(key);
+        });
+      }
+    } catch {
+      this.speakFallback(key);
+    }
   }
 
   private playTone(
@@ -26,7 +345,9 @@ class SoundEngine {
     duration: number,
     startOffset = 0,
     type: OscillatorType = 'triangle',
-    volume = 0.08
+    volume = 0.08,
+    reverbSend = 0,
+    ceremony = false
   ) {
     const ctx = this.ensureContext();
     if (!ctx) return;
@@ -41,12 +362,55 @@ class SoundEngine {
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    this.connectOutput(gain, reverbSend);
+    if (ceremony) this.trackCeremonySource(osc);
     osc.start(now);
     osc.stop(now + duration + 0.02);
   }
 
-  public playTear() {
+  private brassChord(freqs: number[], duration: number, offset = 0, volume = 0.055) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime + offset;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(420, now);
+    filter.frequency.exponentialRampToValueAtTime(2600, now + Math.min(0.28, duration * 0.3));
+    filter.frequency.exponentialRampToValueAtTime(1100, now + duration);
+    filter.Q.value = 1.1;
+
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0.0001, now);
+    masterGain.gain.exponentialRampToValueAtTime(volume, now + 0.08);
+    masterGain.gain.exponentialRampToValueAtTime(volume * 0.72, now + duration * 0.65);
+    masterGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    filter.connect(masterGain);
+    this.connectOutput(masterGain, 0.45);
+
+    freqs.forEach((f) => {
+      [-5, 5].forEach((detune) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f, now);
+        osc.detune.setValueAtTime(detune, now);
+        osc.connect(filter);
+        this.trackCeremonySource(osc);
+        osc.start(now);
+        osc.stop(now + duration + 0.03);
+      });
+    });
+  }
+
+  private harpGliss(freqs: number[], offset = 0, step = 0.055, volume = 0.065) {
+    freqs.forEach((f, i) => {
+      const start = offset + i * step;
+      this.playTone(f, 0.95, start, 'triangle', volume, 0.35, true);
+      this.playTone(f * 2, 0.45, start, 'sine', volume * 0.35, 0.25, true);
+    });
+  }
+
+  public playTear(tier?: Rarity) {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const bufferSize = ctx.sampleRate * 0.22;
@@ -71,8 +435,19 @@ class SoundEngine {
 
     noise.connect(filter);
     filter.connect(gain);
-    gain.connect(ctx.destination);
+    this.connectOutput(gain);
     noise.start();
+
+    if (tier === 'SSR' || tier === 'UR') {
+      // 撕开瞬间透出一丝金鸣预警
+      this.playTone(tier === 'UR' ? 130.81 : 146.83, 0.85, 0.04, 'sine', 0.075, 0.35, true);
+      this.harpGliss(
+        tier === 'UR' ? [1046.5, 1318.5, 1567.98, 2093] : [783.99, 1046.5, 1318.5],
+        0.05,
+        0.05,
+        0.038
+      );
+    }
   }
 
   public playReveal(rarity: Rarity) {
@@ -86,26 +461,41 @@ class SoundEngine {
     }
     if (rarity === 'SR') {
       [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
-        this.playTone(f, 0.5, i * 0.075, 'triangle', 0.085)
+        this.playTone(f, 0.5, i * 0.075, 'triangle', 0.085, 0.2, true)
       );
       return;
     }
     if (rarity === 'SSR') {
-      [392, 523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) =>
-        this.playTone(f, 0.7, i * 0.065, 'triangle', 0.1)
+      // 鎏金古筝大七和弦双层琶音 + 温暖铜管烘托 + 星辉泛音
+      this.brassChord([261.63, 392, 493.88, 659.25], 1.7, 0.02, 0.048);
+      this.harpGliss([392, 523.25, 659.25, 783.99, 987.77, 1046.5, 1318.51, 1567.98], 0, 0.055, 0.075);
+      [1975.53, 2093, 2637.02].forEach((f, i) =>
+        this.playTone(f, 0.7, 0.35 + i * 0.08, 'sine', 0.032, 0.45, true)
       );
       return;
     }
-    [261.63, 392, 523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => {
-      this.playTone(f, 1.05, i * 0.06, i % 2 === 0 ? 'triangle' : 'sine', 0.1);
-    });
+    // UR：华丽全音域管弦铜管 + 双层五声琶音 + 璀璨高音闪烁
+    this.brassChord([130.81, 261.63, 392, 523.25, 659.25], 2.1, 0, 0.058);
+    this.harpGliss([261.63, 392, 523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093], 0.02, 0.05, 0.08);
+    [2093, 2349.32, 2637.02, 3135.96].forEach((f, i) =>
+      this.playTone(f, 0.9, 0.38 + i * 0.07, 'sine', 0.034, 0.5, true)
+    );
   }
 
   // ==================== 揭晓仪式音效（五声音阶：宫商角徵羽） ====================
 
   private static PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
 
-  private noise(duration: number, offset: number, filterType: BiquadFilterType, f0: number, f1: number, volume: number) {
+  private noise(
+    duration: number,
+    offset: number,
+    filterType: BiquadFilterType,
+    f0: number,
+    f1: number,
+    volume: number,
+    reverbSend = 0,
+    ceremony = false
+  ) {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime + offset;
@@ -125,12 +515,13 @@ class SoundEngine {
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     src.connect(filter);
     filter.connect(gain);
-    gain.connect(ctx.destination);
+    this.connectOutput(gain, reverbSend);
+    if (ceremony) this.trackCeremonySource(src);
     src.start(now);
   }
 
   /** 音高下滑的低音：鼓、印章落下 */
-  private thump(f0: number, f1: number, duration: number, offset: number, volume: number) {
+  private thump(f0: number, f1: number, duration: number, offset: number, volume: number, ceremony = false) {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime + offset;
@@ -143,53 +534,65 @@ class SoundEngine {
     gain.gain.exponentialRampToValueAtTime(volume, now + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    this.connectOutput(gain, 0.15);
+    if (ceremony) this.trackCeremonySource(osc);
     osc.start(now);
     osc.stop(now + duration + 0.02);
   }
 
   /** 拨弦：像古筝一样快起慢落 */
-  private pluck(freq: number, offset = 0, volume = 0.07) {
-    this.playTone(freq, 0.9, offset, 'triangle', volume);
-    this.playTone(freq * 2, 0.35, offset, 'sine', volume * 0.35);
+  private pluck(freq: number, offset = 0, volume = 0.07, reverbSend = 0.12, ceremony = false) {
+    this.playTone(freq, 0.9, offset, 'triangle', volume, reverbSend, ceremony);
+    this.playTone(freq * 2, 0.35, offset, 'sine', volume * 0.35, reverbSend, ceremony);
   }
 
-  public sfx(name: 'flip' | 'swell' | 'gong' | 'stamp' | 'beat' | 'drop' | 'shimmer' | 'land' | 'bloop', tier = 0) {
+  public sfx(name: SfxName, tier = 0) {
     const P = SoundEngine.PENTA;
     switch (name) {
       case 'flip':
-        this.noise(0.16, 0, 'bandpass', 900, 3200, 0.08);
+        this.noise(0.16, 0, 'bandpass', 900, 3200, 0.08, 0.1, true);
         break;
       case 'swell':
-        this.noise(1.6, 0, 'lowpass', 300, 4200, 0.06);
-        [0, 2, 4].forEach((k, i) => this.playTone(P[k] / 2, 1.8, 0.2 + i * 0.12, 'sine', 0.035));
+        this.noise(1.6, 0, 'lowpass', 300, 4200, 0.06, 0.25, true);
+        [0, 2, 4].forEach((k, i) => this.playTone(P[k] / 2, 1.8, 0.2 + i * 0.12, 'sine', 0.035, 0.3, true));
         break;
       case 'gong':
-        [1, 2.76, 5.4].forEach((m, i) => this.playTone(98 * m, 3.2 - i * 0.8, 0, 'sine', 0.12 / (i + 1)));
-        this.noise(1.2, 0, 'bandpass', 1400, 500, 0.05);
+        [1, 2.76, 5.4].forEach((m, i) =>
+          this.playTone(98 * m, 3.4 - i * 0.8, 0, 'sine', 0.13 / (i + 1), 0.4, true)
+        );
+        this.brassChord([130.81, 196, 261.63], 2.2, 0.1, 0.038);
+        this.noise(1.2, 0, 'bandpass', 1400, 500, 0.055, 0.3, true);
         break;
       case 'stamp':
-        this.thump(150, 48, 0.3, 0, 0.32);
-        this.noise(0.09, 0, 'highpass', 2400, 1200, 0.12);
+        this.thump(155, 42, 0.38, 0, 0.38, true);
+        this.thump(78, 30, 0.45, 0.01, 0.28, true);
+        this.noise(0.24, 0, 'highpass', 3200, 1400, 0.14, 0.35, true);
+        this.brassChord([261.63, 392, 523.25], 1.5, 0.02, 0.052);
         break;
       case 'beat':
-        this.thump(120, 42, 0.32, 0, 0.36);
-        this.noise(0.12, 0, 'bandpass', 700, 300, 0.08);
+        this.thump(120, 42, 0.32, 0, 0.36, true);
+        this.noise(0.12, 0, 'bandpass', 700, 300, 0.08, 0.15, true);
         break;
       case 'drop':
-        this.thump(90, 32, 0.9, 0, 0.42);
-        this.noise(1.4, 0, 'highpass', 6000, 3000, 0.1);
-        [0, 2, 3, 5].forEach((k, i) => this.playTone(P[k], 1.6, 0.04 + i * 0.05, 'triangle', 0.05));
+        this.thump(95, 30, 1.0, 0, 0.46, true);
+        this.noise(1.5, 0, 'highpass', 6200, 2800, 0.11, 0.4, true);
+        this.brassChord([130.81, 196, 261.63, 392, 523.25], 2.2, 0.02, 0.065);
+        this.harpGliss([523.25, 659.25, 783.99, 1046.5, 1318.51], 0.04, 0.045, 0.06);
         break;
       case 'shimmer':
-        [7, 6, 5, 4, 3, 5, 6, 7].forEach((k, i) => this.pluck(P[k] * 2, i * 0.07, 0.035));
+        [7, 6, 5, 4, 3, 5, 6, 7].forEach((k, i) => this.pluck(P[k] * 2, i * 0.07, 0.038, 0.4, true));
         break;
       case 'land':
-        [0, 2, 4, 5, 7].forEach((k, i) => this.pluck(P[k], i * 0.06, 0.06));
-        this.thump(110, 50, 0.5, 0, 0.2);
+        this.brassChord([261.63, 392, 523.25, 659.25], 1.8, 0, 0.052);
+        this.harpGliss([P[0], P[2], P[4], P[5], P[7], P[5] * 2], 0, 0.055, 0.065);
+        this.thump(110, 48, 0.55, 0, 0.22, true);
         break;
       case 'bloop':
-        this.pluck(P[(tier * 2 + Math.floor(Math.random() * 4)) % P.length], 0, 0.045);
+        this.pluck(P[(tier * 2 + Math.floor(Math.random() * 4)) % P.length], 0, 0.045, 0.25, true);
+        break;
+      case 'foil':
+        this.noise(0.55, 0, 'highpass', 5200, 9000, 0.055, 0.45, true);
+        this.harpGliss([1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093, 2637.02], 0.02, 0.042, 0.048);
         break;
     }
   }
@@ -204,8 +607,8 @@ class SoundEngine {
     });
   }
 
-  public playMultiOpen(count: number) {
-    this.playTear();
+  public playMultiOpen(count: number, bestTier?: Rarity) {
+    this.playTear(bestTier);
     const n = Math.min(count, 5);
     for (let i = 0; i < n; i++) {
       this.pluck(SoundEngine.PENTA[i % SoundEngine.PENTA.length], 0.08 + i * 0.06, 0.055);

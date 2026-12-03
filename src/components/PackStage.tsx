@@ -53,9 +53,10 @@ export const PackStage: React.FC<PackStageProps> = ({
   const tearRef = useRef(0);
   tearRef.current = tear;
 
-  const startTear = (count = 1) => {
+  const startTear = (count = 1): Rarity | null => {
     const tier = onTearStart(count);
     setGlowTier(tier);
+    return tier;
   };
 
   const dragRef = useRef<{
@@ -82,9 +83,9 @@ export const PackStage: React.FC<PackStageProps> = ({
 
     setIsOpening(true);
     setHasInteracted(true);
-    startTear(count);
-    if (count > 1) soundEngine.playMultiOpen(count);
-    else soundEngine.playTear();
+    const tier = startTear(count);
+    if (count > 1) soundEngine.playMultiOpen(count, tier ?? undefined);
+    else soundEngine.playTear(tier ?? undefined);
 
     const t0 = performance.now();
     const tearDuration = Math.max(160, (1 - from) * (count > 1 ? 660 : 760));
@@ -193,8 +194,8 @@ export const PackStage: React.FC<PackStageProps> = ({
     if (!dragRef.current.moved && Math.hypot(dx, dy) > 8) {
       dragRef.current.moved = true;
       if (dx > 0) {
-        startTear(pullCount);
-        soundEngine.playTear();
+        const tier = startTear(pullCount);
+        soundEngine.playTear(tier ?? undefined);
       }
     }
 

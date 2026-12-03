@@ -16,7 +16,7 @@ interface MultiPullViewProps {
   homeRegion?: RegionId | null;
   famousStageCounts?: Record<string, number>;
   revealLocked?: boolean;
-  onRevealCard: (rarity: Rarity) => void;
+  onRevealCard: (rarity: Rarity, isFoil?: boolean) => void;
   onToggleFavorite: (id: string) => void;
   onShareCard: (card: PersonCard) => void;
   onPullAgain: (count: number) => void;
@@ -72,7 +72,7 @@ export const MultiPullView: React.FC<MultiPullViewProps> = ({
       if (lastTriggeredRef.current === key) return;
       lastTriggeredRef.current = key;
       setCeremonySeq((s) => s + 1);
-      onRevealCard(cur.rarity);
+      onRevealCard(cur.rarity, cur.isFoil);
     } else if (!hasHigh) {
       const key = `${batchKey}#summary`;
       if (lastTriggeredRef.current === key) return;
@@ -81,7 +81,7 @@ export const MultiPullView: React.FC<MultiPullViewProps> = ({
         (b, c) => (tierIndex(c.rarity) > tierIndex(b) ? c.rarity : b),
         'N'
       );
-      onRevealCard(best);
+      onRevealCard(best, cards.some((c) => c.isFoil));
     }
   }, [mode, index, batchKey, hasHigh, highCards, cards, onRevealCard]);
 
@@ -93,6 +93,7 @@ export const MultiPullView: React.FC<MultiPullViewProps> = ({
 
     const handleNext = () => {
       if (revealLocked) return;
+      soundEngine.stopCeremonyAudio();
       if (index + 1 < highTotal) {
         soundEngine.playClick();
         setIndex((i) => i + 1);
@@ -115,6 +116,7 @@ export const MultiPullView: React.FC<MultiPullViewProps> = ({
             className="stack-skip-btn"
             disabled={revealLocked}
             onClick={() => {
+              soundEngine.stopCeremonyAudio();
               soundEngine.playClick();
               setMode('summary');
             }}

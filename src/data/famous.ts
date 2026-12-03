@@ -10,6 +10,8 @@ import { FAMOUS_EXTRA_800_TANG_SONG } from './famousExtra800TangSong';
 import { FAMOUS_EXTRA_800_MING_QING } from './famousExtra800MingQing';
 import { FAMOUS_EXTRA_800_MODERN } from './famousExtra800Modern';
 import { FAMOUS_EXTRA_822 } from './famousExtra822';
+import { FAMOUS_EXTRA_900_ANCIENT } from './famousExtra900Ancient';
+import { FAMOUS_EXTRA_900_MODERN } from './famousExtra900Modern';
 
 export const FAMOUS_PEOPLE: FamousPersonDef[] = [
   // ================= 洪荒远古（含元谋人、北京猿人等） =================
@@ -6363,5 +6365,7 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
   ...FAMOUS_EXTRA_800_TANG_SONG,
   ...FAMOUS_EXTRA_800_MING_QING,
   ...FAMOUS_EXTRA_800_MODERN,
-  ...FAMOUS_EXTRA_822
+  ...FAMOUS_EXTRA_822,
+  ...FAMOUS_EXTRA_900_ANCIENT,
+  ...FAMOUS_EXTRA_900_MODERN
 ];

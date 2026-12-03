@@ -27,7 +27,11 @@ export interface CeremonyEvent {
   rarity: Rarity;
   /** 卡包炸开的位置（屏幕坐标） */
   origin?: { x: number; y: number };
+  /** 是否为异彩闪卡 */
+  isFoil?: boolean;
 }
+
+const FOIL_COLORS = ['#fff1cc', '#ff85b3', '#ffd36b', '#6be5d9', '#9b7dff'];
 
 type Shape = 'dot' | 'star' | 'petal' | 'slip';
 interface Particle {
@@ -288,8 +292,9 @@ export const Ceremony: React.FC<{ event: CeremonyEvent | null }> = ({ event }) =
   useEffect(() => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
+    soundEngine.stopCeremonyAudio();
     if (!event) return;
-    const { rarity } = event;
+    const { rarity, isFoil } = event;
     const colors = TIER_COLORS[rarity];
     const at = (ms: number, run: () => void) => timers.current.push(window.setTimeout(run, ms));
     const W = window.innerWidth;
@@ -312,6 +317,14 @@ export const Ceremony: React.FC<{ event: CeremonyEvent | null }> = ({ event }) =
 
     if (rarity === 'N') {
       soundEngine.playReveal('N');
+      if (isFoil) {
+        at(180, () => {
+          soundEngine.sfx('foil');
+          const c = cardCenter();
+          floatDots(c.x, c.y, FOIL_COLORS, 36, (c.r?.width ?? 300) * 0.9);
+          soundEngine.playVoice('foil');
+        });
+      }
       return;
     }
     if (rarity === 'R') {
@@ -321,6 +334,11 @@ export const Ceremony: React.FC<{ event: CeremonyEvent | null }> = ({ event }) =
         const c = cardCenter();
         ripples(c.x, c.y, colors, 2, big * 0.55, 1.7, 0.32);
         floatDots(c.x, c.y, colors, 24, (c.r?.width ?? 300) * 0.8);
+        if (isFoil) {
+          soundEngine.sfx('foil');
+          floatDots(c.x, c.y, FOIL_COLORS, 42, (c.r?.width ?? 300) * 1.0);
+          soundEngine.playVoice('foil');
+        }
       });
       return;
     }
@@ -336,6 +354,11 @@ export const Ceremony: React.FC<{ event: CeremonyEvent | null }> = ({ event }) =
         const c = cardCenter();
         ripples(c.x, c.y, colors, 3, big * 0.72, 1.8, 0.28);
         floatDots(c.x, c.y, colors, 54, (c.r?.width ?? 300) * 1.1);
+        if (isFoil) {
+          soundEngine.sfx('foil');
+          floatDots(c.x, c.y, FOIL_COLORS, 50, (c.r?.width ?? 300) * 1.15);
+          soundEngine.playVoice('foil');
+        }
       });
       [1350, 1550, 1760].forEach((d) => at(d, () => soundEngine.sfx('bloop', 2)));
       at(3400, () => setDim(0));
@@ -359,6 +382,7 @@ export const Ceremony: React.FC<{ event: CeremonyEvent | null }> = ({ event }) =
       });
       at(1180, () => {
         soundEngine.sfx('stamp');
+        soundEngine.playVoice('ssr');
         ring(W / 2, H * 0.46, '#e2492f', big * 0.6, 1.1);
       });
       at(3300, () => {
@@ -371,6 +395,14 @@ export const Ceremony: React.FC<{ event: CeremonyEvent | null }> = ({ event }) =
         ripples(c.x, c.y, colors, 6, big, 2.5, 0.26);
         floatDots(c.x, c.y, colors, 85, (c.r?.width ?? 300) * 1.4);
       });
+      if (isFoil) {
+        at(4750, () => {
+          soundEngine.sfx('foil');
+          const c = cardCenter();
+          floatDots(c.x, c.y, FOIL_COLORS, 64, (c.r?.width ?? 300) * 1.3);
+          soundEngine.playVoice('foil');
+        });
+      }
       [4550, 4740, 4940, 5200, 5480, 5800].forEach((d) => at(d, () => soundEngine.sfx('bloop', 3)));
       for (let k = 0; k < 16; k++) at(5900 + k * 150, () => floatDots(Math.random() * W, H * (0.3 + Math.random() * 0.6), colors, 2, 40));
       at(6600, () => setRays(null));
@@ -392,6 +424,7 @@ export const Ceremony: React.FC<{ event: CeremonyEvent | null }> = ({ event }) =
       at(1000 + Math.pow(i / 8, 0.7) * 1000, () => floatDots(cx + (Math.random() - 0.5) * W * 0.6, cy + (Math.random() - 0.5) * H * 0.4, colors, 3, 30));
     at(2000, () => {
       soundEngine.sfx('drop');
+      soundEngine.playVoice('ur');
       setSplash({ id: event.id, rarity });
       setFlash({ id: event.id + 1, rarity });
       band(colors.concat(colors[0]), { dur: 3, thick: 1.5, amp: 28, alpha: 0.85, y: 0.46 });
@@ -431,7 +464,10 @@ export const Ceremony: React.FC<{ event: CeremonyEvent | null }> = ({ event }) =
     });
   }, [event]);
 
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => () => {
+    timers.current.forEach(clearTimeout);
+    soundEngine.stopCeremonyAudio();
+  }, []);
 
   return (
     <>

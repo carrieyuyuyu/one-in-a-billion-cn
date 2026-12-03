@@ -942,8 +942,8 @@ button {
 
 .card-stage.R { --glow: #5ec2c7; }
 .card-stage.SR { --glow: #f59ab2; }
-.card-stage.SSR { --glow: #f4d142; }
-.card-stage.UR { --glow: #ff7fb2; }
+.card-stage.SSR { --glow: #ffc93c; --glow-deep: #ff9400; }
+.card-stage.UR { --glow: #ffd44d; --glow-deep: #ff9a1a; }
 
 .rays {
   position: absolute;
@@ -1001,13 +1001,138 @@ button {
 
 .card-stage.SSR .aura,
 .card-stage.UR .aura {
-  opacity: 0.56;
-  animation: auraPulse 3.6s ease-in-out infinite;
+  inset: -12%;
+  border-radius: 28px;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 246, 196, 0.85) 0%,
+    var(--glow) 36%,
+    var(--glow-deep, #ff9400) 68%,
+    transparent 100%
+  );
+  opacity: 0.78;
+  filter: blur(20px);
+  animation: auraPulse 3.2s ease-in-out infinite;
+}
+
+.card-stage.UR .aura {
+  opacity: 0.9;
+}
+
+.card-stage.phase-flip.SSR .aura,
+.card-stage.phase-flip.UR .aura {
+  animation: auraFlipBurst 0.68s ease-out both, auraPulse 3.2s 0.68s ease-in-out infinite;
 }
 
 @keyframes auraPulse {
-  0%, 100% { transform: scale(0.97); }
-  50% { transform: scale(1.04); }
+  0%, 100% { transform: scale(0.97); opacity: 0.74; }
+  50% { transform: scale(1.06); opacity: 0.95; }
+}
+
+@keyframes auraFlipBurst {
+  0% { transform: scale(0.92); opacity: 0.65; }
+  50% { transform: scale(1.24); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.85; }
+}
+
+.card-gold-rim {
+  position: absolute;
+  inset: -6px;
+  border-radius: 17px;
+  transform: translateZ(-1px);
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(7px);
+  opacity: 0.9;
+}
+
+.card.SSR .card-gold-rim {
+  background: repeating-conic-gradient(
+    from var(--spin),
+    #fff4c2 0deg,
+    #ffc93c 45deg,
+    #ff9400 90deg,
+    #ffd966 135deg,
+    #fff4c2 180deg
+  );
+  animation: spinAngle 5.5s linear infinite, goldRimBreath 2.8s ease-in-out infinite;
+}
+
+.card.UR .card-gold-rim {
+  inset: -7px;
+  border-radius: 18px;
+  filter: blur(8px);
+  background: repeating-conic-gradient(
+    from var(--spin),
+    #fff6c8 0deg,
+    #ffd44d 35deg,
+    #ff85b3 70deg,
+    #ff9a1a 105deg,
+    #70e5d4 140deg,
+    #ffd44d 180deg
+  );
+  animation: spinAngle 4.2s linear infinite, goldRimBreath 2.4s ease-in-out infinite;
+}
+
+@keyframes goldRimBreath {
+  0%, 100% { opacity: 0.78; transform: translateZ(-1px) scale(0.995); }
+  50% { opacity: 1; transform: translateZ(-1px) scale(1.015); }
+}
+
+.card.SSR .card-inner,
+.card.SSR .card-back-face {
+  box-shadow:
+    0 0 0 1.5px rgba(255, 244, 194, 0.92),
+    0 0 18px 3px rgba(255, 201, 60, 0.85),
+    0 0 42px 10px rgba(255, 148, 0, 0.56);
+  animation: goldOuterGlow 2.8s ease-in-out infinite;
+}
+
+.card.UR .card-inner,
+.card.UR .card-back-face {
+  box-shadow:
+    0 0 0 2px rgba(255, 248, 208, 0.96),
+    0 0 22px 5px rgba(255, 212, 77, 0.92),
+    0 0 50px 14px rgba(255, 154, 26, 0.62),
+    0 0 68px 16px rgba(255, 130, 178, 0.34);
+  animation: goldOuterGlowUR 2.4s ease-in-out infinite;
+}
+
+.card.SSR .card-body > .edge:last-of-type,
+.card.UR .card-body > .edge:last-of-type {
+  box-shadow: 0 0 22px rgba(255, 196, 54, 0.55), 6px 14px 24px rgba(29, 25, 23, 0.3);
+}
+
+@keyframes goldOuterGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1.5px rgba(255, 244, 194, 0.9),
+      0 0 16px 3px rgba(255, 201, 60, 0.8),
+      0 0 38px 8px rgba(255, 148, 0, 0.5);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px rgba(255, 249, 214, 1),
+      0 0 24px 6px rgba(255, 208, 72, 0.95),
+      0 0 54px 14px rgba(255, 148, 0, 0.68);
+  }
+}
+
+@keyframes goldOuterGlowUR {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px rgba(255, 248, 208, 0.92),
+      0 0 20px 4px rgba(255, 212, 77, 0.85),
+      0 0 46px 12px rgba(255, 154, 26, 0.56),
+      0 0 64px 14px rgba(255, 130, 178, 0.3);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2.5px rgba(255, 252, 226, 1),
+      0 0 28px 7px rgba(255, 220, 96, 1),
+      0 0 60px 16px rgba(255, 154, 26, 0.74),
+      0 0 78px 18px rgba(255, 130, 178, 0.44);
+  }
 }
 
 /* 版画塔罗厚彩外框 */
@@ -2771,16 +2896,29 @@ button.card-score { cursor: pointer; line-height: inherit; }
 
 /* ============ 图鉴卡：稀有度画框 + 紧凑信息栏 ============ */
 .binder-card.rarity-SSR {
-  border-color: #c98612;
-  box-shadow: inset 0 0 0 1.5px #f5d77a, var(--shadow-hard);
+  border-color: #e6a817;
+  box-shadow:
+    inset 0 0 0 1.5px #fff0a8,
+    0 0 12px 2px rgba(255, 201, 60, 0.55),
+    0 0 22px 4px rgba(255, 148, 0, 0.28),
+    var(--shadow-hard);
+  animation: miniGoldPulse 3.2s ease-in-out infinite;
 }
 .binder-card.rarity-UR {
   border-color: transparent;
   background:
     linear-gradient(#fdf8eb, #fdf8eb) padding-box,
-    linear-gradient(120deg, #ff7eb3, #ffd36e, #8ef0c8, #7ec8ff, #c79bff, #ff7eb3) border-box;
+    linear-gradient(120deg, #fff1a8, #ffc93c, #ff85b3, #ffd36e, #8ef0c8, #ffc93c) border-box;
   background-size: auto, 300% 300%;
-  animation: ur-border 6s linear infinite;
+  box-shadow:
+    0 0 14px 3px rgba(255, 212, 77, 0.65),
+    0 0 26px 6px rgba(255, 154, 26, 0.36),
+    var(--shadow-hard);
+  animation: ur-border 6s linear infinite, miniGoldPulse 2.8s ease-in-out infinite;
+}
+@keyframes miniGoldPulse {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(255, 201, 60, 0.35)); }
+  50% { filter: drop-shadow(0 0 10px rgba(255, 196, 48, 0.72)); }
 }
 @keyframes ur-border {
   to { background-position: 0 0, 300% 0; }
@@ -2806,8 +2944,20 @@ button.card-score { cursor: pointer; line-height: inherit; }
   60%, 100% { background-position: -130% 0; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .binder-card.rarity-SSR,
   .binder-card.rarity-UR,
-  .binder-card .pixel-portrait-frame::after { animation: none; }
+  .binder-card .pixel-portrait-frame::after,
+  .multi-card.rarity-SSR,
+  .multi-card.rarity-UR,
+  .card-stage.SSR .aura,
+  .card-stage.UR .aura,
+  .card-stage.phase-flip.SSR .aura,
+  .card-stage.phase-flip.UR .aura,
+  .card-gold-rim,
+  .card.SSR .card-inner,
+  .card.SSR .card-back-face,
+  .card.UR .card-inner,
+  .card.UR .card-back-face { animation: none; }
 }
 .binder-card-footer {
   padding: 6px 8px 7px 9px;
@@ -2941,8 +3091,23 @@ button.card-score { cursor: pointer; line-height: inherit; }
 
 .multi-card.rarity-R { border-color: rgba(27, 124, 133, 0.45); }
 .multi-card.rarity-SR { border-color: rgba(126, 76, 201, 0.6); box-shadow: 0 6px 18px rgba(126, 76, 201, 0.16); }
-.multi-card.rarity-SSR { border-color: #d99b26; box-shadow: 0 6px 20px rgba(217, 155, 38, 0.28); }
-.multi-card.rarity-UR { border-color: #d63e76; box-shadow: 0 6px 22px rgba(214, 62, 118, 0.32); }
+.multi-card.rarity-SSR {
+  border-color: #eab308;
+  box-shadow:
+    0 0 0 1px rgba(255, 240, 178, 0.8),
+    0 0 16px 2px rgba(255, 201, 60, 0.62),
+    0 6px 24px rgba(255, 148, 0, 0.36);
+  animation: multiCardPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) both, miniGoldPulse 3s 0.4s ease-in-out infinite;
+}
+.multi-card.rarity-UR {
+  border-color: #ffc93c;
+  box-shadow:
+    0 0 0 1.5px rgba(255, 245, 198, 0.92),
+    0 0 20px 3px rgba(255, 212, 77, 0.78),
+    0 6px 26px rgba(255, 154, 26, 0.46),
+    0 0 28px rgba(255, 130, 178, 0.32);
+  animation: multiCardPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) both, miniGoldPulse 2.6s 0.4s ease-in-out infinite;
+}
 
 .multi-card-thumb,
 .binder-thumb-wrap {
