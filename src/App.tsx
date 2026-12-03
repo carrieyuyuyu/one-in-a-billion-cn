@@ -36,6 +36,7 @@ import {
   tierIndex,
   xpForLevel
 } from './engine/generator';
+import { isBlockedNamesake } from './data/blockedNames';
 import {
   loadNamesakePref,
   loadSave,
@@ -650,7 +651,7 @@ export function App() {
   const confirmNameDialog = () => {
     if (!nameDialog) return;
     const name = nameDialog.name.trim().slice(0, 20);
-    if (!name) return;
+    if (!name || isBlockedNamesake(name)) return;
     soundEngine.playClick();
     // 换了名字或性别，之前预抽的同名卡作废
     if (name !== namesakeName || nameDialog.gender !== namesakeGender) {

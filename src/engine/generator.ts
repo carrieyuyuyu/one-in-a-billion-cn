@@ -2,6 +2,7 @@
  * 游戏层：稀有度、等级概率、按卡包抽卡、把宇宙快照组装成卡片。
  * 人物本身由 ./universe 决定，这里不再“先定稀有度再凑属性”。
  */
+import { isBlockedNamesake } from '../data/blockedNames';
 import { REGION_MAP } from '../data/regions';
 import { TALENTS } from '../data/talents';
 import {
@@ -201,7 +202,7 @@ export function drawNamesakeCard(name: string, gender: '男' | '女' | null, own
 
 /** 卡面上的同名覆盖：人物原名留在快照里，展示时换成玩家当时输入的名字 */
 export const withNamesake = (card: PersonCard, namesake?: string): PersonCard =>
-  namesake ? { ...card, name: namesake, nameKind: undefined, namesake } : card;
+  namesake && !isBlockedNamesake(namesake) ? { ...card, name: namesake, nameKind: undefined, namesake } : card;
 
 /** 存进图鉴时，快照与人名记忆保存人物原名，同名只记在 meta.namesake 上 */
 export function collectedCardMetaOf(card: PersonCard, meta: CardMeta): CardMeta {

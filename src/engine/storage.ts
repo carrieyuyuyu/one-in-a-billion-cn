@@ -6,6 +6,7 @@ import { CAREER_MODEL_VERSION } from '../data/occupationModel';
 import { HAPPINESS_MODEL_VERSION } from './happiness';
 import { mulberry32, pickOne, randomSeed } from './rng';
 import { identityOf, isFamousId, legacyNameForPerson, parseKey } from './universe';
+import { isBlockedNamesake } from '../data/blockedNames';
 import { NAME_MODEL_VERSION, rememberedPersonName, rememberPersonName, validPersonName } from '../data/names';
 import type { PersonName } from '../data/names';
 
@@ -34,7 +35,7 @@ export function loadNamesakePref(): NamesakePref {
     const raw = JSON.parse(kvGet(NAMESAKE_KEY) ?? 'null');
     const name = typeof raw?.name === 'string' ? raw.name.trim().slice(0, 20) : '';
     const gender = raw?.gender === '男' || raw?.gender === '女' ? raw.gender : null;
-    return { name: name || null, gender };
+    return { name: name && !isBlockedNamesake(name) ? name : null, gender };
   } catch {
     return { name: null, gender: null };
   }
@@ -157,7 +158,8 @@ export function loadSave(): SaveState {
           && Number.isFinite(m.rating.score) && m.rating.score >= 0
           && Number.isSafeInteger(m.rating.rankNumber) && m.rating.rankNumber >= 1 && m.rating.rankNumber <= 10_000_000_000
           ? m.rating : undefined;
-        const namesake = typeof m.namesake === 'string' && m.namesake.trim() ? m.namesake.trim().slice(0, 20) : undefined;
+        const namesakeRaw = typeof m.namesake === 'string' ? m.namesake.trim().slice(0, 20) : '';
+        const namesake = namesakeRaw && !isBlockedNamesake(namesakeRaw) ? namesakeRaw : undefined;
         cardMeta[k] = { packId: m.packId, drawnAt: Number(m.drawnAt) || 0, gifted: m.gifted === true || undefined, namesake, rating, snapshot: validatedCardSnapshot(m.snapshot, k) };
       }
     }
