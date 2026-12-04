@@ -4403,3 +4403,58 @@ button.card-score { cursor: pointer; line-height: inherit; }
   min-width: 44px;
   text-align: center;
 }
+
+
+/* 说明手册：概率公示表 */
+.guide-odds-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 8px 0 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(29, 25, 23, 0.22);
+  background: rgba(255, 253, 246, 0.78);
+}
+
+.guide-odds-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.guide-odds-table th,
+.guide-odds-table td {
+  padding: 6px 5px;
+  text-align: right;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(29, 25, 23, 0.1);
+}
+
+.guide-odds-table th:first-child,
+.guide-odds-table td:first-child {
+  text-align: left;
+  padding-left: 8px;
+  font-family: inherit;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.guide-odds-table th:last-child,
+.guide-odds-table td:last-child {
+  padding-right: 8px;
+}
+
+.guide-odds-table thead th {
+  font-weight: 900;
+  background: rgba(29, 25, 23, 0.04);
+  border-bottom: 1.5px solid rgba(29, 25, 23, 0.2);
+}
+
+.guide-odds-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.guide-odds-table tbody tr.current {
+  background: rgba(245, 185, 59, 0.2);
+}

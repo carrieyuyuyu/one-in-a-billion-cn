@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BookOpen, History, SlidersHorizontal, X } from 'lucide-react';
 import { soundEngine } from '../engine/audio';
-import { RARITY_META, RARITY_ORDER } from '../engine/generator';
+import { RARITY_META, RARITY_ORDER, getRarityOdds } from '../engine/generator';
+import { PackId, Rarity } from '../types/game';
 
 type GuideTab = 'numbers' | 'updates';
 const GUIDE_TABS: Array<{ id: GuideTab; label: string }> = [
@@ -10,11 +11,48 @@ const GUIDE_TABS: Array<{ id: GuideTab; label: string }> = [
   { id: 'updates', label: '更新说明' }
 ];
 
-export function GameGuide() {
+function formatPct(value: number): string {
+  if (value <= 0) return '0%';
+  if (value >= 10) return `${value.toFixed(1)}%`;
+  if (value >= 0.1) return `${value.toFixed(2)}%`;
+  return `${value.toFixed(3)}%`;
+}
+
+const FIXED_ODDS_PACKS: Array<{ id: PackId; name: string }> = [
+  { id: 'rare', name: '稀有包' },
+  { id: 'famous', name: '名人包' },
+  { id: 'gold', name: '黄金包' },
+  { id: 'namesake', name: '同名包' }
+];
+
+interface GameGuideProps {
+  level?: number;
+}
+
+export function GameGuide({ level = 1 }: GameGuideProps) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<GuideTab>('numbers');
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+
+  const scaledRows = useMemo(() => {
+    const lv = Math.max(1, Math.floor(level));
+    const milestones = Array.from(new Set([1, lv, 50, 100])).sort((a, b) => a - b);
+    return milestones.map((m) => ({
+      level: m,
+      isCurrent: m === lv,
+      odds: getRarityOdds(m, 'standard')
+    }));
+  }, [level]);
+
+  const fixedRows = useMemo(
+    () =>
+      FIXED_ODDS_PACKS.map((pack) => ({
+        ...pack,
+        odds: getRarityOdds(1, pack.id)
+      })),
+    []
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -170,6 +208,66 @@ export function GameGuide() {
                 </dl>
                 <p>集市每 15 分钟补充一次卡包，记得回来领取。已经收集到的卡片，数值和排名不会因为玩家升级而改变。</p>
                 <p className="guide-hint">想看当前卡包的具体概率，可以点等级旁的「ⓘ」。</p>
+              </section>
+
+              <section className="guide-section" aria-labelledby="guide-odds-title">
+                <h3 id="guide-odds-title">概率公示</h3>
+
+                <h4>基础包 / 远古包（随等级提升）</h4>
+                <div className="guide-odds-wrap">
+                  <table className="guide-odds-table">
+                    <thead>
+                      <tr>
+                        <th>等级</th>
+                        {RARITY_ORDER.map((r: Rarity) => (
+                          <th key={r} style={{ color: RARITY_META[r].color }}>{r}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {scaledRows.map((row) => (
+                        <tr key={row.level} className={row.isCurrent ? 'current' : undefined}>
+                          <td>{row.isCurrent ? `${row.level} 级（当前）` : `${row.level} 级`}</td>
+                          {RARITY_ORDER.map((r) => (
+                            <td key={r}>{formatPct(row.odds[r])}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p>100 级以后，SR / SSR / UR 概率仍会随等级继续平滑逼近 10% / 1% / 0.1%。</p>
+
+                <h4>固定概率卡包</h4>
+                <div className="guide-odds-wrap">
+                  <table className="guide-odds-table">
+                    <thead>
+                      <tr>
+                        <th>卡包</th>
+                        {RARITY_ORDER.map((r: Rarity) => (
+                          <th key={r} style={{ color: RARITY_META[r].color }}>{r}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {fixedRows.map((row) => (
+                        <tr key={row.id}>
+                          <td>{row.name}</td>
+                          {RARITY_ORDER.map((r) => (
+                            <td key={r}>{formatPct(row.odds[r])}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p>同名包若输入的名字恰好与历史名人同名，有 1.6% 的概率直接遇见该名人本人。</p>
+
+                <h4>异彩闪卡概率</h4>
+                <ul className="guide-rule-list">
+                  <li>UR 卡必为异彩闪卡（100%）。</li>
+                  <li>SSR 卡约 20%，SR 卡约 5.9%，R 卡与 N 卡约 2.1%。</li>
+                </ul>
               </section>
 
               <section className="guide-section" aria-labelledby="guide-famous-title">

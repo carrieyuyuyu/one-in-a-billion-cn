@@ -687,7 +687,7 @@ export function App() {
               >
                 {save.muted ? <VolumeX size={13} /> : <Volume2 size={13} />}
               </button>
-              {tab === 'home' && <GameGuide />}
+              {tab === 'home' && <GameGuide level={save.level} />}
             </div>
             <span className="quiet-draw-count">
               已开启 <strong>{save.draws}</strong> 包
