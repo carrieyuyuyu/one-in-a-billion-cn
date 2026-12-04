@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { formatRank } from '../engine/generator';
 import { exceededPercent } from '../engine/universe';
 import { AttributeKey, Attributes, HappinessState, Rarity } from '../types/game';
@@ -43,6 +43,9 @@ const FULL = 0.74;
 
 export const RadarChart: React.FC<RadarChartProps> = ({ attributes, ranks, tiers, rarity, happiness }) => {
   const [selectedKey, setSelectedKey] = useState<AttributeKey | null>(null);
+  useEffect(() => {
+    setSelectedKey(null);
+  }, [attributes]);
   const style = RADAR_STYLE[rarity] ?? RADAR_STYLE.R;
   // 统一标尺：100 分外框固定在 FULL 半径处，超出 100 分向外刺破外框至 178
   const reach = (score: number) =>
@@ -88,6 +91,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({ attributes, ranks, tiers
           const [dx, dy] = polar(a.angle, reach(val));
           const [lx, ly] = polar(a.angle, 1.3);
           const isPeak = tier !== 'N';
+          const isOver100 = val > 100;
           const isSelected = selectedKey === a.key;
 
           return (
@@ -97,19 +101,38 @@ export const RadarChart: React.FC<RadarChartProps> = ({ attributes, ranks, tiers
               onClick={() => setSelectedKey((prev) => (prev === a.key ? null : a.key))}
               style={{ cursor: 'pointer' }}
             >
-              <circle
-                cx={dx}
-                cy={dy}
-                r={isPeak || isSelected ? 3.8 : 2.6}
-                fill={isPeak || isSelected ? style.dot : style.stroke}
-                stroke="#ffffff"
-                strokeWidth="1.2"
-              />
+              {isOver100 && (
+                <>
+                  <circle
+                    cx={dx}
+                    cy={dy}
+                    r={6.4}
+                    className="radar-over-halo"
+                    fill="rgba(242, 165, 48, 0.34)"
+                  />
+                  <polygon
+                    points={`${dx},${dy - 4.4} ${dx + 3.8},${dy} ${dx},${dy + 4.4} ${dx - 3.8},${dy}`}
+                    fill="#f5b93b"
+                    stroke="#1d1917"
+                    strokeWidth="1"
+                  />
+                </>
+              )}
+              {!isOver100 && (
+                <circle
+                  cx={dx}
+                  cy={dy}
+                  r={isPeak || isSelected ? 3.8 : 2.6}
+                  fill={isPeak || isSelected ? style.dot : style.stroke}
+                  stroke="#ffffff"
+                  strokeWidth="1.2"
+                />
+              )}
               <text
                 x={lx}
                 y={ly + 3.5}
                 textAnchor="middle"
-                className={`radar-label ${isPeak ? 'peak' : ''} ${isSelected ? 'selected' : ''}`}
+                className={`radar-label ${isPeak ? 'peak' : ''} ${isOver100 ? 'over100' : ''} ${isSelected ? 'selected' : ''}`}
               >
                 {a.label} {val}
               </text>

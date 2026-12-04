@@ -11,6 +11,7 @@ import {
   X
 } from 'lucide-react';
 import { BinderView } from './components/BinderView';
+import { GameGuide } from './components/GameGuide';
 import { Ceremony, CeremonyEvent, REVEAL_DONE, REVEAL_PRESENT } from './components/Ceremony';
 import { InkCanvas } from './components/InkCanvas';
 import { ChestRewardSummary, LevelBar } from './components/LevelBar';
@@ -686,6 +687,7 @@ export function App() {
               >
                 {save.muted ? <VolumeX size={13} /> : <Volume2 size={13} />}
               </button>
+              {tab === 'home' && <GameGuide />}
             </div>
             <span className="quiet-draw-count">
               已开启 <strong>{save.draws}</strong> 包

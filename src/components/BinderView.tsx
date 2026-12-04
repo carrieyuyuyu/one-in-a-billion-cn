@@ -1,6 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, ChevronLeft, ChevronRight, Flame, Heart, MapPin, X } from 'lucide-react';
+import { ERAS } from '../data/eras';
 import { REGIONS } from '../data/regions';
+import { getCardHighlight, getShortEraOcc } from '../engine/cardFlavor';
 import { formatMonthsAge, RARITY_ORDER } from '../engine/generator';
 import { AttributeKey, PersonCard, Rarity, RegionId } from '../types/game';
 import { PersonCardView } from './PersonCardView';
@@ -65,6 +67,25 @@ export const BinderView: React.FC<BinderViewProps> = ({
 
   const favSet = useMemo(() => new Set(favorites), [favorites]);
 
+  const collectionStats = useMemo(() => {
+    const eraSet = new Set<string>();
+    const famousSet = new Set<string>();
+    let fullBioCount = 0;
+    for (const c of cards) {
+      eraSet.add(c.eraId);
+      if (c.isFamous && c.famousId) famousSet.add(c.famousId);
+    }
+    for (const fid of famousSet) {
+      if ((famousStageCounts[fid] ?? 1) >= 3) fullBioCount += 1;
+    }
+    return {
+      eraCount: eraSet.size,
+      totalEras: ERAS.length,
+      famousCount: famousSet.size,
+      fullBioCount
+    };
+  }, [cards, famousStageCounts]);
+
   const filtered = useMemo(() => {
     return cards.filter((c) => {
       if (subTab === 'fav' && !favSet.has(c.id)) return false;
@@ -80,6 +101,28 @@ export const BinderView: React.FC<BinderViewProps> = ({
     return [...filtered].sort((a, b) => direction * (sortValue(a, sortKey) - sortValue(b, sortKey)));
   }, [filtered, sortKey, sortAscending]);
   const sortLabel = SORT_OPTIONS.find((option) => option.key === sortKey)!.label;
+
+  const inspectIndex = useMemo(
+    () => (inspectCard ? sorted.findIndex((c) => c.id === inspectCard.id) : -1),
+    [inspectCard, sorted]
+  );
+
+  useEffect(() => {
+    if (!inspectCard) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setInspectCard(null);
+      } else if (e.key === 'ArrowLeft' && inspectIndex > 0) {
+        e.preventDefault();
+        setInspectCard(sorted[inspectIndex - 1]);
+      } else if (e.key === 'ArrowRight' && inspectIndex >= 0 && inspectIndex < sorted.length - 1) {
+        e.preventDefault();
+        setInspectCard(sorted[inspectIndex + 1]);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [inspectCard, inspectIndex, sorted, setInspectCard]);
 
   // 可用于熔炼的非收藏卡统计（通用熔炼最高合成 SR）
   const fusableByRarity = useMemo(() => {
@@ -189,7 +232,27 @@ export const BinderView: React.FC<BinderViewProps> = ({
           </button>
         </div>
 
-        {/* 家乡选择器（点亮老乡卡） */}
+        {subTab !== 'fuse' && cards.length > 0 && (
+          <div className="binder-overview-strip">
+            <span>
+              已跨越 <strong>{collectionStats.eraCount}/{collectionStats.totalEras}</strong> 时代
+            </span>
+            <span className="binder-overview-sep">·</span>
+            <span>
+              历史名人 <strong>{collectionStats.famousCount}</strong> 位
+            </span>
+            {collectionStats.fullBioCount > 0 && (
+              <>
+                <span className="binder-overview-sep">·</span>
+                <span>
+                  满阶全传 <strong>{collectionStats.fullBioCount}</strong> 位
+                </span>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* 家乡选择器（点亮老乡卡） + 快捷筛选 */}
         <div className="hometown-bar">
           <label className="hometown-select-wrap">
             <MapPin size={12} />
@@ -397,10 +460,11 @@ export const BinderView: React.FC<BinderViewProps> = ({
           {pageItems.map((card) => {
             const isFav = favSet.has(card.id);
             const cleanName = card.name.replace(/（[^）]*）/g, '').trim();
-            const cleanPlace = card.birthplace.replace(/（[^）]*）/g, '').trim();
             const ageShort = card.ageText || `${card.lifespan}岁`;
             const isHometown = Boolean(homeRegion && card.regionId === homeRegion);
             const stageUnlocked = card.famousId ? famousStageCounts[card.famousId] ?? 1 : 0;
+            const highlight = getCardHighlight(card);
+            const shortEraOcc = getShortEraOcc(card);
 
             return (
               <div
@@ -419,18 +483,25 @@ export const BinderView: React.FC<BinderViewProps> = ({
                 <div className="binder-thumb-wrap">
                   <PixelPortrait card={card} animated={false} compact />
                   {isHometown && <span className="hometown-mini-badge">老乡</span>}
-                  {card.isFamous && (
+                  {card.isFamous ? (
                     <span className={`stage-mini-badge ${stageUnlocked >= 3 ? 'done' : ''}`}>
                       传记 {stageUnlocked}/3
                     </span>
+                  ) : highlight ? (
+                    <span className={`highlight-mini-badge tone-${highlight.tone}`}>
+                      {highlight.label}
+                    </span>
+                  ) : null}
+                  {card.isFoil && !isHometown && (
+                    <span className="foil-mini-badge">异彩</span>
                   )}
                 </div>
 
                 <div className="binder-card-footer">
                   <div className="binder-card-meta">
                     <div className="binder-card-name">{cleanName}</div>
-                    <div className="binder-card-sub">
-                      {cleanPlace} · {ageShort}
+                    <div className="binder-card-sub" title={`${shortEraOcc} · ${ageShort}`}>
+                      {shortEraOcc} · {ageShort}
                     </div>
                     <div className="binder-card-sort-value">
                       <span>{sortLabel}</span>
@@ -484,13 +555,13 @@ export const BinderView: React.FC<BinderViewProps> = ({
       )}
 
       {inspectCard && (
-        <div className="modal-backdrop">
+        <div className="modal-backdrop" onClick={() => setInspectCard(null)}>
           <div
             style={{ width: '100%', maxWidth: 390, position: 'relative' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <div className="fg-row" style={{ display: 'flex', gap: 8, ['--g' as string]: '8px' }}>
+            <div className="binder-inspect-bar">
+              <div className="fg-row" style={{ display: 'flex', gap: 6, ['--g' as string]: '6px' }}>
                 <button
                   type="button"
                   className="icon-pill"
@@ -501,6 +572,31 @@ export const BinderView: React.FC<BinderViewProps> = ({
                   {favSet.has(inspectCard.id) ? '已收藏' : '收藏'}
                 </button>
               </div>
+              {inspectIndex >= 0 && sorted.length > 1 && (
+                <div className="binder-inspect-nav">
+                  <button
+                    type="button"
+                    className="icon-pill binder-nav-arrow"
+                    disabled={inspectIndex <= 0}
+                    onClick={() => setInspectCard(sorted[inspectIndex - 1])}
+                    aria-label="上一张卡片"
+                  >
+                    <ChevronLeft size={14} />
+                  </button>
+                  <span className="binder-inspect-counter">
+                    {inspectIndex + 1} / {sorted.length}
+                  </span>
+                  <button
+                    type="button"
+                    className="icon-pill binder-nav-arrow"
+                    disabled={inspectIndex >= sorted.length - 1}
+                    onClick={() => setInspectCard(sorted[inspectIndex + 1])}
+                    aria-label="下一张卡片"
+                  >
+                    <ChevronRight size={14} />
+                  </button>
+                </div>
+              )}
               <button
                 type="button"
                 className="icon-pill"

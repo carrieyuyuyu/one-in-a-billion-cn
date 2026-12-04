@@ -215,6 +215,18 @@ export function createPackRenderer(canvas: HTMLCanvasElement): PackRenderer | nu
     }
   }
   const count = verts.length / 3;
+  // The flap pass draws only the top strip rows. Bending the whole pack and
+  // relying on fragment discard showed a giant curled pack on some mobile GPUs.
+  const stripRows = Math.ceil(0.15 * NV); // jagged tear line peaks near v = 0.132
+  for (const side of [1, -1]) {
+    for (let j = 0; j < stripRows; j++) {
+      for (let i = 0; i < NU; i++) {
+        const u0 = i / NU, u1 = (i + 1) / NU, v0 = j / NV, v1 = (j + 1) / NV;
+        verts.push(u0, v0, side, u1, v0, side, u1, v1, side, u0, v0, side, u1, v1, side, u0, v1, side);
+      }
+    }
+  }
+  const stripCount = verts.length / 3 - count;
   const buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
@@ -293,7 +305,7 @@ export function createPackRenderer(canvas: HTMLCanvasElement): PackRenderer | nu
         gl.uniform1f(u.uPass, 1);
         gl.uniform1f(u.uFly, p.fly ?? 0);
         gl.uniform1f(u.uKappa, 0.72 + tear * 1.15);
-        gl.drawArrays(gl.TRIANGLES, 0, count);
+        gl.drawArrays(gl.TRIANGLES, count, stripCount);
       }
     },
     dispose() {
