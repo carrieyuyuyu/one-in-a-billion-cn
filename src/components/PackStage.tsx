@@ -58,7 +58,11 @@ export const PackStage: React.FC<PackStageProps> = ({
   const [burstAt, setBurstAt] = useState(0);
   const packRef = useRef<HTMLDivElement | null>(null);
   const tearRef = useRef(0);
-  tearRef.current = tear;
+  const openingRef = useRef(false);
+  const updateTear = (value: number) => {
+    tearRef.current = value;
+    setTear(value);
+  };
 
   const startTear = (count = 1): Rarity | null => {
     const tier = onTearStart(count);
@@ -72,6 +76,8 @@ export const PackStage: React.FC<PackStageProps> = ({
     startY: number;
     width: number;
     moved: boolean;
+    startTear: number;
+    tearStarted: boolean;
     lastTear: number;
   } | null>(null);
   const animRef = useRef<number>(0);
@@ -82,7 +88,7 @@ export const PackStage: React.FC<PackStageProps> = ({
   }, []);
 
   const runFinishAnimation = (from: number, count = 1) => {
-    if (isOpening) return;
+    if (openingRef.current) return;
     if (selectedPack !== 'standard' && qty < count) {
       onNotify?.(`目前卡包数量不够（当前仅剩 ${qty} 包）`);
       return;
@@ -92,6 +98,10 @@ export const PackStage: React.FC<PackStageProps> = ({
       return;
     }
 
+    // A rebound and a finish must never write to the same progress together.
+    cancelAnimationFrame(animRef.current);
+    dragRef.current = null;
+    openingRef.current = true;
     setIsOpening(true);
     setHasInteracted(true);
     const tier = startTear(count);
@@ -108,12 +118,12 @@ export const PackStage: React.FC<PackStageProps> = ({
       if (dt < tearDuration) {
         const p = dt / tearDuration;
         const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-        setTear(from + (1 - from) * eased);
+        updateTear(from + (1 - from) * eased);
         animRef.current = requestAnimationFrame(step);
         return;
       }
 
-      setTear(1);
+      updateTear(1);
       if (!burst) {
         burst = now;
         setBurstAt(now);
@@ -133,12 +143,13 @@ export const PackStage: React.FC<PackStageProps> = ({
         : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
       if (count > 1) onOpenMultiPack(count, origin);
       else onOpenPack(origin);
-      setTear(0);
+      updateTear(0);
       setFly(0);
       setAlpha(1);
       setBurstAt(0);
       setGlowTier(null);
       setIsOpening(false);
+      openingRef.current = false;
       setGripped(false);
     };
 
@@ -160,7 +171,7 @@ export const PackStage: React.FC<PackStageProps> = ({
     const t0 = performance.now();
     const step = (now: number) => {
       const p = Math.min(1, (now - t0) / 260);
-      setTear(from * (1 - (1 - Math.pow(1 - p, 3))));
+      updateTear(from * Math.pow(1 - p, 3));
       if (p < 1) animRef.current = requestAnimationFrame(step);
     };
     cancelAnimationFrame(animRef.current);
@@ -168,7 +179,7 @@ export const PackStage: React.FC<PackStageProps> = ({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (isOpening) return;
+    if (openingRef.current || dragRef.current || !e.isPrimary || e.button !== 0) return;
     if (selectedPack !== 'standard' && qty < pullCount) {
       soundEngine.playClick();
       onNotify?.(`目前卡包数量不够（当前仅剩 ${qty} 包）`);
@@ -179,7 +190,8 @@ export const PackStage: React.FC<PackStageProps> = ({
       onRequestName?.();
       return;
     }
-    e.currentTarget.setPointerCapture(e.pointerId);
+    cancelAnimationFrame(animRef.current);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     const rect = e.currentTarget.getBoundingClientRect();
     setGripped(true);
     setHasInteracted(true);
@@ -189,7 +201,9 @@ export const PackStage: React.FC<PackStageProps> = ({
       startY: e.clientY,
       width: Math.max(rect.width, 140),
       moved: false,
-      lastTear: 0
+      startTear: tearRef.current,
+      tearStarted: false,
+      lastTear: tearRef.current
     };
   };
 
@@ -204,20 +218,22 @@ export const PackStage: React.FC<PackStageProps> = ({
       }
       return;
     }
+    if (dragRef.current.pointerId !== e.pointerId) return;
 
     const dx = e.clientX - dragRef.current.startX;
     const dy = e.clientY - dragRef.current.startY;
     if (!dragRef.current.moved && Math.hypot(dx, dy) > 8) {
       dragRef.current.moved = true;
-      if (dx > 0) {
-        const tier = startTear(pullCount);
-        soundEngine.playTear(tier ?? undefined);
-      }
     }
 
-    const progress = Math.max(0, Math.min(1, dx / (dragRef.current.width * 0.78)));
+    const progress = Math.max(0, Math.min(1, dragRef.current.startTear + dx / (dragRef.current.width * 0.78)));
+    if (dragRef.current.moved && progress > 0 && !dragRef.current.tearStarted) {
+      dragRef.current.tearStarted = true;
+      const tier = startTear(pullCount);
+      soundEngine.playTear(tier ?? undefined);
+    }
     dragRef.current.lastTear = progress;
-    setTear(progress);
+    updateTear(progress);
     setRot({
       x: Math.max(-0.22, Math.min(0.22, -dy * 0.002)),
       y: Math.max(-0.26, Math.min(0.26, -0.06 + progress * 0.18))
@@ -229,16 +245,24 @@ export const PackStage: React.FC<PackStageProps> = ({
     }
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = dragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
     dragRef.current = null;
-    if (!d) return;
 
     if (!d.moved || d.lastTear >= 0.55) {
       runFinishAnimation(d.lastTear, pullCount);
       return;
     }
 
+    setGripped(false);
+    springBack();
+    setRot({ x: 0.04, y: -0.06 });
+  };
+
+  const handlePointerCancel = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragRef.current?.pointerId !== e.pointerId) return;
+    dragRef.current = null;
     setGripped(false);
     springBack();
     setRot({ x: 0.04, y: -0.06 });
@@ -308,7 +332,8 @@ export const PackStage: React.FC<PackStageProps> = ({
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
+            onPointerCancel={handlePointerCancel}
+            onLostPointerCapture={handlePointerCancel}
             onPointerLeave={handlePointerLeave}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -381,6 +406,7 @@ export const PackStage: React.FC<PackStageProps> = ({
                 key={item.id}
                 type="button"
                 className="pack-switcher-item"
+                disabled={gripped || isOpening}
                 onClick={() => onSelectPack(item.id)}
                 title={item.name}
               >

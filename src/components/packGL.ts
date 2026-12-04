@@ -172,16 +172,23 @@ loadPackArtFonts().then(() => {
 export const packFontsReady = () => fontsReady;
 
 export function createPackRenderer(canvas: HTMLCanvasElement): PackRenderer | null {
-  const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+  let gl: WebGLRenderingContext | null;
+  try {
+    gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+  } catch {
+    return null;
+  }
   if (!gl) return null;
+  const shaders: WebGLShader[] = [];
   const compile = (type: number, code: string) => {
     const sh = gl.createShader(type)!;
+    shaders.push(sh);
     gl.shaderSource(sh, code);
     gl.compileShader(sh);
     if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh) || 'shader error');
     return sh;
   };
-  let prog: WebGLProgram;
+  let prog: WebGLProgram | null = null;
   try {
     prog = gl.createProgram()!;
     gl.attachShader(prog, compile(gl.VERTEX_SHADER, PACK_VS));
@@ -190,7 +197,10 @@ export function createPackRenderer(canvas: HTMLCanvasElement): PackRenderer | nu
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || 'link error');
   } catch {
+    if (prog) gl.deleteProgram(prog);
     return null;
+  } finally {
+    shaders.forEach((shader) => gl.deleteShader(shader));
   }
   gl.useProgram(prog);
   const NU = 44;
@@ -289,6 +299,11 @@ export function createPackRenderer(canvas: HTMLCanvasElement): PackRenderer | nu
     dispose() {
       handle.clearTextures();
       renderers.delete(handle);
+      gl.deleteBuffer(buf);
+      gl.deleteProgram(prog);
+      // Repeated returns to the stage must not exhaust mobile context slots.
+      // Keep a connected canvas usable during React StrictMode's effect replay.
+      if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
     }
   };
 }

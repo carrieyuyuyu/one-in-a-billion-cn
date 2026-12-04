@@ -518,7 +518,6 @@ export function App() {
   const handleToggleMute = () => {
     const muted = !save.muted;
     soundEngine.muted = muted;
-    if (!muted && import.meta.env.MODE === 'xhs') soundEngine.unlockFromGesture();
     setSave((prev) => ({ ...prev, muted }));
   };
 

@@ -6,11 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview",
-    "build:xhs": "tsc -b && vite build --mode xhs",
-    "check:xhs": "node --test scripts/xhs-css-compat.test.mjs scripts/xhs-runtime.test.mjs && node scripts/check-xhs.mjs",
-    "check:xhs:browser": "node scripts/check-xhs-browser.mjs",
-    "package:xhs": "npm run build:xhs && npm run check:xhs && node scripts/package-xhs.mjs"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

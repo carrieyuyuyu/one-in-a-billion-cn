@@ -10,8 +10,8 @@ const root = document.getElementById('root')!;
 
 hydrateKv(SAVE_STORAGE_KEYS)
   .catch(() => undefined)
-  .then(() => {
-    resetLegacyStorageOnce();
+  .then(async () => {
+    await resetLegacyStorageOnce();
     ReactDOM.createRoot(root).render(
       <React.StrictMode>
         <App />

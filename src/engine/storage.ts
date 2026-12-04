@@ -1,5 +1,5 @@
 import { PACK_MAP } from '../data/packs';
-import { kvGet, kvRemove, kvSet } from './kv';
+import { kvFlush, kvGet, kvRemove, kvSet } from './kv';
 import { CardMeta, MarketOffer, PackId, SaveState } from '../types/game';
 import { RARITY_ORDER, collectedCardMeta, loadCard, packCardSnapshot, validatedCardSnapshot, xpForLevel } from './generator';
 import { CAREER_MODEL_VERSION } from '../data/occupationModel';
@@ -44,7 +44,6 @@ export function saveNamesakePref(pref: NamesakePref): void {
   kvSet(NAMESAKE_KEY, JSON.stringify(pref));
 }
 const MARKET_DURATION_MS = 15 * 60 * 1000;
-let resetting = false;
 
 export const INITIAL_INVENTORY: Record<PackId, number> = {
   standard: 999,
@@ -242,7 +241,6 @@ export function loadSave(): SaveState {
 }
 
 export function saveGame(state: SaveState): void {
-  if (resetting) return;
   try {
     kvSet(STORAGE_KEY, JSON.stringify(state, (key, value) => key === 'snapshot' && value ? packCardSnapshot(value) : value));
   } catch {
@@ -274,8 +272,8 @@ export function rollChestReward(rng: () => number): { packId: PackId; count: num
   return pickOne(options, rng);
 }
 
-/** 一次性清理旧版存档，若当前页面已挂载（HMR 场景）则刷新以立即归零状态。须在 hydrateKv 之后调用。 */
-export function resetLegacyStorageOnce(): void {
+/** 首次挂载前清理旧版存档并立即落盘。须在 hydrateKv 之后 await 完成。 */
+export async function resetLegacyStorageOnce(): Promise<void> {
   if (typeof window === 'undefined') return;
   try {
     const hasCurrent = kvGet(STORAGE_KEY) !== null;
@@ -283,10 +281,9 @@ export function resetLegacyStorageOnce(): void {
     if (hasCurrent || !hasOld) return;
     for (const k of OLD_STORAGE_KEYS) kvRemove(k);
     saveGame(createInitialSave());
-    if (document.getElementById('root')?.childElementCount) {
-      resetting = true;
-      window.location.reload();
-    }
+    // The container has static startup content in #root before React mounts.
+    // Initialization does not require a reload; finish its writes before mounting.
+    await kvFlush();
   } catch {
     // 隐私模式等场景忽略
   }

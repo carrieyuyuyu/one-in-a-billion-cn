@@ -16,6 +16,9 @@ _backup/
 /scripts/xhs-*.js
 /src/main-xhs.tsx
 /src/polyfills.ts
+/src/xhsInsets.ts
 /src/styles/compat.css
 /doc/XHS-BUILD.md
 /.claude/skills/minitool-zip-builder/
+/vite.config.xhs.ts
+/src/engine/*.xhs.ts

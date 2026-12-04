@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PackDef, Rarity } from '../types/game';
 import { RARITY_GLOW_RGB, createPackRenderer } from './packGL';
+import { createPack2DRenderer } from './pack2D';
 
 interface Pack3DCanvasProps {
   pack: PackDef;
@@ -17,18 +18,23 @@ interface Pack3DCanvasProps {
 
 export const Pack3DCanvas: React.FC<Pack3DCanvasProps> = (props) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [webglReady, setWebglReady] = useState(true);
+  const [use2D, setUse2D] = useState(false);
   const stateRef = useRef(props);
   stateRef.current = props;
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const renderer = createPackRenderer(canvas);
+    const renderer = use2D ? createPack2DRenderer(canvas) : createPackRenderer(canvas);
     if (!renderer) {
-      setWebglReady(false);
+      if (!use2D) setUse2D(true);
       return;
     }
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      setUse2D(true);
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost);
     let raf = 0;
     const t0 = performance.now();
     let last = t0;
@@ -69,17 +75,11 @@ export const Pack3DCanvas: React.FC<Pack3DCanvasProps> = (props) => {
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
       renderer.dispose();
     };
-  }, []);
+  }, [use2D]);
 
-  if (!webglReady) {
-    return (
-      <div className={`pouch-fallback theme-${props.pack.theme}`}>
-        <div className="pouch-seal-emblem">{props.pack.seal}</div>
-        <div className="pouch-name">{props.pack.name}包</div>
-      </div>
-    );
-  }
-  return <canvas ref={canvasRef} className="pack3d-canvas" aria-hidden="true" />;
+  // Context types cannot be changed on one canvas; replace it for the fallback.
+  return <canvas key={use2D ? '2d' : 'webgl'} ref={canvasRef} className="pack3d-canvas" data-renderer={use2D ? '2d' : 'webgl'} aria-hidden="true" />;
 };

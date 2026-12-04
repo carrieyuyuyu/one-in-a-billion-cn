@@ -1,6 +1,7 @@
 import { Rarity } from '../types/game';
+import { loadVoiceData, prepareAudioOutput, VOICE_BUFFER_ONLY, voiceUrl, type VoiceKey } from './audioPlatform';
 
-export type VoiceKey = 'ssr' | 'ur' | 'foil';
+export type { VoiceKey };
 export type SfxName =
   | 'flip'
   | 'swell'
@@ -19,20 +20,12 @@ const VOICE_TEXT: Record<VoiceKey, string> = {
   foil: '天呐！异彩降世！'
 };
 
-const IS_XHS = import.meta.env.MODE === 'xhs';
-
-function voiceUrl(key: VoiceKey): string {
-  const base = import.meta.env.BASE_URL || '/';
-  return `${base.endsWith('/') ? base : `${base}/`}audio/voice-${key}.mp3`;
-}
-
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private sfxBus: GainNode | null = null;
   private voiceBus: GainNode | null = null;
   private reverbBus: GainNode | null = null;
   private _muted = false;
-  private resuming: Promise<void> | null = null;
   private voiceGeneration = 0;
 
   private voiceCache = new Map<VoiceKey, AudioBuffer>();
@@ -72,6 +65,7 @@ class SoundEngine {
   private ensureContext(): AudioContext | null {
     if (this._muted) return null;
     if (typeof window === 'undefined') return null;
+    prepareAudioOutput();
 
     if (!this.ctx) {
       const AudioCtx =
@@ -89,9 +83,10 @@ class SoundEngine {
 
     if (!this.ctx) return null;
 
-    if (this.ctx.state !== 'running' && this.ctx.state !== 'closed' && !this.resuming) {
-      this.resuming = this.ctx.resume().then(() => { this.resuming = null; }, (error) => {
-        this.resuming = null;
+    if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') {
+      // Retry on every call: a resume requested outside a real gesture (e.g. a touch
+      // pointerdown) can stay pending, and must not block the later touchend/click.
+      this.ctx.resume().catch((error) => {
         console.warn('AudioContext could not resume', error);
       });
     }
@@ -140,7 +135,7 @@ class SoundEngine {
   }
 
   public preloadVoices(): void {
-    if (typeof window === 'undefined' || (!IS_XHS && typeof fetch === 'undefined')) return;
+    if (typeof window === 'undefined') return;
     (['ssr', 'ur', 'foil'] as VoiceKey[]).forEach((key) => {
       void this.loadVoiceBuffer(key);
     });
@@ -158,17 +153,8 @@ class SoundEngine {
 
     const promise = (async () => {
       try {
-        let arr: ArrayBuffer;
-        if (IS_XHS) {
-          const binary = atob(__XHS_VOICE_BASE64__[key]);
-          const bytes = new Uint8Array(binary.length);
-          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-          arr = bytes.buffer;
-        } else {
-          const res = await fetch(voiceUrl(key));
-          if (!res.ok) return null;
-          arr = await res.arrayBuffer();
-        }
+        const arr = await loadVoiceData(key);
+        if (!arr) return null;
         // The callback overload works in older WebKit as well as Chrome 61.
         const decoded = await new Promise<AudioBuffer>((resolve, reject) => {
           // 新浏览器同时返回 Promise，失败时会额外 reject；吞掉它，错误已由回调处理
@@ -316,7 +302,7 @@ class SoundEngine {
     if (this._muted || typeof window === 'undefined') return;
     const ctx = this.ensureContext();
     this.stopActiveVoice();
-    if (IS_XHS) {
+    if (VOICE_BUFFER_ONLY) {
       if (!ctx) return;
       const generation = this.voiceGeneration;
       void this.loadVoiceBuffer(key).then((buffer) => {
