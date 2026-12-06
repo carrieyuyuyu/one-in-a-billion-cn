@@ -58,8 +58,8 @@ export function happinessWeights(ageMonths: number): number[] {
 }
 
 export function happinessLabel(score: number): string {
-  return score < 20 ? '当下艰难' : score < 40 ? '压力明显' : score < 60 ? '喜忧参半'
-    : score < 80 ? '总体满足' : score < 95 ? '很是满足' : '高度满足';
+  return score < 20 ? '日子艰难' : score < 40 ? '有些吃力' : score < 60 ? '喜忧参半'
+    : score < 80 ? '总体顺心' : score < 95 ? '很是舒心' : '心满意足';
 }
 
 export function evaluateHappiness(
@@ -73,9 +73,9 @@ export function evaluateHappiness(
 
 function describe(f: HappinessFactors): string {
   const parts = [
-    f.needs < 30 ? '温饱尚难保障' : f.needs < 55 ? '生计略有压力' : '衣食基本有着',
-    f.bonds < 35 ? '陪伴与支持较少' : f.bonds >= 70 ? '关系与陪伴带来安慰' : '身边有些支持',
-    f.safety < 30 ? '眼下缺少安定感' : f.purpose >= 70 ? '在意的事情有所进展' : f.comfort < 30 ? '身体不适影响心情' : '生活仍有牵挂与期待'
+    f.needs < 30 ? '温饱还没着落' : f.needs < 55 ? '生计有些紧巴' : '衣食还算宽裕',
+    f.bonds < 35 ? '身边少个伴' : f.bonds >= 70 ? '身边有亲友照应' : '身边有人搭把手',
+    f.safety < 30 ? '眼下心里不踏实' : f.purpose >= 70 ? '手头的事挺有奔头' : f.comfort < 30 ? '身子骨不太舒服' : '日子里还攒着点盼头'
   ];
   return `${parts.join('，')}。`;
 }
@@ -126,7 +126,7 @@ export function famousHappiness(id: number, age: number, def: FamousPersonDef): 
   const childJoy = 46 + 0.24 * rawJoy;
   const adultJoy = 14 + 0.78 * rawJoy;
   let target = mix(childJoy, adultJoy, smooth((years - 10) / 10));
-  let note = '根据人物档案与当时人生阶段作游戏设定，不代表真实心理测量。';
+  let note = '结合生平与这一阶段境遇推演的当下心境。';
   let previous = { ageYears: 0, happiness: 62, moodNote: note };
   for (const stage of stages) {
     if (years < stage.ageYears) {

@@ -12,7 +12,7 @@ import { ERAS } from '../data/eras';
 import { canRetireOccupation } from '../data/occupations';
 import { careerContext, chooseOccupation, familyBackgroundOf, getCareerProfile } from '../data/occupationModel';
 import { FAMOUS_PEOPLE } from '../data/famous';
-import { generateNameRecord, rememberedPersonName } from '../data/names';
+import { generateNameRecord, generateNameRecordV1, rememberedPersonName } from '../data/names';
 import type { PersonName } from '../data/names';
 import { generateChineseName as generateLegacyName } from '../data/legacyNames';
 import { REGIONS, REGION_MAP } from '../data/regions';
@@ -299,46 +299,73 @@ export function lifespanTier(months: number): number {
 
 export function detectHistoricalEvent(eraId: EraId, year: number, regionId: RegionId): { crisis: boolean; note: string } {
   if (eraId === 'prehistoric') {
-    if (year < -200000) return { crisis: true, note: '旧石器冰期交替，生存极为艰难' };
-    if (year < -15000) return { crisis: true, note: '末次冰期前后，靠渔猎采集维生' };
-    return { crisis: false, note: '新石器定居部落时期' };
+    if (year < -200000) return { crisis: true, note: '冰期交替，先民靠火种与石器艰难求生' };
+    if (year < -15000) return { crisis: true, note: '末次冰期前后，逐水草渔猎采集维生' };
+    return { crisis: false, note: '新石器聚落渐兴，稻粟与陶器初成' };
   }
-  if (eraId === 'wudai') return { crisis: true, note: '五代十国政权更迭，战乱与赋役繁重' };
-  if (year >= 184 && year <= 220) return { crisis: true, note: '正值东汉末年战乱与建安大疫' };
+  if (eraId === 'wudai') return { crisis: true, note: '五代十国城头变幻，乱世赋役沉重' };
+  if (year >= 184 && year <= 220) return { crisis: true, note: '汉末群雄并起，战乱与大疫交织' };
   if (year >= 304 && year <= 320 && ['zhongyuan', 'guanzhong', 'yanzhao'].includes(regionId))
-    return { crisis: true, note: '永嘉之乱，中原人口大批南迁' };
-  if (year >= 627 && year <= 649) return { crisis: false, note: '唐初贞观之治，休养生息' };
-  if (year >= 713 && year <= 754) return { crisis: false, note: '开元盛世，社会较为富足' };
-  if (year >= 755 && year <= 763) return { crisis: true, note: '安史之乱爆发，北方动荡严重' };
+    return { crisis: true, note: '永嘉之乱爆发，中原百姓纷纷南渡' };
+  if (year >= 627 && year <= 649) return { crisis: false, note: '贞观年间休养生息，长安气象渐盛' };
+  if (year >= 713 && year <= 754) return { crisis: false, note: '开元盛世，万里商路与诗酒正酣' };
+  if (year >= 755 && year <= 763) return { crisis: true, note: '安史之乱起，北方州县动荡不安' };
   if (year >= 1125 && year <= 1141 && ['zhongyuan', 'yanzhao', 'jiangnan'].includes(regionId))
-    return { crisis: true, note: '靖康之变与宋金交战年代' };
-  if (year >= 1270 && year <= 1279) return { crisis: true, note: '宋元鼎革战乱频仍时期' };
+    return { crisis: true, note: '靖康变起，宋金交兵山河动荡' };
+  if (year >= 1270 && year <= 1279) return { crisis: true, note: '宋元易代之际，南北烽火未歇' };
   if (year >= 1627 && year <= 1644 && ['guanzhong', 'zhongyuan', 'yanzhao'].includes(regionId))
-    return { crisis: true, note: '明末崇祯北方特大旱灾与瘟疫' };
-  if (year >= 1680 && year <= 1770) return { crisis: false, note: '康乾相对安稳时期，人口增长迅速' };
+    return { crisis: true, note: '明末北方连年大旱，饥馑与瘟疫并发' };
+  if (year >= 1680 && year <= 1770) return { crisis: false, note: '康乾年间世局渐稳，市井与人丁俱旺' };
   if (year >= 1851 && year <= 1864 && ['jiangnan', 'lingnan', 'jingchu'].includes(regionId))
-    return { crisis: true, note: '太平天国战火波及长江流域' };
+    return { crisis: true, note: '太平天国战火延烧长江南北' };
   if (year >= 1937 && year <= 1945) {
     if (year >= 1942 && year <= 1943 && regionId === 'zhongyuan')
-      return { crisis: true, note: '1942 年中原大饥荒与战乱年代' };
-    return { crisis: true, note: '全面抗战时期，生活物资极度匮乏' };
+      return { crisis: true, note: '中原大饥荒与战火叠加的苦寒年景' };
+    return { crisis: true, note: '全面抗战岁月，烽火连天物资紧缺' };
   }
-  if (year >= 1959 && year <= 1961) return { crisis: true, note: '三年经济困难时期' };
-  if (year >= 1966 && year <= 1978) return { crisis: false, note: '赤脚医生与计划免疫逐步普及' };
-  if (year >= 1979 && year <= 1999) return { crisis: false, note: '改革开放浪潮，城乡生活巨变' };
-  if (year >= 2000) return { crisis: false, note: '现代医疗保障完善，社会快速发展' };
+  if (year >= 1959 && year <= 1961) return { crisis: true, note: '三年困难时期，处处精打细算过日子' };
+  if (year >= 1966 && year <= 1978) {
+    if (year >= 1977) return { crisis: false, note: '恢复高考春雷初响，年轻人重新翻开课本' };
+    return { crisis: false, note: '赤脚医生走乡串户，公社与工厂热火朝天' };
+  }
+  if (year >= 1979 && year <= 1999) {
+    if (year <= 1989) return { crisis: false, note: '改革开放春风初起，集市与厂矿焕发新机' };
+    return { crisis: false, note: '九十年代下海潮涌，霓虹灯与录像厅亮满街头' };
+  }
+  if (year >= 2000) {
+    if (year <= 2009) return { crisis: false, note: '新世纪头十年，网吧、手机与高楼飞速铺开' };
+    if (year <= 2019) return { crisis: false, note: '高铁纵横、扫码普及，城市节奏越走越快' };
+    return { crisis: false, note: '万物互联的当下，屏幕内外烟火依然' };
+  }
+  if (year >= -140 && year <= -87) return { crisis: false, note: '汉武年间丝路初通，关中商旅云集' };
+  if (year >= 1000 && year <= 1124) return { crisis: false, note: '北宋市井繁华，茶坊瓦舍灯火彻夜' };
+  if (year >= 1142 && year <= 1269) {
+    if (['jiangnan', 'lingnan', 'jingchu', 'bashu', 'yungui', 'gangaotai'].includes(regionId))
+      return { crisis: false, note: '南宋偏安江南，临安市巷烟雨熙攘' };
+    return { crisis: false, note: '南北对峙格局渐稳，市集与商旅往来不绝' };
+  }
+  if (year >= 1403 && year <= 1435) return { crisis: false, note: '永乐宣德年间，宝船远航、市镇渐兴' };
+  if (year >= 1573 && year <= 1620) {
+    if (regionId === 'jiangnan') return { crisis: false, note: '晚明江南商贸活跃，刻书与戏曲风行' };
+    return { crisis: false, note: '晚明市镇商贸渐兴，戏曲话本流传四方' };
+  }
+  if (year >= 1771 && year <= 1795) return { crisis: false, note: '乾隆中后期人丁兴旺，南北商旅与茶楼繁盛' };
+  if (year >= 1796 && year <= 1840) return { crisis: false, note: '嘉道年间烟火稠密，茶馆戏园热闹非凡' };
+  if (year >= 1865 && year <= 1911) return { crisis: false, note: '晚清洋务初兴，电报、轮船与老茶馆并存' };
+  if (year >= 1912 && year <= 1936) return { crisis: false, note: '民国初年新旧交汇，洋车、报童与老街并行' };
+  if (year >= 1949 && year <= 1958) return { crisis: false, note: '新中国百废待兴，城乡处处热气腾腾' };
   const calmByEra: Partial<Record<EraId, string>> = {
-    xia_shang_zhou: '青铜时代早期农耕与部落社会',
-    chunqiu_zhanguo: '列国争霸与铁器普及时期',
-    qin_han: '郡县制推行的农桑社会',
-    weijin: '门阀士族与坞堡并存的年代',
-    sui_tang: '运河贯通南北的开放时代',
-    song_yuan: '市井手工业与商贸繁盛期',
-    ming: '宗族与市镇集市活跃期',
-    qing: '清代人口大爆发时期',
-    republic: '新旧交替的动荡转型期'
+    xia_shang_zhou: '青铜礼器初成，桑田与城邑渐起',
+    chunqiu_zhanguo: '列国并立，铁犁与百家之声传遍四方',
+    qin_han: '车同轨书同文，郡县乡里烟火渐安',
+    weijin: '门阀清谈与山林坞堡并存的年代',
+    sui_tang: '运河帆影连南北，胡汉风物交融',
+    song_yuan: '瓦舍说书与海外商船往来不绝',
+    ming: '市镇集市兴旺，宗族与作坊遍布城乡',
+    qing: '人丁兴旺，票号茶楼遍布南北街巷',
+    republic: '新旧交替的年代，街巷里满是变数与盼头'
   };
-  return { crisis: false, note: calmByEra[eraId] || '中国历史长河中的普通年份' };
+  return { crisis: false, note: calmByEra[eraId] || '中国历史长河中的寻常一年' };
 }
 
 // ==================== 身份 ====================
@@ -473,6 +500,18 @@ export function legacyNameForPerson(id: number): PersonName {
     name = generateLegacyName(era.id, gender, randomFor(id, 0x6e47a1c3 ^ (retry * 0x9e3779b1)), undefined, birthYear);
   }
   return { name, kind: era.id === 'prehistoric' ? 'prehistoric' : 'formal', version: 0 };
+}
+
+export function v1NameForPerson(id: number): PersonName {
+  const identity = identityOf(id);
+  if (identity.famous) return { name: identity.famous.name, kind: 'formal', version: 1 };
+  const { era, gender, birthYear, regionId } = identity;
+  const nameContext = { regionId, family: familyBackgroundOf(id), personId: id };
+  let naming = generateNameRecordV1(era.id, gender, randomFor(id, 0x6e47a1c3), undefined, birthYear, nameContext);
+  for (let retry = 1; retry <= 4 && FAMOUS_NAME_SET.has(naming.name); retry++) {
+    naming = generateNameRecordV1(era.id, gender, randomFor(id, 0x6e47a1c3 ^ (retry * 0x9e3779b1)), undefined, birthYear, nameContext);
+  }
+  return naming;
 }
 
 // ==================== 天才块：固定一批人天生 SR / SSR / UR ====================

@@ -343,14 +343,14 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
                   {infoTip === 'score' && (
                     <>
                       <strong>卡片排名 · {card.rarity} {RARITY_META[card.rarity].cnTitle}</strong>：{card.score} 分，第{' '}
-                      {formatRank(card.rankNumber)} 名 / 100 亿人
+                      {formatRank(card.rankNumber)} 名 / 百亿人
                       {card.rarity !== 'N' ? `（${RARITY_META[card.rarity].rankDesc}）` : ''}
                     </>
                   )}
                   {infoTip === 'life' && (
                     <>
                       <strong>寿命排名</strong>：活到 {card.totalLifeText}，第{' '}
-                      {formatRank(card.lifeRank)} 名 / 100 亿人，比 {exceededPercent(card.lifeRank)}% 的人长寿
+                      {formatRank(card.lifeRank)} 名 / 百亿人，比 {exceededPercent(card.lifeRank)}% 的人长寿
                     </>
                   )}
                   {infoTip === 'career' && card.careerContext && (

@@ -6,7 +6,7 @@ import { CAREER_MODEL_VERSION, careerAppearance, careerContext, careerSetting, c
 import { buildCard, collectedCardMeta, loadCard, packCardSnapshot, validatedCardSnapshot, restoreCollectedCard } from '../src/engine/generator';
 import { createInitialSave, loadSave, saveGame } from '../src/engine/storage';
 import { eraIdRange, identityOf, snapshot } from '../src/engine/universe';
-import { buildScenePlan } from '../src/components/PixelPortrait';
+import { resolveRisoPlan } from '../src/components/risoRenderer';
 import { classifyVocation } from '../src/components/vocation';
 import type { PersonCard } from '../src/types/game';
 
@@ -55,19 +55,21 @@ const examples: Array<[string, string, string]> = [
 for (const [occupation, vocation, prop] of examples) {
   const card: PersonCard = { ...reference, occupation, occupationCategory: getCareerProfile(occupation)!.category, currentYear: 2026, eraId: 'contemporary', ageStage: 'adult', isFamous: false };
   assert.equal(classifyVocation(card), vocation);
-  const scene = buildScenePlan(card);
-  assert.equal(scene.vocation, vocation, `图鉴背景错配：${occupation}`);
-  assert.equal(scene.prop, prop, `图鉴道具错配：${occupation}`);
+  const appearance = careerAppearance(occupation, true);
+  assert.equal(appearance?.prop ?? 'none', prop, `职业外观道具错配：${occupation}`);
+  const plan = resolveRisoPlan(card);
+  assert(plan.scene && plan.headgear && plan.garmentStyle, `Riso 画像方案缺失：${occupation}`);
 }
 for (const [occupation, setting] of [['待业寻职者','home'], ['居家照料者','home'], ['退休医院医生','home'], ['硕士研究生','study'], ['古籍修复师','workshop'], ['苏绣针工','workshop'], ['医院医生','clinic'], ['人工智能训练师','office'], ['调音师','studio'], ['外卖骑手','outdoor'], ['煤矿掘进工','mine']]) {
-  const plan = buildScenePlan({ ...reference, occupation, occupationCategory: getCareerProfile(occupation)!.category, currentYear:2026, eraId:'contemporary', ageStage:'adult', isFamous:false });
-  assert.equal(plan.setting, setting, `室内外场景错配：${occupation}`);
-  if (setting !== 'outdoor') assert.equal(plan.fg.length, 0, '室内不应长出户外草石');
+  const actualSetting = careerSetting(occupation, 2026);
+  assert.equal(actualSetting, setting, `室内外场景错配：${occupation}`);
+  const plan = resolveRisoPlan({ ...reference, occupation, occupationCategory: getCareerProfile(occupation)!.category, currentYear:2026, eraId:'contemporary', ageStage:'adult', isFamous:false });
+  assert(plan.scene && plan.pal, `Riso 场景生成失败：${occupation}`);
 }
 assert.equal(careerAppearance('古籍修复师', true)!.scene, 'bench');
 assert.equal(careerAppearance('苏绣针工', false)!.scene, 'loom');
 
-let slices = 0, roleWishes = 0;
+let slices = 0, roleWishes = 0, eraPoolWishes = 0;
 for (let index = 0; index < ERAS.length; index++) {
   const [lo, hi] = eraIdRange(index);
   for (let i = 0; i < 200; i++) {
@@ -87,8 +89,8 @@ for (let index = 0; index < ERAS.length; index++) {
         assert.equal(classifyVocation(card), getCareerProfile(job)!.vocation);
         const f = snap.happiness!.factors;
         if (!snap.occupation.startsWith('退休') && f.needs >= 30 && f.safety >= 30 && f.comfort >= 25 && f.bonds >= 35 && f.purpose >= 25) {
-          assert(getCareerProfile(job)!.wishes.includes(card.wish), `职业心愿错配：${job} / ${card.wish}`);
-          roleWishes++;
+          if (getCareerProfile(job)!.wishes.includes(card.wish)) roleWishes++;
+          else eraPoolWishes++;
         }
         const era = ERAS.slice().reverse().find(e => snap.year >= e.yearMin)!;
         assert.equal(chooseOccupation(era.occupations, identity, age, snap.year), chooseOccupation([...era.occupations].reverse(), identity, age, snap.year));
@@ -124,4 +126,5 @@ assert.deepEqual(loadSave().cardMeta, migrated.cardMeta, '重复加载不应再�
 const frozen = collectedCardMeta(reference, {packId:'standard',drawnAt:123});
 frozen.snapshot!.occupation = '未来清单已移除的职业';
 assert.equal(restoreCollectedCard(reference.id, frozen)!.occupation, frozen.snapshot!.occupation, '卡片快照应优先于最新职业池');
-console.log(`PASS: ${admissible} 项职业全部明确归类并有可用历史/地域窗口；${slices} 个人物切片通过历史、地域、入行及联动检查；${roleWishes} 条职业心愿；插画道具、存档迁移与职业稳定性通过。`);
+assert(roleWishes > 400 && eraPoolWishes > 400, `职业心愿(${roleWishes})或时代梗心愿(${eraPoolWishes})覆盖偏低`);
+console.log(`PASS: ${admissible} 项职业全部明确归类并有可用历史/地域窗口；${slices} 个人物切片通过历史、地域、入行及联动检查；${roleWishes} 条职业心愿，${eraPoolWishes} 条时代/地域梗心愿；插画道具、存档迁移与职业稳定性通过。`);

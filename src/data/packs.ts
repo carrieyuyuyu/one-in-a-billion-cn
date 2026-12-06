@@ -4,11 +4,11 @@ export const PACKS: PackDef[] = [
   {
     id: 'standard',
     name: '基础',
-    subtitle: '100 亿中国人全历史',
+    subtitle: '百亿中国人全历史',
     seal: '基础',
     theme: 'ink',
     rarityBadge: 'R',
-    desc: '按真实人口比例从 100 亿中国人里抽一个人。等级越高，高稀有度概率越高。'
+    desc: '按真实人口比例，从百亿中国人里随机抽一个人。等级越高，遇见稀有卡的机会越大。'
   },
   {
     id: 'rare',
@@ -16,9 +16,9 @@ export const PACKS: PackDef[] = [
     subtitle: '不出 N 卡 · R 起步',
     seal: '稀有',
     theme: 'celadon',
-    rarityBadge: 'SR',
-    minRarity: 'SR',
-    desc: '不会开出 N 卡：R 约 82%、SR 约 16%、SSR 约 1.6%、UR 约 0.16%。'
+    rarityBadge: 'R',
+    minRarity: 'R',
+    desc: '不会开出 N 卡，R 卡起步，更容易遇见万里挑一的人物。'
   },
   {
     id: 'famous',
@@ -60,7 +60,7 @@ export const PACKS: PackDef[] = [
     seal: '同名',
     theme: 'plum',
     rarityBadge: 'SR',
-    desc: '输入一个名字，从五千年里找一个和你同名同姓的人；若与历史名人同名，还有机会遇到本人。'
+    desc: '写下一个名字，去五千年里找个同名同姓的人；要是恰好和历史名人同名，还有机会撞见本人。'
   }
 ];
 

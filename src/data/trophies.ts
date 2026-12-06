@@ -119,6 +119,38 @@ export const HIDDEN_BONDS: HiddenBondDef[] = [
     memberNames: ['司马相如', '卓文君'],
     clue: '一曲琴音私奔当垆，留下白头吟千古绝唱',
     desc: '愿得一心人，白头不相离。大汉蜀中最轰轰烈烈的一场浪漫。'
+  },
+  {
+    id: 'qinqiong_yuchigong',
+    title: '大唐门神',
+    members: ['qinqiong', 'yuchigong'],
+    memberNames: ['秦琼', '尉迟敬德'],
+    clue: '凌烟阁双雄，守了千家万户一千多年大门',
+    desc: '一持金锏一持铁鞭，沙场护主成名将，年画里守岁成门神。'
+  },
+  {
+    id: 'huangzhan_gujiahui',
+    title: '辉黄绝配',
+    members: ['huangzhan', 'gujiahui'],
+    memberNames: ['黄霑', '顾嘉辉'],
+    clue: '一个作词豪气干云，一个谱曲荡气回肠的香江传奇',
+    desc: '《上海滩》《铁血丹心》《狮子山下》，半个世纪的港乐江湖由他俩写就。'
+  },
+  {
+    id: 'tewei_yandingxian',
+    title: '水墨神话',
+    members: ['tewei', 'yandingxian'],
+    memberNames: ['特伟', '严定宪'],
+    clue: '上美影黄金时代，让水墨小蝌蚪和美猴王跃上银幕',
+    desc: '从《小蝌蚪找妈妈》到《大闹天宫》，他们撑起了几代中国人最惊艳的童年梦。'
+  },
+  {
+    id: 'rong_brothers',
+    title: '实业双璧',
+    members: ['rongzongjing', 'rongdesheng'],
+    memberNames: ['荣宗敬', '荣德生'],
+    clue: '无锡走出的面粉与棉纱大王亲兄弟',
+    desc: '一主外开拓、一主内稳健，共同托起近代中国民族实业的半壁江山。'
   }
 ];
 
@@ -172,24 +204,24 @@ function getUniqueEraCount(cards: PersonCard[]): number {
 export const TROPHY_TRACKS: TrophyTrackDef[] = [
   {
     id: 'open',
-    name: '开包达人',
-    desc: '累计开启卡包数量',
+    name: '开包不断',
+    desc: '累计拆开的卡包总数',
     unit: '包',
     steps: [10, 50, 150, 400, 1000],
     evaluate: (s) => s.draws
   },
   {
     id: 'cards',
-    name: '人物收藏',
-    desc: '图鉴累计收录人数',
+    name: '众生入册',
+    desc: '图鉴累计收录过的人数',
     unit: '人',
     steps: [10, 50, 150, 400, 1000],
     evaluate: (_s, _c, all) => all.length
   },
   {
     id: 'level',
-    name: '等级提升',
-    desc: '玩家等级成长',
+    name: '步步高升',
+    desc: '提升你的收藏家等级',
     unit: '级',
     steps: [3, 10, 25, 50, 100],
     evaluate: (s) => s.level
@@ -204,16 +236,16 @@ export const TROPHY_TRACKS: TrophyTrackDef[] = [
   },
   {
     id: 'ssr_count',
-    name: '极稀有',
-    desc: '收集 SSR 及以上卡片（前百万分之一）',
+    name: '百万挑一',
+    desc: '收集 SSR 及以上卡片（百亿前百万分之一）',
     unit: '张',
     steps: [1, 5, 15, 35, 80],
     evaluate: (_s, _c, all) => all.filter((c) => c.rarity === 'SSR' || c.rarity === 'UR').length
   },
   {
     id: 'ur_count',
-    name: '至臻',
-    desc: '收集 UR 卡片（前亿分之一）',
+    name: '亿里挑一',
+    desc: '收集 UR 至臻卡片（百亿前亿分之一）',
     unit: '张',
     steps: [1, 3, 6, 12, 24],
     evaluate: (_s, _c, all) => all.filter((c) => c.rarity === 'UR').length
@@ -228,8 +260,8 @@ export const TROPHY_TRACKS: TrophyTrackDef[] = [
   },
   {
     id: 'fusion_count',
-    name: '融卡炼金',
-    desc: '在图鉴中完成融卡升阶次数',
+    name: '合阶成器',
+    desc: '在图鉴中完成融卡升阶的次数',
     unit: '次',
     steps: [1, 5, 15, 35, 80],
     evaluate: (s) => s.fusions ?? 0
@@ -260,16 +292,16 @@ export const TROPHY_TRACKS: TrophyTrackDef[] = [
   },
   {
     id: 'namesake',
-    name: '同名',
-    desc: '用同名包找到同名同姓的人',
+    name: '同名之缘',
+    desc: '用同名包遇见和你同名同姓的人',
     unit: '个',
     steps: [1, 5, 15, 24, 50],
     evaluate: (s) => Object.values(s.cardMeta).filter((m) => m.namesake).length
   },
   {
     id: 'eras',
-    name: '穿越五千年',
-    desc: '收集不同历史时期的人物',
+    name: '纵览千年',
+    desc: '遇见不同历史时期的人物',
     unit: '个时期',
     steps: [3, 6, 9, 11, 13],
     evaluate: (_s, _c, all) => getUniqueEraCount(all)
@@ -284,18 +316,18 @@ export const TROPHY_TRACKS: TrophyTrackDef[] = [
   },
   {
     id: 'hometown',
-    name: '老乡会',
-    desc: '同一地区累计收集多人',
+    name: '同乡满座',
+    desc: '在同一地区累计遇见多人',
     unit: '人',
     steps: [5, 15, 40, 100, 200],
     evaluate: (_s, _c, all) => getMaxRegionCount(all)
   },
   {
     id: 'famous',
-    name: '群星图鉴',
-    desc: '集齐不同的真实历史人物',
+    name: '群星璀璨',
+    desc: '遇见不同的真实历史名人',
     unit: '位',
-    steps: [1, 5, 15, 30, 46],
+    steps: [1, 10, 30, 80, 200],
     evaluate: (_s, _c, all) => new Set(all.filter((c) => c.isFamous && c.famousId).map((c) => c.famousId)).size
   }
 ];

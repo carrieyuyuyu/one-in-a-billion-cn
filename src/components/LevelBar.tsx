@@ -78,7 +78,7 @@ export const LevelBar: React.FC<LevelBarProps> = ({
                 ? '开启升级礼包'
                 : '升级解锁礼包'
           }
-          aria-label="开启升级宝箱"
+          aria-label="开启升级礼包"
         >
           <Gift size={16} />
           {chestsAvailable > 0 && <span className="level-chest-badge">{chestsAvailable}</span>}

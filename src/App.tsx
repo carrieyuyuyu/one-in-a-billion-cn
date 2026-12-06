@@ -98,6 +98,7 @@ export function App() {
   const pendingRef = useRef<Partial<Record<PackId, PersonCard>>>({});
   const pendingMultiRef = useRef<{ packId: PackId; count: number; cards: PersonCard[] } | null>(null);
   const lockTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   // 同名之缘包：每包开前输入一个名字（开完即清空，下次输入框会预填上次的名字）
   const [namesakeName, setNamesakeName] = useState<string | null>(() => loadNamesakePref().name);
   const [namesakeGender, setNamesakeGender] = useState<'男' | '女' | null>(() => loadNamesakePref().gender);
@@ -159,9 +160,17 @@ export function App() {
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (lockTimerRef.current) window.clearTimeout(lockTimerRef.current);
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
   const showToast = (msg: string) => {
     setToastText(msg);
-    setTimeout(() => {
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
       setToastText((curr) => (curr === msg ? null : curr));
     }, 3400);
   };
@@ -211,7 +220,7 @@ export function App() {
       nextMeta[card.id] = collectedCardMetaOf(card, meta);
       // 同名卡只改卡面，人物原名由快照保存，不写进人名记忆
       if (!card.namesake) {
-        personNames[String(card.personId)] ??= { name: card.name, kind: card.nameKind ?? 'formal', version: card.nameVersion ?? 1 };
+        personNames[String(card.personId)] ??= { name: card.name, kind: card.nameKind ?? 'formal', version: card.nameVersion ?? 2 };
       }
     }
 
@@ -383,7 +392,7 @@ export function App() {
       .sort((a, b) => Number(Boolean(a.isFamous)) - Number(Boolean(b.isFamous)))
       .slice(0, 4);
     if (fuels.length < 4) {
-      showToast('非收藏 N/R 燃料卡不足 4 张');
+      showToast('未收藏的 N/R 卡还不够 4 张');
       return;
     }
     const result = fuseFamousToStage(famousId, targetStage, new Set(save.keys));
@@ -476,7 +485,7 @@ export function App() {
     }
 
     if (results.length === 0) {
-      showToast('暂无可批量升阶的历史名人卡或燃料不足');
+      showToast('暂无可批量进阶的历史名人卡，或未收藏的 N/R 卡不够');
       return;
     }
 
@@ -511,7 +520,7 @@ export function App() {
     setFuseResult({
       cards: results,
       title: `批量升阶成功 · 共进阶 ${results.length} 位历史名人`,
-      subtitle: `消耗 ${results.length} 张名人卡与 ${results.length * 4} 张燃料卡 · 点击卡片查看详情`
+      subtitle: `消耗 ${results.length} 张名人卡与 ${results.length * 4} 张 N/R 卡 · 点卡片看详情`
     });
     showToast(`批量升阶成功：共进阶 ${results.length} 位历史名人`);
   };
@@ -905,12 +914,12 @@ export function App() {
                 <X size={18} />
               </button>
             </div>
-            <p className="namesake-lead">随机找到一个历史上和你同名同姓的人</p>
+            <p className="namesake-lead">写下一个名字，去五千年里找一个同名同姓的人</p>
             <input
               autoFocus
               maxLength={20}
               autoComplete="off"
-              placeholder="你的名字"
+              placeholder="输入名字（如你的真名或昵称）"
               value={nameDialog.name}
               onChange={(e) => setNameDialog({ ...nameDialog, name: e.target.value })}
             />
@@ -928,7 +937,7 @@ export function App() {
               ))}
             </div>
             <button type="submit" className="btn-primary" style={{ width: '100%' }} disabled={!nameDialog.name.trim()}>
-              确定
+              寻人
             </button>
           </form>
         </div>

@@ -95,7 +95,7 @@ export interface PersonCard {
   seed: number;             // 像素肖像的随机种子
   name: string;
   nameKind?: NameKind;
-  nameVersion?: 0 | 1;
+  nameVersion?: PersonName['version'];
   gender: '男' | '女';
   rarity: Rarity;
   score: number;            // 卡片分：<100 为 N，100/120/140/160 起分别为 R/SR/SSR/UR

@@ -346,8 +346,8 @@ export const BinderView: React.FC<BinderViewProps> = ({
         <div className="fuse-panel">
           <div className="fuse-section">
             <div className="fuse-head">
-              <h3>低阶卡保值熔炼（最高合成 SR）</h3>
-              <span>已收藏卡片自动锁定；SSR / UR 请通过抽卡或下方名人年龄升阶获取</span>
+              <h3>五卡合阶（最高合出 SR）</h3>
+              <span>已收藏的卡会自动留着；SSR / UR 可通过抽卡或下方名人升阶获得</span>
             </div>
             <div className="fuse-grid">
               {(
@@ -398,8 +398,8 @@ export const BinderView: React.FC<BinderViewProps> = ({
           <div className="fuse-section">
             <div className="fuse-head">
               <div>
-                <h3>历史名人 · 年龄升阶</h3>
-                <span>消耗该幼年/青年卡 + 4 张非收藏 N/R 卡，进阶下一年龄阶段并点亮完整传记</span>
+                <h3>历史名人 · 人生进阶</h3>
+                <span>用这张幼年/青年卡 + 4 张未收藏的 N/R 卡，陪他走到下一阶段，集齐三阶解锁完整传记</span>
               </div>
               {batchableFamousCount > 2 && (
                 <button
@@ -413,7 +413,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
             </div>
             {famousCandidates.length === 0 ? (
               <div className="binder-empty" style={{ padding: '24px 12px' }}>
-                暂无可进阶的非收藏幼年/青年历史名人卡（抽到幼年或青年名人卡后可在此升阶）
+                还没有可进阶的幼年或青年名人卡，抽到后可以来这里陪他长大
               </div>
             ) : (
               <div className="fuse-famous-list">
@@ -442,7 +442,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
                         disabled={!canFuse}
                         onClick={() => onFuseFamousStage(card.famousId!, card.id, targetStage)}
                       >
-                        {canFuse ? '升阶融合' : `缺燃料(${otherFuel}/4)`}
+                        {canFuse ? '立即进阶' : `还差 ${4 - otherFuel} 张（${otherFuel}/4）`}
                       </button>
                     </div>
                   );
@@ -453,7 +453,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
         </div>
       ) : pageItems.length === 0 ? (
         <div className="binder-empty">
-          {cards.length === 0 ? '暂无图鉴卡片' : '暂无匹配卡片'}
+          {cards.length === 0 ? '图鉴还是空的，回主页拆开第一包吧' : '这批筛选条件里暂时没人'}
         </div>
       ) : (
         <div className="binder-visual-grid">

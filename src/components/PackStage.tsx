@@ -90,7 +90,7 @@ export const PackStage: React.FC<PackStageProps> = ({
   const runFinishAnimation = (from: number, count = 1) => {
     if (openingRef.current) return;
     if (selectedPack !== 'standard' && qty < count) {
-      onNotify?.(`目前卡包数量不够（当前仅剩 ${qty} 包）`);
+      onNotify?.(`卡包还不够，当前只剩 ${qty} 包`);
       return;
     }
     if (needsName) {
@@ -156,11 +156,15 @@ export const PackStage: React.FC<PackStageProps> = ({
     animRef.current = requestAnimationFrame(step);
   };
 
+  const runFinishRef = useRef(runFinishAnimation);
+  runFinishRef.current = runFinishAnimation;
+
   useEffect(() => {
     if (!autoOpen || autoOpen.id === lastAutoIdRef.current) return;
-    lastAutoIdRef.current = autoOpen.id;
     const raf = requestAnimationFrame(() => {
-      runFinishAnimation(0, autoOpen.count);
+      if (autoOpen.id === lastAutoIdRef.current) return;
+      lastAutoIdRef.current = autoOpen.id;
+      runFinishRef.current(0, autoOpen.count);
     });
     return () => cancelAnimationFrame(raf);
   }, [autoOpen]);
@@ -182,7 +186,7 @@ export const PackStage: React.FC<PackStageProps> = ({
     if (openingRef.current || dragRef.current || !e.isPrimary || e.button !== 0) return;
     if (selectedPack !== 'standard' && qty < pullCount) {
       soundEngine.playClick();
-      onNotify?.(`目前卡包数量不够（当前仅剩 ${qty} 包）`);
+      onNotify?.(`卡包还不够，当前只剩 ${qty} 包`);
       return;
     }
     if (needsName) {
@@ -286,7 +290,7 @@ export const PackStage: React.FC<PackStageProps> = ({
         <h1>
           <span className="number">百亿</span>分之一
         </h1>
-        <p className="intro-sub">从五千年中国历史上抽一个人！</p>
+        <p className="intro-sub">从五千年中国史里，随机遇见一个人</p>
         {levelBar}
       </div>
 
@@ -363,7 +367,7 @@ export const PackStage: React.FC<PackStageProps> = ({
                 onRequestName?.();
               }}
             >
-              {namesakeName ? <>寻找「{namesakeName}」 · 改名</> : '点此输入名字'}
+              {namesakeName ? <>找「{namesakeName}」 · 换个名字</> : '先写个名字再拆包'}
             </button>
           )}
           <div className="stage-mult-switcher" role="group" aria-label="单次开启包数">
@@ -383,7 +387,7 @@ export const PackStage: React.FC<PackStageProps> = ({
                     if (isOpening) return;
                     soundEngine.playClick();
                     if (!enough) {
-                      onNotify?.(`目前卡包数量不够（当前仅剩 ${qty} 包）`);
+                      onNotify?.(`卡包还不够，当前只剩 ${qty} 包`);
                       return;
                     }
                     onChangePullCount(n);

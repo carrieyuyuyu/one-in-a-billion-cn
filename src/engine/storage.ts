@@ -5,7 +5,7 @@ import { RARITY_ORDER, collectedCardMeta, loadCard, packCardSnapshot, validatedC
 import { CAREER_MODEL_VERSION } from '../data/occupationModel';
 import { HAPPINESS_MODEL_VERSION } from './happiness';
 import { mulberry32, pickOne, randomSeed } from './rng';
-import { identityOf, isFamousId, legacyNameForPerson, parseKey } from './universe';
+import { identityOf, isFamousId, legacyNameForPerson, parseKey, v1NameForPerson } from './universe';
 import { isBlockedNamesake } from '../data/blockedNames';
 import { NAME_MODEL_VERSION, rememberedPersonName, rememberPersonName, validPersonName } from '../data/names';
 import type { PersonName } from '../data/names';
@@ -168,12 +168,24 @@ export function loadSave(): SaveState {
       if (personNames[String(id)]) continue;
       const saved = parsed.personNames?.[String(id)];
       const frozen = cardMeta[key]?.snapshot;
-      const identity = identityOf(id);
-      const name: PersonName = validPersonName(saved) ? saved
-        : frozen?.name ? { name: frozen.name, kind: frozen.nameKind ?? 'formal', version: frozen.nameVersion ?? 1 }
-        : parsed.nameModelVersion === NAME_MODEL_VERSION
-          ? rememberedPersonName(id) ?? { name: identity.name, kind: identity.nameKind ?? 'formal', version: identity.nameVersion ?? 1 }
-          : legacyNameForPerson(id);
+      let name: PersonName;
+      if (validPersonName(saved)) {
+        name = saved;
+      } else if (frozen?.name) {
+        name = { name: frozen.name, kind: frozen.nameKind ?? 'formal', version: frozen.nameVersion ?? 1 };
+      } else if (parsed.nameModelVersion === NAME_MODEL_VERSION) {
+        const cached = rememberedPersonName(id);
+        if (cached) {
+          name = cached;
+        } else {
+          const identity = identityOf(id);
+          name = { name: identity.name, kind: identity.nameKind ?? 'formal', version: identity.nameVersion ?? NAME_MODEL_VERSION };
+        }
+      } else if (parsed.nameModelVersion === 1) {
+        name = v1NameForPerson(id);
+      } else {
+        name = legacyNameForPerson(id);
+      }
       personNames[String(id)] = rememberPersonName(id, name, true);
     }
     for (const key of everOwnedKeys) {

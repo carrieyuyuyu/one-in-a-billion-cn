@@ -43,7 +43,7 @@ export const MarketView: React.FC<MarketViewProps> = ({
       {marketOpen ? (
         <div className="market-timer-bar">
           <Clock size={13} />
-          <span>货架重置 {formatCountdown(leftMs)}</span>
+          <span>下次补货 {formatCountdown(leftMs)}</span>
         </div>
       ) : (
         <div className="market-lock-banner" role="status">
@@ -52,7 +52,7 @@ export const MarketView: React.FC<MarketViewProps> = ({
             <span>{MARKET_UNLOCK_LEVEL} 级开放集市</span>
           </div>
           <p className="market-lock-desc">
-            先开启基础包积累经验，升到 {MARKET_UNLOCK_LEVEL} 级后即可免费领取集市卡包。
+            先拆几包基础包攒点经验，升到 {MARKET_UNLOCK_LEVEL} 级就能来集市免费领卡包啦。
           </p>
         </div>
       )}
@@ -92,7 +92,7 @@ export const MarketView: React.FC<MarketViewProps> = ({
                 ) : offer.claimed ? (
                   '已领取'
                 ) : (
-                  '领取'
+                  '免费领'
                 )}
               </button>
             </div>

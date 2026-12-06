@@ -1,6 +1,8 @@
 /**
- * 时代画风层：场景画完之后，按时代做整体色彩映射 + 纸/石/绢纹理 + 画框纹样，
- * 再按稀有度叠加档次（N 褪色单色、R 略褪、SR 细框、SSR 金框金光、UR 彩虹框）。
+ * 文创版（Riso 孔版印刷）视觉样式层：
+ * 按朝代提供限量油墨色盘，结合离屏纸张颗粒、局部复古网点（Halftone）与
+ * 稀有度特种印刷工艺（SR 角花 / SSR 鎏金箔 / UR 虹彩流光烫印）。
+ * 彻底告别毁画质的硬色盘量化与粗网格噪点。
  */
 import { EraId, Rarity } from '../types/game';
 import { mulberry32 } from '../engine/rng';
@@ -8,647 +10,460 @@ import { mulberry32 } from '../engine/rng';
 export type StyleKey =
   | 'pottery'
   | 'bronze'
+  | 'zhanguo'
   | 'silkpaint'
-  | 'mural'
+  | 'weijin'
+  | 'tang'
+  | 'wudai'
   | 'song'
-  | 'nianhua'
+  | 'ming'
+  | 'qing'
   | 'calendar'
   | 'poster'
   | 'flat';
 
-type ColorMap =
-  | { kind: 'ramp'; stops: string[]; contrast?: number }
-  | { kind: 'quantize'; colors: string[] }
-  | { kind: 'tint'; toward: string; amount: number; sat: number; contrast?: number }
-  | { kind: 'none'; sat?: number };
-
-export interface PortraitStyle {
+export interface RisoEraPalette {
   key: StyleKey;
   label: string;
-  /** 场景线稿颜色 */
   ink: string;
-  /** 褪色时的纸色 */
   paper: string;
-  map: ColorMap;
-  texture: 'speckle' | 'patina' | 'flake' | 'silk' | 'woodblock' | 'halftone' | 'none';
-  border: 'spiral' | 'thunder' | 'cloud' | 'pearls' | 'mount' | 'double' | 'deco' | 'band' | 'none';
-  sky: 'flat' | 'mist' | 'airbrush' | 'rays' | 'gradient';
-  stars: boolean;
-  clouds: boolean;
+  skyTop: string;
+  skyBot: string;
+  hillFar: string;
+  hillNear: string;
+  ground: string;
+  groundTop: string;
+  accent: string;
+  accent2: string;
+  halo: string;
+  sealChar: string;
+  isNight?: boolean;
 }
 
-const STYLES: Record<StyleKey, PortraitStyle> = {
-  pottery: {
+const ERA_PALETTES: Record<EraId, RisoEraPalette> = {
+  prehistoric: {
     key: 'pottery',
-    label: '彩陶',
-    ink: '#1d1917',
-    paper: '#ead2a8',
-    map: {
-      kind: 'quantize',
-      colors: ['#2a1a12', '#9c3b22', '#d06a35', '#e8a85a', '#f2dfb8', '#3d7f74', '#7b9a4a', '#c95a3c', '#5f86a8']
-    },
-    texture: 'speckle',
-    border: 'spiral',
-    sky: 'flat',
-    stars: false,
-    clouds: false
+    label: '彩陶文创',
+    ink: '#261712',
+    paper: '#f3e5cc',
+    skyTop: '#3d251b',
+    skyBot: '#6e3d26',
+    hillFar: '#9c4e2c',
+    hillNear: '#6e341c',
+    ground: '#472a1d',
+    groundTop: '#d9783b',
+    accent: '#e65a2e',
+    accent2: '#f5c249',
+    halo: '#f7a842',
+    sealChar: '古',
+    isNight: true
   },
-  bronze: {
+  xia_shang_zhou: {
     key: 'bronze',
-    label: '青铜',
-    ink: '#1d1917',
-    paper: '#b9c7a6',
-    map: {
-      kind: 'quantize',
-      colors: ['#1f3a33', '#2f7a68', '#5fb3a0', '#a6dccb', '#d9b44a', '#c8452e', '#f1e3bf', '#2f5f8a', '#a8743a', '#e58a5a']
-    },
-    texture: 'patina',
-    border: 'thunder',
-    sky: 'flat',
-    stars: false,
-    clouds: false
+    label: '青铜泥金',
+    ink: '#1e2b26',
+    paper: '#dce6d5',
+    skyTop: '#d9e5d3',
+    skyBot: '#bccfb4',
+    hillFar: '#4c8273',
+    hillNear: '#295e50',
+    ground: '#265247',
+    groundTop: '#d9a43c',
+    accent: '#2a6b5b',
+    accent2: '#d9a43c',
+    halo: '#f7efe0',
+    sealChar: '鼎'
   },
-  silkpaint: {
+  chunqiu_zhanguo: {
+    key: 'zhanguo',
+    label: '竹简朱墨',
+    ink: '#261e1a',
+    paper: '#f2e6cf',
+    skyTop: '#f5ead4',
+    skyBot: '#e3d0b0',
+    hillFar: '#6e877e',
+    hillNear: '#395754',
+    ground: '#4a3529',
+    groundTop: '#c94632',
+    accent: '#c94632',
+    accent2: '#d9a038',
+    halo: '#f7e5b5',
+    sealChar: '简'
+  },
+  qin_han: {
     key: 'silkpaint',
-    label: '帛画',
-    ink: '#2a1a14',
-    paper: '#f3e4c4',
-    map: {
-      kind: 'quantize',
-      colors: ['#2a1a14', '#b8322a', '#e0703a', '#e8c27a', '#f3e4c4', '#3c7a8a', '#5f9a6a', '#8a5a3a', '#6d8fb8', '#f0a08a']
-    },
-    texture: 'silk',
-    border: 'cloud',
-    sky: 'flat',
-    stars: false,
-    clouds: true
+    label: '敦煌汉帛',
+    ink: '#291c17',
+    paper: '#f5dfc0',
+    skyTop: '#f5d5a4',
+    skyBot: '#e8b578',
+    hillFar: '#c77542',
+    hillNear: '#944a24',
+    ground: '#e6c89c',
+    groundTop: '#2f6e68',
+    accent: '#d94632',
+    accent2: '#2f6e68',
+    halo: '#fff6de',
+    sealChar: '汉'
   },
-  mural: {
-    key: 'mural',
-    label: '壁画',
-    ink: '#2a1f1a',
-    paper: '#e9d6b0',
-    map: {
-      kind: 'quantize',
-      colors: ['#2a1f1a', '#7a2e1d', '#b9532f', '#d9a441', '#3f7d6e', '#2c4f7c', '#e9d6b0', '#c9a27a', '#8fb3a0']
-    },
-    texture: 'flake',
-    border: 'pearls',
-    sky: 'flat',
-    stars: false,
-    clouds: true
+  weijin: {
+    key: 'weijin',
+    label: '竹林月白',
+    ink: '#1e2629',
+    paper: '#eff3eb',
+    skyTop: '#eef3eb',
+    skyBot: '#d3e0d8',
+    hillFar: '#7ea698',
+    hillNear: '#417565',
+    ground: '#d4dcd1',
+    groundTop: '#397560',
+    accent: '#397560',
+    accent2: '#d9a026',
+    halo: '#f7e8b2',
+    sealChar: '韵'
   },
-  song: {
+  sui_tang: {
+    key: 'tang',
+    label: '盛唐夜灯',
+    ink: '#181c26',
+    paper: '#f7ecd6',
+    skyTop: '#192e4d',
+    skyBot: '#38344c',
+    hillFar: '#2c4266',
+    hillNear: '#172540',
+    ground: '#a83226',
+    groundTop: '#f5cf58',
+    accent: '#e04c38',
+    accent2: '#f5cf58',
+    halo: '#f5cf58',
+    sealChar: '唐',
+    isNight: true
+  },
+  wudai: {
+    key: 'wudai',
+    label: '南唐烟月',
+    ink: '#1f2330',
+    paper: '#f0e7d8',
+    skyTop: '#2c3d59',
+    skyBot: '#5e566e',
+    hillFar: '#465e78',
+    hillNear: '#27384d',
+    ground: '#8f4038',
+    groundTop: '#e6b85c',
+    accent: '#d95448',
+    accent2: '#e6b85c',
+    halo: '#f5dfad',
+    sealChar: '词',
+    isNight: true
+  },
+  song_yuan: {
     key: 'song',
-    label: '宋画',
-    ink: '#3a2f26',
-    paper: '#efe4c8',
-    map: { kind: 'tint', toward: '#f0dcb0', amount: 0.1, sat: 1.15, contrast: 1.02 },
-    texture: 'silk',
-    border: 'mount',
-    sky: 'mist',
-    stars: false,
-    clouds: false
+    label: '宋韵青绿',
+    ink: '#1e2730',
+    paper: '#f2ecdc',
+    skyTop: '#dfeee9',
+    skyBot: '#f2ecdc',
+    hillFar: '#7ea89d',
+    hillNear: '#2e665e',
+    ground: '#9ec2bd',
+    groundTop: '#2e665e',
+    accent: '#2e665e',
+    accent2: '#d99a38',
+    halo: '#fffdf6',
+    sealChar: '宋'
   },
-  nianhua: {
-    key: 'nianhua',
-    label: '画册',
-    ink: '#26201c',
-    paper: '#f5ecd9',
-    map: { kind: 'tint', toward: '#f4e6c8', amount: 0.14, sat: 0.94, contrast: 0.98 },
-    texture: 'woodblock',
-    border: 'double',
-    sky: 'gradient',
-    stars: false,
-    clouds: true
+  ming: {
+    key: 'ming',
+    label: '宣纸朱砂',
+    ink: '#1c212e',
+    paper: '#f7efe0',
+    skyTop: '#f7f0e2',
+    skyBot: '#eadbc0',
+    hillFar: '#285c99',
+    hillNear: '#236658',
+    ground: '#c76446',
+    groundTop: '#df8262',
+    accent: '#de4533',
+    accent2: '#1e497a',
+    halo: '#f3cf68',
+    sealChar: '明'
   },
-  calendar: {
+  qing: {
+    key: 'qing',
+    label: '松烟暖木',
+    ink: '#211c1a',
+    paper: '#f2e8d4',
+    skyTop: '#f2e8d4',
+    skyBot: '#e3d2b3',
+    hillFar: '#476b75',
+    hillNear: '#294552',
+    ground: '#523624',
+    groundTop: '#8c5c3a',
+    accent: '#2d6e5e',
+    accent2: '#c94232',
+    halo: '#e8dec5',
+    sealChar: '清'
+  },
+  republic: {
     key: 'calendar',
-    label: '月份牌',
-    ink: '#5b3a31',
-    paper: '#f6e6d6',
-    map: { kind: 'tint', toward: '#fbe9dc', amount: 0.18, sat: 0.82, contrast: 0.88 },
-    texture: 'none',
-    border: 'deco',
-    sky: 'airbrush',
-    stars: false,
-    clouds: true
+    label: '民国月份',
+    ink: '#2b201d',
+    paper: '#f8ede2',
+    skyTop: '#f8ede2',
+    skyBot: '#edd8c7',
+    hillFar: '#6b948f',
+    hillNear: '#3d6366',
+    ground: '#9e5c4a',
+    groundTop: '#d99c52',
+    accent: '#cf4e3d',
+    accent2: '#3d706e',
+    halo: '#fff5e0',
+    sealChar: '民'
   },
-  poster: {
+  modern_early: {
     key: 'poster',
-    label: '宣传画',
-    ink: '#221d1b',
-    paper: '#f3e4c2',
-    map: {
-      kind: 'quantize',
-      colors: ['#221d1b', '#b8231d', '#e0412b', '#f2b632', '#f6e7c4', '#2e5d8c', '#4d8a58', '#e98f6b', '#8fb6c9']
-    },
-    texture: 'halftone',
-    border: 'band',
-    sky: 'rays',
-    stars: false,
-    clouds: false
+    label: '红日麦浪',
+    ink: '#1e1d1c',
+    paper: '#f6ebd4',
+    skyTop: '#f7e5b8',
+    skyBot: '#f2c882',
+    hillFar: '#548c68',
+    hillNear: '#32664a',
+    ground: '#d99a3b',
+    groundTop: '#c93b2b',
+    accent: '#c93b2b',
+    accent2: '#2b5e8f',
+    halo: '#fff6d6',
+    sealChar: '新'
   },
-  flat: {
+  contemporary: {
     key: 'flat',
-    label: '扁平',
-    ink: '#2b2d42',
-    paper: '#f4f1ea',
-    map: { kind: 'none' },
-    texture: 'none',
-    border: 'none',
-    sky: 'gradient',
-    stars: true,
-    clouds: true
+    label: '当代晚霞',
+    ink: '#1e2433',
+    paper: '#f7f1e3',
+    skyTop: '#f7c896',
+    skyBot: '#8b9bc7',
+    hillFar: '#3d548a',
+    hillNear: '#223666',
+    ground: '#f5efe2',
+    groundTop: '#223666',
+    accent: '#ff6b4a',
+    accent2: '#2b54a8',
+    halo: '#fffdf6',
+    sealChar: '今'
   }
 };
 
-const ERA_STYLE: Record<EraId, StyleKey> = {
-  prehistoric: 'pottery',
-  xia_shang_zhou: 'bronze',
-  chunqiu_zhanguo: 'bronze',
-  qin_han: 'silkpaint',
-  weijin: 'mural',
-  sui_tang: 'mural',
-  wudai: 'mural',
-  song_yuan: 'song',
-  ming: 'nianhua',
-  qing: 'nianhua',
-  republic: 'calendar',
-  modern_early: 'poster',
-  contemporary: 'flat'
-};
-
-export function styleForEra(eraId: EraId): PortraitStyle {
-  return STYLES[ERA_STYLE[eraId] ?? 'nianhua'];
+export function styleForEra(eraId: EraId): RisoEraPalette {
+  return ERA_PALETTES[eraId] ?? ERA_PALETTES.ming;
 }
 
-/* ---------------------------------------------------------------- 色彩映射 */
+/* ---------------------------------------------------------------- 离屏颗粒与复古网点 */
 
-const hexRgb = (hex: string): [number, number, number] => {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-};
+let cachedGrainCanvas: HTMLCanvasElement | null = null;
 
-/** 低稀有度只略降饱和度，始终保持彩色 */
-const RARITY_SAT: Record<Rarity, number> = { N: 0.72, R: 0.88, SR: 1, SSR: 1, UR: 1 };
-
-interface MapCache {
-  lut?: Uint8ClampedArray;
-  palette?: Array<[number, number, number]>;
-  nearest?: Int16Array;
-}
-const mapCache = new Map<StyleKey, MapCache>();
-
-function cacheFor(style: PortraitStyle): MapCache {
-  let c = mapCache.get(style.key);
-  if (c) return c;
-  c = {};
-  if (style.map.kind === 'ramp') {
-    const stops = style.map.stops.map(hexRgb);
-    const contrast = style.map.contrast ?? 1;
-    const lut = new Uint8ClampedArray(256 * 3);
-    for (let i = 0; i < 256; i++) {
-      const l = Math.min(1, Math.max(0, (i / 255 - 0.5) * contrast + 0.5));
-      const pos = l * (stops.length - 1);
-      const k = Math.min(stops.length - 2, Math.floor(pos));
-      const f = pos - k;
-      for (let ch = 0; ch < 3; ch++) lut[i * 3 + ch] = stops[k][ch] + (stops[k + 1][ch] - stops[k][ch]) * f;
-    }
-    c.lut = lut;
-  } else if (style.map.kind === 'quantize') {
-    c.palette = style.map.colors.map(hexRgb);
-    c.nearest = new Int16Array(32768).fill(-1);
-  }
-  mapCache.set(style.key, c);
-  return c;
-}
-
-/** 对整张画布做时代色彩映射 + 稀有度褪色 */
-export function applyColorMap(ctx: CanvasRenderingContext2D, w: number, h: number, style: PortraitStyle, rarity: Rarity) {
-  const raritySat = RARITY_SAT[rarity] ?? 1;
-  const map = style.map;
-  if (map.kind === 'none' && !map.sat && raritySat === 1) return;
-  const img = ctx.getImageData(0, 0, w, h);
+function getGrainCanvas(): HTMLCanvasElement {
+  if (cachedGrainCanvas) return cachedGrainCanvas;
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d')!;
+  const img = ctx.createImageData(128, 128);
   const d = img.data;
-  const cache = cacheFor(style);
-  const paper = hexRgb(style.paper);
-  const tint = map.kind === 'tint' ? hexRgb(map.toward) : null;
+  const rnd = mulberry32(0x2026a1);
   for (let i = 0; i < d.length; i += 4) {
-    let r = d[i];
-    let g = d[i + 1];
-    let b = d[i + 2];
-    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-    if (map.kind === 'ramp') {
-      const k = Math.round(lum) * 3;
-      r = cache.lut![k];
-      g = cache.lut![k + 1];
-      b = cache.lut![k + 2];
-    } else if (map.kind === 'quantize') {
-      const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
-      let idx = cache.nearest![key];
-      if (idx < 0) {
-        let best = Infinity;
-        idx = 0;
-        const pal = cache.palette!;
-        for (let p = 0; p < pal.length; p++) {
-          const dr = r - pal[p][0];
-          const dg = g - pal[p][1];
-          const db = b - pal[p][2];
-          const dist = dr * dr * 2 + dg * dg * 4 + db * db * 3;
-          if (dist < best) {
-            best = dist;
-            idx = p;
-          }
-        }
-        cache.nearest![key] = idx;
-      }
-      [r, g, b] = cache.palette![idx];
+    const v = (rnd() - 0.5) * 2;
+    if (v > 0) {
+      d[i] = 255;
+      d[i + 1] = 248;
+      d[i + 2] = 232;
+      d[i + 3] = Math.round(v * 20);
     } else {
-      const sat = map.sat ?? 1;
-      if (sat !== 1) {
-        r = lum + (r - lum) * sat;
-        g = lum + (g - lum) * sat;
-        b = lum + (b - lum) * sat;
-      }
-      if (map.kind === 'tint') {
-        const ct = map.contrast ?? 1;
-        r = (r - 128) * ct + 128;
-        g = (g - 128) * ct + 128;
-        b = (b - 128) * ct + 128;
-        r += (tint![0] - r) * map.amount;
-        g += (tint![1] - g) * map.amount;
-        b += (tint![2] - b) * map.amount;
-      }
+      d[i] = 32;
+      d[i + 1] = 24;
+      d[i + 2] = 20;
+      d[i + 3] = Math.round(-v * 20);
     }
-    if (raritySat < 1) {
-      const l = 0.299 * r + 0.587 * g + 0.114 * b;
-      const k = (1 - raritySat) * 0.25;
-      r = l + (r - l) * raritySat + (paper[0] - r) * k;
-      g = l + (g - l) * raritySat + (paper[1] - g) * k;
-      b = l + (b - l) * raritySat + (paper[2] - b) * k;
-    }
-    d[i] = r;
-    d[i + 1] = g;
-    d[i + 2] = b;
   }
   ctx.putImageData(img, 0, 0);
-}
-
-/* ---------------------------------------------------------------- 纹理 */
-
-const textureCache = new Map<string, HTMLCanvasElement>();
-
-function makeTexture(kind: PortraitStyle['texture'], w: number, h: number): HTMLCanvasElement {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const ctx = c.getContext('2d')!;
-  const rnd = mulberry32(0x51a7 + kind.length * 977);
-  const dots = (n: number, color: () => string, rMin: number, rMax: number) => {
-    for (let i = 0; i < n; i++) {
-      ctx.fillStyle = color();
-      ctx.beginPath();
-      ctx.arc(rnd() * w, rnd() * h, rMin + rnd() * (rMax - rMin), 0, Math.PI * 2);
-      ctx.fill();
-    }
-  };
-  const blotch = (n: number, rgb: string, aMax: number, rMin: number, rMax: number) => {
-    for (let i = 0; i < n; i++) {
-      const x = rnd() * w;
-      const y = rnd() * h;
-      const r = rMin + rnd() * (rMax - rMin);
-      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(${rgb},${(aMax * (0.5 + rnd() * 0.5)).toFixed(3)})`);
-      g.addColorStop(1, `rgba(${rgb},0)`);
-      ctx.fillStyle = g;
-      ctx.fillRect(x - r, y - r, r * 2, r * 2);
-    }
-  };
-  const cracks = (n: number, color: string, width: number) => {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    for (let i = 0; i < n; i++) {
-      let x = rnd() * w;
-      let y = rnd() * h;
-      let a = rnd() * Math.PI * 2;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      for (let s = 0; s < 6 + rnd() * 8; s++) {
-        a += (rnd() - 0.5) * 1.1;
-        x += Math.cos(a) * (6 + rnd() * 10);
-        y += Math.sin(a) * (6 + rnd() * 10);
-        ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    }
-  };
-  const vignette = (rgb: string, a: number) => {
-    const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.62);
-    g.addColorStop(0, `rgba(${rgb},0)`);
-    g.addColorStop(1, `rgba(${rgb},${a})`);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-  };
-
-  switch (kind) {
-    case 'speckle':
-      blotch(10, '255,236,200', 0.14, 30, 80);
-      dots(900, () => (rnd() < 0.55 ? 'rgba(40,20,10,0.28)' : 'rgba(255,238,205,0.32)'), 0.5, 1.6);
-      vignette('120,50,20', 0.22);
-      break;
-    case 'patina':
-      blotch(46, '111,191,165', 0.32, 6, 28);
-      blotch(18, '200,150,60', 0.18, 4, 16);
-      dots(700, () => (rnd() < 0.5 ? 'rgba(10,20,16,0.3)' : 'rgba(170,220,190,0.25)'), 0.4, 1.4);
-      vignette('20,60,50', 0.22);
-      break;
-    case 'flake':
-      for (let i = 0; i < 26; i++) {
-        const x = rnd() * w;
-        const y = rnd() * h;
-        ctx.fillStyle = `rgba(233,214,176,${(0.25 + rnd() * 0.3).toFixed(2)})`;
-        ctx.beginPath();
-        for (let k = 0; k < 7; k++) {
-          const a = (k / 7) * Math.PI * 2;
-          const r = 3 + rnd() * 9;
-          k ? ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : ctx.moveTo(x + r, y);
-        }
-        ctx.fill();
-      }
-      cracks(6, 'rgba(60,35,25,0.35)', 0.8);
-      dots(500, () => 'rgba(90,50,30,0.18)', 0.4, 1.2);
-      vignette('120,70,40', 0.25);
-      break;
-    case 'silk':
-      for (let y = 0; y < h; y += 2) {
-        ctx.fillStyle = y % 4 ? 'rgba(255,248,230,0.06)' : 'rgba(80,60,30,0.05)';
-        ctx.fillRect(0, y, w, 1);
-      }
-      for (let x = 0; x < w; x += 3) {
-        ctx.fillStyle = 'rgba(80,60,30,0.035)';
-        ctx.fillRect(x, 0, 1, h);
-      }
-      blotch(8, '150,110,60', 0.12, 8, 30);
-      vignette('170,110,50', 0.14);
-      break;
-    case 'woodblock':
-      for (let i = 0; i < 760; i++) {
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 250, 235, 0.14)' : 'rgba(29, 25, 23, 0.08)';
-        ctx.fillRect((i * 73) % w, (i * 137) % h, 1.5, 1.5);
-      }
-      break;
-    case 'halftone':
-      ctx.fillStyle = 'rgba(30,20,15,0.07)';
-      for (let y = 0; y < h; y += 4) {
-        for (let x = (y / 4) % 2 ? 2 : 0; x < w; x += 4) {
-          ctx.beginPath();
-          ctx.arc(x, y, 0.9, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      dots(300, () => 'rgba(245,230,200,0.25)', 0.5, 1.2);
-      vignette('80,30,10', 0.22);
-      break;
-    case 'none':
-      break;
-  }
+  cachedGrainCanvas = c;
   return c;
 }
 
-export function drawTexture(ctx: CanvasRenderingContext2D, w: number, h: number, style: PortraitStyle) {
-  if (style.texture === 'none') return;
-  const key = `${style.texture}:${w}x${h}`;
-  let tex = textureCache.get(key);
-  if (!tex) {
-    tex = makeTexture(style.texture, w, h);
-    textureCache.set(key, tex);
+const halftoneCache = new Map<string, HTMLCanvasElement>();
+const halftonePatternCache = new WeakMap<CanvasRenderingContext2D, Map<string, CanvasPattern | null>>();
+const grainPatternCache = new WeakMap<CanvasRenderingContext2D, CanvasPattern | null>();
+
+export function getHalftonePattern(
+  ctx: CanvasRenderingContext2D,
+  color: string,
+  alpha = 0.2,
+  step = 8,
+  radius = 1.35
+): CanvasPattern | null {
+  const key = `${color}_${alpha}_${step}_${radius}`;
+  let ctxMap = halftonePatternCache.get(ctx);
+  if (!ctxMap) {
+    ctxMap = new Map();
+    halftonePatternCache.set(ctx, ctxMap);
   }
-  ctx.drawImage(tex, 0, 0);
+  if (ctxMap.has(key)) return ctxMap.get(key) ?? null;
+
+  let tile = halftoneCache.get(key);
+  if (!tile) {
+    tile = document.createElement('canvas');
+    tile.width = step;
+    tile.height = step;
+    const tctx = tile.getContext('2d')!;
+    tctx.globalAlpha = alpha;
+    tctx.fillStyle = color;
+    tctx.beginPath();
+    tctx.arc(step / 2, step / 2, radius, 0, Math.PI * 2);
+    tctx.fill();
+    halftoneCache.set(key, tile);
+  }
+  const pat = ctx.createPattern(tile, 'repeat');
+  ctxMap.set(key, pat);
+  return pat;
 }
 
-/* ---------------------------------------------------------------- 画框纹样 */
-
-export function drawBorder(ctx: CanvasRenderingContext2D, w: number, h: number, style: PortraitStyle) {
-  ctx.save();
-  const bands = (bh: number, fill: string, motif: (y0: number, bh: number) => void) => {
-    for (const y0 of [0, h - bh]) {
-      ctx.fillStyle = fill;
-      ctx.fillRect(0, y0, w, bh);
-      motif(y0, bh);
-    }
-  };
-  switch (style.border) {
-    case 'spiral':
-      // 彩陶旋涡纹带
-      bands(14, '#7a2a17', (y0, bh) => {
-        ctx.strokeStyle = '#24150e';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        for (let x = 0; x <= w; x += 2) {
-          const y = y0 + bh / 2 + Math.sin(x / 9) * (bh / 2 - 3);
-          x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-        }
-        ctx.stroke();
-        ctx.fillStyle = '#f0dcb4';
-        for (let x = 9 * Math.PI; x < w; x += 18 * Math.PI) {
-          ctx.beginPath();
-          ctx.arc(x - 9 * Math.PI * 0.5, y0 + bh / 2, 2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      });
-      break;
-    case 'thunder':
-      // 青铜雷纹带
-      bands(14, '#14201c', (y0, bh) => {
-        ctx.strokeStyle = '#8fb69a';
-        ctx.lineWidth = 1.3;
-        for (let x = 4; x < w; x += 22) {
-          const s = bh - 6;
-          const cy = y0 + 3;
-          ctx.beginPath();
-          ctx.moveTo(x, cy + s);
-          ctx.lineTo(x, cy);
-          ctx.lineTo(x + s, cy);
-          ctx.lineTo(x + s, cy + s * 0.75);
-          ctx.lineTo(x + s * 0.3, cy + s * 0.75);
-          ctx.lineTo(x + s * 0.3, cy + s * 0.3);
-          ctx.lineTo(x + s * 0.65, cy + s * 0.3);
-          ctx.stroke();
-        }
-      });
-      break;
-    case 'cloud':
-      // 汉代云气纹带
-      bands(13, '#b8322a', (y0, bh) => {
-        ctx.strokeStyle = '#f3e4c4';
-        ctx.lineWidth = 1.6;
-        for (let x = 10; x < w; x += 30) {
-          const cy = y0 + bh / 2;
-          ctx.beginPath();
-          ctx.arc(x, cy, 3.6, Math.PI * 0.2, Math.PI * 1.9);
-          ctx.moveTo(x + 3.6, cy);
-          ctx.quadraticCurveTo(x + 12, cy - 6, x + 18, cy);
-          ctx.quadraticCurveTo(x + 22, cy + 4, x + 25, cy - 1);
-          ctx.stroke();
-        }
-      });
-      break;
-    case 'pearls':
-      // 唐代联珠纹带
-      bands(12, '#7a2e1d', (y0, bh) => {
-        ctx.fillStyle = '#e9d6b0';
-        for (let x = 7; x < w; x += 13) {
-          ctx.beginPath();
-          ctx.arc(x, y0 + bh / 2, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      });
-      break;
-    case 'mount': {
-      // 宋画装裱：绫边 + 细线
-      ctx.strokeStyle = '#b9a37a';
-      ctx.lineWidth = 10;
-      ctx.strokeRect(0, 0, w, h);
-      ctx.strokeStyle = '#6b4a2a';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(5.5, 5.5, w - 11, h - 11);
-      break;
-    }
-    case 'double':
-      ctx.strokeStyle = '#c8241f';
-      ctx.lineWidth = 8;
-      ctx.strokeRect(0, 0, w, h);
-      ctx.strokeStyle = '#f2c230';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(6.5, 6.5, w - 13, h - 13);
-      break;
-    case 'deco': {
-      ctx.strokeStyle = '#c99a4b';
-      ctx.lineWidth = 1.4;
-      ctx.strokeRect(6.5, 6.5, w - 13, h - 13);
-      ctx.lineWidth = 2.4;
-      const L = 22;
-      for (const [x, y, sx, sy] of [
-        [11, 11, 1, 1],
-        [w - 11, 11, -1, 1],
-        [11, h - 11, 1, -1],
-        [w - 11, h - 11, -1, -1]
-      ]) {
-        ctx.beginPath();
-        ctx.moveTo(x, y + L * sy);
-        ctx.lineTo(x, y);
-        ctx.lineTo(x + L * sx, y);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(x + 6 * sx, y + 6 * sy, 2, 0, Math.PI * 2);
-        ctx.fillStyle = '#c99a4b';
-        ctx.fill();
-      }
-      break;
-    }
-    case 'band':
-      ctx.fillStyle = '#b8231d';
-      ctx.fillRect(0, h - 14, w, 14);
-      ctx.fillStyle = '#f2b632';
-      ctx.fillRect(0, h - 16, w, 2);
-      break;
-    case 'none':
-      break;
+/** 全图叠加细腻 Riso 孔版纸张颗粒 */
+export function drawRisoPaperGrain(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  let pat = grainPatternCache.get(ctx);
+  if (pat === undefined) {
+    pat = ctx.createPattern(getGrainCanvas(), 'repeat');
+    grainPatternCache.set(ctx, pat);
   }
+  if (!pat) return;
+  ctx.save();
+  ctx.fillStyle = pat;
+  ctx.fillRect(0, 0, w, h);
   ctx.restore();
 }
 
-/* ---------------------------------------------------------------- 稀有度档次 */
+/** 稀有度特种印刷工艺层（N/R 清爽无脏边，SR 角花，SSR 鎏金箔，UR 虹彩流光烫印） */
+export function drawRisoRarityFinish(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  rarity: Rarity,
+  t: number
+) {
+  ctx.save();
 
-function sparkle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {
+  if (rarity === 'UR') {
+    // 虹彩全息斜向流光带
+    const shift = Math.sin(t * 0.9) * 32;
+    const urGrad = ctx.createLinearGradient(0, 0, w, h);
+    urGrad.addColorStop(0, '#ff85b3');
+    urGrad.addColorStop(0.35, '#f7d560');
+    urGrad.addColorStop(0.7, '#6be5d9');
+    urGrad.addColorStop(1, '#ff9ab8');
+
+    ctx.save();
+    ctx.globalAlpha = 0.12;
+    ctx.fillStyle = urGrad;
+    ctx.beginPath();
+    ctx.moveTo(130 + shift, 0);
+    ctx.lineTo(290 + shift, 0);
+    ctx.lineTo(110 + shift, h);
+    ctx.lineTo(-50 + shift, h);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(520 - shift * 0.6, 0);
+    ctx.lineTo(640 - shift * 0.6, 0);
+    ctx.lineTo(460 - shift * 0.6, h);
+    ctx.lineTo(340 - shift * 0.6, h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 虹彩烫印双层画框
+    ctx.strokeStyle = urGrad;
+    ctx.lineWidth = 4.5;
+    roundRectPath(ctx, 7, 7, w - 14, h - 14, 10);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 245, 205, 0.72)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([5, 5]);
+    roundRectPath(ctx, 14, 14, w - 28, h - 28, 7);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 动态星尘闪点
+    drawSparkle(ctx, 354, 118, 8 + Math.sin(t * 2.4) * 1.5, '#fff6cc', 0.85);
+    drawSparkle(ctx, 774, 148, 7 + Math.cos(t * 2.1) * 1.5, '#ffd8ec', 0.85);
+    drawSparkle(ctx, 412, 312, 5.5 + Math.sin(t * 2.8 + 1) * 1.2, '#b8f5ee', 0.78);
+  } else if (rarity === 'SSR') {
+    // 鎏金箔烫印双线画框
+    const goldGrad = ctx.createLinearGradient(0, 0, w, h);
+    goldGrad.addColorStop(0, '#f5d56c');
+    goldGrad.addColorStop(0.5, '#d9981e');
+    goldGrad.addColorStop(1, '#fae394');
+    ctx.strokeStyle = goldGrad;
+    ctx.lineWidth = 3.2;
+    roundRectPath(ctx, 7, 7, w - 14, h - 14, 10);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(247, 226, 139, 0.68)';
+    ctx.lineWidth = 1.1;
+    ctx.setLineDash([6, 4]);
+    roundRectPath(ctx, 14, 14, w - 28, h - 28, 7);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    drawSparkle(ctx, 360, 122, 7.5 + Math.sin(t * 2) * 1.2, '#f5cf58', 0.85);
+    drawSparkle(ctx, 772, 150, 6 + Math.cos(t * 1.8) * 1.1, '#f5cf58', 0.75);
+  } else if (rarity === 'SR') {
+    // 极简四角落金墨装裱线
+    ctx.strokeStyle = 'rgba(217, 155, 38, 0.55)';
+    ctx.lineWidth = 1.6;
+    roundRectPath(ctx, 9, 9, w - 18, h - 18, 9);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+export function drawSparkle(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  color: string,
+  alpha = 0.85
+) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.moveTo(x, y - r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.quadraticCurveTo(x, y, x, y + r);
-  ctx.quadraticCurveTo(x, y, x - r, y);
-  ctx.quadraticCurveTo(x, y, x, y - r);
+  ctx.quadraticCurveTo(x + r * 0.16, y - r * 0.16, x + r, y);
+  ctx.quadraticCurveTo(x + r * 0.16, y + r * 0.16, x, y + r);
+  ctx.quadraticCurveTo(x - r * 0.16, y + r * 0.16, x - r, y);
+  ctx.quadraticCurveTo(x - r * 0.16, y - r * 0.16, x, y - r);
+  ctx.closePath();
   ctx.fill();
+  ctx.restore();
 }
 
-/** 人物身后的光（画在人物之前、色彩映射之后不会被吃掉，因此在映射后用 screen 叠加） */
-export function drawRarityAura(
+export function roundRectPath(
   ctx: CanvasRenderingContext2D,
-  rarity: Rarity,
-  fx: number,
-  fy: number,
-  t: number
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
 ) {
-  if (rarity !== 'SSR' && rarity !== 'UR') return;
-  ctx.save();
-  ctx.globalCompositeOperation = 'screen';
-  const pulse = 1 + Math.sin(t * 1.6) * 0.06;
-  const r = 92 * pulse;
-  const g = ctx.createRadialGradient(fx, fy, 0, fx, fy, r);
-  if (rarity === 'SSR') {
-    g.addColorStop(0, 'rgba(255,214,120,0.55)');
-    g.addColorStop(0.5, 'rgba(230,170,60,0.22)');
-    g.addColorStop(1, 'rgba(230,170,60,0)');
-  } else {
-    g.addColorStop(0, 'rgba(255,230,250,0.6)');
-    g.addColorStop(0.35, 'rgba(255,150,200,0.3)');
-    g.addColorStop(0.7, 'rgba(120,220,230,0.16)');
-    g.addColorStop(1, 'rgba(120,220,230,0)');
-  }
-  ctx.fillStyle = g;
-  ctx.fillRect(fx - r, fy - r, r * 2, r * 2);
-  ctx.restore();
-}
-
-export function drawRarityFrame(ctx: CanvasRenderingContext2D, w: number, h: number, rarity: Rarity, seed: number, t: number) {
-  if (rarity === 'N' || rarity === 'R') return;
-  ctx.save();
-  if (rarity === 'SR') {
-    ctx.strokeStyle = 'rgba(255,250,240,0.8)';
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(4.5, 4.5, w - 9, h - 9);
-    ctx.restore();
-    return;
-  }
-  let stroke: CanvasGradient;
-  if (rarity === 'SSR') {
-    stroke = ctx.createLinearGradient(0, 0, w, h);
-    stroke.addColorStop(0, '#fff1b8');
-    stroke.addColorStop(0.3, '#d9a432');
-    stroke.addColorStop(0.55, '#fff6d0');
-    stroke.addColorStop(0.8, '#b9821f');
-    stroke.addColorStop(1, '#ffe08a');
-  } else {
-    const shift = (t * 0.15) % 1;
-    stroke = ctx.createLinearGradient(-w * shift, 0, w * (2 - shift), h);
-    ['#ff7eb3', '#ffd36e', '#8ef0c8', '#7ec8ff', '#c79bff', '#ff7eb3', '#ffd36e'].forEach((c, i, arr) =>
-      stroke.addColorStop(i / (arr.length - 1), c)
-    );
-  }
-  ctx.strokeStyle = stroke;
-  ctx.lineWidth = 5;
-  ctx.strokeRect(2.5, 2.5, w - 5, h - 5);
-  // 四角云头
-  ctx.lineWidth = 2.2;
-  for (const [x, y, sx, sy] of [
-    [10, 10, 1, 1],
-    [w - 10, 10, -1, 1],
-    [10, h - 10, 1, -1],
-    [w - 10, h - 10, -1, -1]
-  ]) {
-    ctx.beginPath();
-    ctx.arc(x + 7 * sx, y + 7 * sy, 7, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  // 闪光
-  const rnd = mulberry32(seed ^ 0x5eed);
-  const color = rarity === 'SSR' ? '#fff4c2' : '#ffffff';
-  for (let i = 0; i < (rarity === 'UR' ? 9 : 6); i++) {
-    const x = 20 + rnd() * (w - 40);
-    const y = 16 + rnd() * (h * 0.55);
-    const tw = 0.55 + 0.45 * Math.sin(t * 2.4 + i * 1.9);
-    sparkle(ctx, x, y, (4 + rnd() * 4) * tw, color);
-  }
-  ctx.restore();
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
 }

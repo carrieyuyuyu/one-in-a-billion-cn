@@ -147,9 +147,9 @@ export const RadarChart: React.FC<RadarChartProps> = ({ attributes, ranks, tiers
             {selectedAxis.label} {attributes[selectedAxis.key]} 分
           </strong>
           {selectedKey === 'joy' && happiness ? (
-            <> / 100 · {happiness.label}。{happiness.summary} 按全史人生切片估算，满足感超过约 {exceededPercent(ranks.joy)}% 的样本；指数不等于百分位。</>
+            <> / 100 · {happiness.label}。{happiness.summary}这一刻的心境，大约胜过历史上 {exceededPercent(ranks.joy)}% 的瞬间。</>
           ) : (
-            <>：第 {formatRank(ranks[selectedAxis.key])} 名 / 100 亿人，超越了 {exceededPercent(ranks[selectedAxis.key])}% 的人类</>
+            <>：第 {formatRank(ranks[selectedAxis.key])} 名 / 百亿人，超过了 {exceededPercent(ranks[selectedAxis.key])}% 的人</>
           )}
         </div>
       )}

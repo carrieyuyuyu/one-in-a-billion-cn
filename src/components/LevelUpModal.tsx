@@ -106,7 +106,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
                 </div>
               ))}
               <div className="levelup-unlock-item">
-                获得升级宝箱 ×{gainedChests}
+                获得升级礼包 ×{gainedChests}
               </div>
             </div>
           </div>

@@ -65,7 +65,7 @@ import {
   snapshot,
   identityOf
 } from './universe';
-import { rememberedPersonName, rememberPersonName, validPersonName } from '../data/names';
+import { NAME_MODEL_VERSION, rememberedPersonName, rememberPersonName, validPersonName } from '../data/names';
 import { careerContext, getCareerProfile } from '../data/occupationModel';
 import { circumstanceWish, wishFitsHappiness } from '../data/happinessWishes';
 
@@ -267,7 +267,7 @@ export function snapshotCard(card: PersonCard): CardSnapshot {
 }
 
 export function collectedCardMeta(card: PersonCard, meta: CardMeta): CardMeta {
-  rememberPersonName(card.personId, { name: card.name, kind: card.nameKind ?? 'formal', version: card.nameVersion ?? 1 });
+  rememberPersonName(card.personId, { name: card.name, kind: card.nameKind ?? 'formal', version: card.nameVersion ?? NAME_MODEL_VERSION });
   return { ...meta, snapshot: snapshotCard(card), rating: { rarity: card.rarity, score: card.score, rankNumber: card.rankNumber } };
 }
 
@@ -438,18 +438,29 @@ function ordinaryWish(snap: Snapshot, birthplace: string): string {
   if (happiness) {
     const f = happiness.factors;
     if (f.needs < 30 || f.safety < 30 || f.comfort < 25 || f.bonds < 35 || f.purpose < 25) {
-      return circumstanceWish(happiness, stage, rng);
+      return circumstanceWish(happiness, stage, rng, snap.year, identity.era.id);
     }
   }
   const career = getCareerProfile(snap.occupation);
   if (career && (stage === 'adult' || stage === 'elder')) {
-    const wish = snap.occupation.startsWith('退休')
-      ? pickOne(['这些年忙过不少事，如今想把身体照顾好，也留些时间给家人和自己的爱好。', '想把过去积累的经验慢慢整理出来，往后过得安稳自在些。'], rng)
-      : pickOne(career.wishes, rng);
-    return happiness && !wishFitsHappiness(wish, happiness) ? circumstanceWish(happiness, stage, rng) : wish;
+    if (snap.occupation.startsWith('退休')) {
+      const wish = pickOne(
+        ['忙了大半辈子，如今只想顾好身子骨，多留些功夫陪家人、弄点自己喜欢的。', '退下来倒清闲了，盼着往后吃得香睡得稳，日子过得自在些。'],
+        rng
+      );
+      return happiness && !wishFitsHappiness(wish, happiness) ? circumstanceWish(happiness, stage, rng, snap.year, identity.era.id) : wish;
+    }
+    // 60% 走时代/地域/职业梗愿望池，40% 走职业大类心愿，兼顾历史梗味与行当贴合度
+    const preferEraPool = rng() < 0.6;
+    if (preferEraPool) {
+      const poolWish = ordinaryWishFromPool(snap, birthplace);
+      if (!happiness || wishFitsHappiness(poolWish, happiness)) return poolWish;
+    }
+    const wish = pickOne(career.wishes, rng);
+    return happiness && !wishFitsHappiness(wish, happiness) ? circumstanceWish(happiness, stage, rng, snap.year, identity.era.id) : wish;
   }
   const wish = ordinaryWishFromPool(snap, birthplace);
-  return happiness && !wishFitsHappiness(wish, happiness) ? circumstanceWish(happiness, stage, rng) : wish;
+  return happiness && !wishFitsHappiness(wish, happiness) ? circumstanceWish(happiness, stage, rng, snap.year, identity.era.id) : wish;
 }
 
 function ordinaryWishFromPool(snap: Snapshot, birthplace: string): string {
@@ -690,7 +701,7 @@ export function buildCard(snap: Snapshot): PersonCard {
     seed,
     name: identity.name,
     nameKind: identity.nameKind ?? 'formal',
-    nameVersion: identity.nameVersion ?? 1,
+    nameVersion: identity.nameVersion ?? NAME_MODEL_VERSION,
     gender: identity.gender,
     rarity,
     score: snap.score,
