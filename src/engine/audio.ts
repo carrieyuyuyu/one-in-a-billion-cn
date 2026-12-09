@@ -26,6 +26,7 @@ class SoundEngine {
   private voiceBus: GainNode | null = null;
   private reverbBus: GainNode | null = null;
   private _muted = false;
+  private _gachaSfxMuted = false;
   private voiceGeneration = 0;
 
   private voiceCache = new Map<VoiceKey, AudioBuffer>();
@@ -46,6 +47,21 @@ class SoundEngine {
     if (val) {
       this.stopCeremonyAudio();
     }
+  }
+
+  public get gachaSfxMuted(): boolean {
+    return this._gachaSfxMuted;
+  }
+
+  public set gachaSfxMuted(val: boolean) {
+    this._gachaSfxMuted = val;
+    if (val) {
+      this.stopCeremonyAudio();
+    }
+  }
+
+  private isGachaSilent(): boolean {
+    return this._muted || this._gachaSfxMuted;
   }
 
   private createImpulseResponse(ctx: AudioContext, duration = 1.3, decay = 2.6): AudioBuffer {
@@ -299,7 +315,7 @@ class SoundEngine {
   }
 
   public playVoice(key: VoiceKey): void {
-    if (this._muted || typeof window === 'undefined') return;
+    if (this.isGachaSilent() || typeof window === 'undefined') return;
     const ctx = this.ensureContext();
     this.stopActiveVoice();
     if (VOICE_BUFFER_ONLY) {
@@ -448,6 +464,7 @@ class SoundEngine {
   }
 
   public playTear(tier?: Rarity) {
+    if (this.isGachaSilent()) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
     const bufferSize = ctx.sampleRate * 0.22;
@@ -488,6 +505,7 @@ class SoundEngine {
   }
 
   public playReveal(rarity: Rarity) {
+    if (this.isGachaSilent()) return;
     if (rarity === 'N') {
       this.pluck(392, 0, 0.05);
       return;
@@ -584,6 +602,7 @@ class SoundEngine {
   }
 
   public sfx(name: SfxName, tier = 0) {
+    if (this.isGachaSilent()) return;
     const P = SoundEngine.PENTA;
     switch (name) {
       case 'flip':
@@ -632,6 +651,140 @@ class SoundEngine {
         this.harpGliss([1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093, 2637.02], 0.02, 0.042, 0.048);
         break;
     }
+  }
+
+  /** 上升滑音：用于蓄力聚能 */
+  private sweepTone(
+    f0: number,
+    f1: number,
+    duration: number,
+    offset: number,
+    type: OscillatorType,
+    volume: number,
+    reverbSend = 0.25,
+    ceremony = true
+  ) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime + offset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f0, now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), now + duration);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(volume, now + duration * 0.72);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    this.connectOutput(gain, reverbSend);
+    if (ceremony) this.trackCeremonySource(osc);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  /** 高级卡第 1 段：蓄力音效（0 ~ 0.34s，能量收拢 + 低频上扬） */
+  public playHighCardCharge(rarity: Rarity, simplified = false) {
+    if (this.isGachaSilent()) return;
+    const dur = simplified ? 0.18 : 0.32;
+    if (rarity === 'SR') {
+      this.noise(dur, 0, 'bandpass', 320, 2200, simplified ? 0.065 : 0.095, 0.28, true);
+      this.sweepTone(196, 523.25, dur, 0, 'sine', simplified ? 0.055 : 0.08, 0.3, true);
+      return;
+    }
+    if (rarity === 'SSR') {
+      this.noise(dur, 0, 'bandpass', 260, 2800, simplified ? 0.08 : 0.12, 0.34, true);
+      this.sweepTone(146.83, 587.33, dur, 0, 'triangle', simplified ? 0.065 : 0.095, 0.35, true);
+      this.thump(115, 58, 0.18, 0, simplified ? 0.16 : 0.24, true);
+      return;
+    }
+    // UR
+    this.noise(dur, 0, 'bandpass', 220, 3400, simplified ? 0.09 : 0.14, 0.4, true);
+    this.sweepTone(110, 659.25, dur, 0, 'sawtooth', simplified ? 0.04 : 0.058, 0.38, true);
+    this.sweepTone(220, 880, dur, 0.02, 'sine', simplified ? 0.05 : 0.075, 0.38, true);
+    this.thump(130, 48, 0.22, 0, simplified ? 0.2 : 0.3, true);
+  }
+
+  /** 高级卡第 2 段：爆发冲击音效（与爆闪、冲击波同帧触发） */
+  public playHighCardBurst(rarity: Rarity, simplified = false) {
+    if (this.isGachaSilent()) return;
+    if (rarity === 'SR') {
+      this.thump(145, 48, 0.3, 0, simplified ? 0.22 : 0.32, true);
+      this.noise(0.24, 0, 'highpass', 2600, 1100, simplified ? 0.07 : 0.11, 0.32, true);
+      this.brassChord([261.63, 392, 523.25], simplified ? 0.75 : 1.05, 0.01, simplified ? 0.036 : 0.048);
+      return;
+    }
+    if (rarity === 'SSR') {
+      this.thump(160, 38, 0.42, 0, simplified ? 0.3 : 0.42, true);
+      this.thump(82, 30, 0.48, 0.01, simplified ? 0.2 : 0.3, true);
+      this.noise(0.32, 0, 'highpass', 3600, 1400, simplified ? 0.1 : 0.15, 0.4, true);
+      [1, 2.76, 5.4].forEach((m, i) =>
+        this.playTone(110 * m, 1.3 - i * 0.25, 0, 'sine', (simplified ? 0.065 : 0.095) / (i + 1), 0.42, true)
+      );
+      this.brassChord([261.63, 392, 523.25, 659.25], simplified ? 0.9 : 1.35, 0.015, simplified ? 0.042 : 0.056);
+      return;
+    }
+    // UR：强力重低音冲击 + 破空声 + 华丽全音域和弦爆发
+    this.thump(165, 32, 0.56, 0, simplified ? 0.34 : 0.48, true);
+    this.thump(86, 26, 0.62, 0.012, simplified ? 0.24 : 0.36, true);
+    this.noise(0.45, 0, 'highpass', 4800, 1800, simplified ? 0.11 : 0.16, 0.45, true);
+    this.brassChord([130.81, 196, 261.63, 392, 523.25], simplified ? 1.0 : 1.55, 0.01, simplified ? 0.048 : 0.068);
+    this.harpGliss([523.25, 659.25, 783.99, 1046.5, 1318.51], 0.02, 0.036, simplified ? 0.048 : 0.064);
+  }
+
+  /** 高级卡第 3 段：角色立体登场 + 短主题音乐 */
+  public playHighCardEntrance(rarity: Rarity, simplified = false) {
+    if (this.isGachaSilent()) return;
+    if (simplified) {
+      const notes =
+        rarity === 'UR'
+          ? [523.25, 659.25, 783.99, 1046.5, 1318.51]
+          : rarity === 'SSR'
+            ? [523.25, 659.25, 783.99, 1046.5]
+            : [523.25, 659.25, 783.99];
+      this.harpGliss(notes, 0, 0.048, 0.056);
+      return;
+    }
+    if (rarity === 'SR') {
+      // 轻灵紫藤五声短主题
+      this.harpGliss([523.25, 659.25, 783.99, 880, 1046.5], 0, 0.065, 0.068);
+      const theme: Array<[number, number, number]> = [
+        [659.25, 0.22, 0.45],
+        [783.99, 0.46, 0.45],
+        [1046.5, 0.72, 0.85]
+      ];
+      theme.forEach(([f, off, dur]) => this.playTone(f, dur, off, 'triangle', 0.072, 0.34, true));
+      return;
+    }
+    if (rarity === 'SSR') {
+      // 鎏金古筝大七琶音 + 温暖铜管 + 东方主题短句
+      this.brassChord([261.63, 392, 493.88, 659.25], 1.75, 0.02, 0.046);
+      this.harpGliss([392, 523.25, 659.25, 783.99, 987.77, 1046.5, 1318.51], 0, 0.052, 0.07);
+      const melody: Array<[number, number, number]> = [
+        [783.99, 0.36, 0.42],
+        [880.0, 0.62, 0.38],
+        [1046.5, 0.88, 0.52],
+        [1318.51, 1.18, 0.9]
+      ];
+      melody.forEach(([f, off, dur]) => {
+        this.playTone(f, dur, off, 'triangle', 0.07, 0.42, true);
+        this.playTone(f * 2, dur * 0.55, off, 'sine', 0.024, 0.45, true);
+      });
+      return;
+    }
+    // UR：全音域管弦短主题 + 双层五声华彩 + 星辉高音
+    this.brassChord([130.81, 261.63, 392, 523.25, 659.25], 2.0, 0, 0.056);
+    this.harpGliss([261.63, 392, 523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093], 0.02, 0.044, 0.074);
+    const urTheme: Array<[number, number, number]> = [
+      [783.99, 0.38, 0.38],
+      [1046.5, 0.64, 0.36],
+      [1174.66, 0.88, 0.34],
+      [1318.51, 1.12, 0.48],
+      [1567.98, 1.42, 0.95]
+    ];
+    urTheme.forEach(([f, off, dur]) => {
+      this.playTone(f, dur, off, 'triangle', 0.075, 0.46, true);
+      this.playTone(f * 2, dur * 0.6, off + 0.02, 'sine', 0.028, 0.5, true);
+    });
   }
 
   public playClick() {

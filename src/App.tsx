@@ -3,6 +3,7 @@ import {
   BookOpen,
   Heart,
   Home,
+  SlidersHorizontal,
   Sparkles,
   Store,
   Trophy,
@@ -12,7 +13,7 @@ import {
 } from 'lucide-react';
 import { BinderView } from './components/BinderView';
 import { GameGuide } from './components/GameGuide';
-import { Ceremony, CeremonyEvent, REVEAL_DONE, REVEAL_PRESENT } from './components/Ceremony';
+import { Ceremony, CeremonyEvent, REVEAL_PRESENT, getCeremonyTiming } from './components/Ceremony';
 import { InkCanvas } from './components/InkCanvas';
 import { ChestRewardSummary, LevelBar } from './components/LevelBar';
 import { LevelUpModal } from './components/LevelUpModal';
@@ -68,6 +69,7 @@ export function App() {
   const [save, setSave] = useState<SaveState>(() => {
     const loaded = loadSave();
     soundEngine.muted = loaded.muted;
+    soundEngine.gachaSfxMuted = Boolean(loaded.gachaSfxMuted);
     return loaded;
   });
 
@@ -91,25 +93,52 @@ export function App() {
   const [levelUpModal, setLevelUpModal] = useState<{ fromLevel: number; toLevel: number } | null>(null);
   const [toastText, setToastText] = useState<string | null>(null);
   const [ceremony, setCeremony] = useState<CeremonyEvent | null>(null);
+  const [revealSeq, setRevealSeq] = useState(0);
+  const [ceremonySkipped, setCeremonySkipped] = useState(false);
   const [revealLocked, setRevealLocked] = useState(false);
+  const [prefsOpen, setPrefsOpen] = useState(false);
   const [autoOpen, setAutoOpen] = useState<{ count: number; id: number } | null>(null);
   const [pullCount, setPullCount] = useState<1 | 5 | 10>(1);
   // 开始撕包时就预先抽好的卡（单抽每种卡包一张，多连按 packId+count 缓存）；撕到一半松手不会重抽
   const pendingRef = useRef<Partial<Record<PackId, PersonCard>>>({});
   const pendingMultiRef = useRef<{ packId: PackId; count: number; cards: PersonCard[] } | null>(null);
   const lockTimerRef = useRef<number | null>(null);
+  const ceremonySeqRef = useRef(0);
   const toastTimerRef = useRef<number | null>(null);
   // 同名之缘包：每包开前输入一个名字（开完即清空，下次输入框会预填上次的名字）
   const [namesakeName, setNamesakeName] = useState<string | null>(() => loadNamesakePref().name);
   const [namesakeGender, setNamesakeGender] = useState<'男' | '女' | null>(() => loadNamesakePref().gender);
   const [nameDialog, setNameDialog] = useState<{ name: string; gender: '男' | '女' | null } | null>(null);
 
-  const startCeremony = useCallback((rarity: Rarity, origin?: { x: number; y: number }, isFoil?: boolean) => {
-    setCeremony({ id: Date.now(), rarity, origin, isFoil });
-    setRevealLocked(true);
-    if (lockTimerRef.current) window.clearTimeout(lockTimerRef.current);
-    lockTimerRef.current = window.setTimeout(() => setRevealLocked(false), REVEAL_DONE[rarity]);
-  }, []);
+  const startCeremony = useCallback(
+    (
+      rarity: Rarity,
+      options?: {
+        card?: PersonCard;
+        simplified?: boolean;
+        origin?: { x: number; y: number };
+        isFoil?: boolean;
+      }
+    ) => {
+      const timing = getCeremonyTiming(rarity, options?.simplified);
+      ceremonySeqRef.current += 1;
+      const id = ceremonySeqRef.current;
+      setRevealSeq(id);
+      setCeremonySkipped(false);
+      setCeremony({
+        id,
+        rarity,
+        card: options?.card,
+        simplified: options?.simplified,
+        origin: options?.origin,
+        isFoil: options?.isFoil
+      });
+      setRevealLocked(true);
+      if (lockTimerRef.current) window.clearTimeout(lockTimerRef.current);
+      lockTimerRef.current = window.setTimeout(() => setRevealLocked(false), timing.doneAt);
+    },
+    []
+  );
 
   const stopCeremony = useCallback(() => {
     if (lockTimerRef.current) window.clearTimeout(lockTimerRef.current);
@@ -117,6 +146,22 @@ export function App() {
     setRevealLocked(false);
     setCeremony(null);
     soundEngine.stopCeremonyAudio();
+  }, []);
+
+  const handleSkipCeremony = useCallback(() => {
+    if (lockTimerRef.current) window.clearTimeout(lockTimerRef.current);
+    lockTimerRef.current = null;
+    setRevealLocked(false);
+    setCeremonySkipped(true);
+    setCeremony(null);
+    soundEngine.stopCeremonyAudio();
+  }, []);
+
+  const handleCompleteCeremony = useCallback(() => {
+    if (lockTimerRef.current) window.clearTimeout(lockTimerRef.current);
+    lockTimerRef.current = null;
+    setRevealLocked(false);
+    setCeremony(null);
   }, []);
 
   const drawOne = (packId: PackId, owned: Set<string>): PersonCard => {
@@ -254,7 +299,7 @@ export function App() {
 
     const card = prepareCard(packId);
     delete pendingRef.current[packId];
-    startCeremony(card.rarity, origin, card.isFoil);
+    startCeremony(card.rarity, { card, origin, isFoil: card.isFoil });
 
     const nextInv = { ...save.packInventory };
     let nextSelected = save.selectedPack;
@@ -343,7 +388,10 @@ export function App() {
     }
 
     soundEngine.playFuse();
-    startCeremony(targetRarity, undefined, results.some((c) => c.isFoil));
+    startCeremony(targetRarity, {
+      card: results.length === 1 ? results[0] : undefined,
+      isFoil: results.some((c) => c.isFoil)
+    });
 
     const now = Date.now();
     const trimmedState: SaveState = {
@@ -403,7 +451,7 @@ export function App() {
 
     const consumedIds = new Set([sourceCardId, ...fuels.map((f) => f.id)]);
     soundEngine.playFuse();
-    startCeremony(result.rarity, undefined, result.isFoil);
+    startCeremony(result.rarity, { card: result, isFoil: result.isFoil });
 
     const trimmedState: SaveState = {
       ...save,
@@ -489,12 +537,15 @@ export function App() {
       return;
     }
 
-    const bestRarity = results.reduce<Rarity>(
-      (best, c) => (tierIndex(c.rarity) > tierIndex(best) ? c.rarity : best),
-      'N'
+    const bestCard = results.reduce<PersonCard>(
+      (best, c) => (tierIndex(c.rarity) > tierIndex(best.rarity) ? c : best),
+      results[0]
     );
     soundEngine.playFuse();
-    startCeremony(bestRarity, undefined, results.some((c) => c.isFoil));
+    startCeremony(bestCard.rarity, {
+      card: results.length === 1 ? bestCard : undefined,
+      isFoil: results.some((c) => c.isFoil)
+    });
 
     const now = Date.now();
     const trimmedState: SaveState = {
@@ -529,6 +580,18 @@ export function App() {
     const muted = !save.muted;
     soundEngine.muted = muted;
     setSave((prev) => ({ ...prev, muted }));
+  };
+
+  const handleToggleGachaSfxMuted = () => {
+    const nextMuted = !save.gachaSfxMuted;
+    soundEngine.gachaSfxMuted = nextMuted;
+    soundEngine.playClick();
+    setSave((prev) => ({ ...prev, gachaSfxMuted: nextMuted }));
+  };
+
+  const handleToggleReduceFlashAndShake = () => {
+    soundEngine.playClick();
+    setSave((prev) => ({ ...prev, reduceFlashAndShake: !prev.reduceFlashAndShake }));
   };
 
   const handleSelectHomeRegion = (region: RegionId | null) => {
@@ -625,7 +688,7 @@ export function App() {
   };
 
   const handleBackToStage = () => {
-    soundEngine.stopCeremonyAudio();
+    stopCeremony();
     soundEngine.playClick();
     setAutoOpen(null);
     if (currentPackQty <= 0 && save.selectedPack !== 'standard') {
@@ -638,7 +701,7 @@ export function App() {
 
   /** 连续开包 / 再来多连：自动播 3D 撕包 + 透光炸裂动画后再揭晓，不跳过动画 */
   const handleContinuePack = (count = 1, overridePack?: PackId) => {
-    soundEngine.stopCeremonyAudio();
+    stopCeremony();
     const targetPack: PackId = overridePack ?? save.selectedPack;
     const finalPack: PackId =
       targetPack !== 'standard' && (save.packInventory[targetPack] || 0) < count
@@ -676,7 +739,12 @@ export function App() {
   return (
     <>
       <InkCanvas theme={PACK_MAP[save.selectedPack]?.theme} />
-      <Ceremony event={ceremony} />
+      <Ceremony
+        event={ceremony}
+        reduceFlashAndShake={Boolean(save.reduceFlashAndShake)}
+        onSkip={handleSkipCeremony}
+        onComplete={handleCompleteCeremony}
+      />
 
       {toastText && (
         <div className="trophy-toast" role="status">
@@ -695,6 +763,18 @@ export function App() {
                 aria-label={save.muted ? '开启音效' : '静音'}
               >
                 {save.muted ? <VolumeX size={13} /> : <Volume2 size={13} />}
+              </button>
+              <button
+                type="button"
+                className={`quiet-pill-btn ${save.gachaSfxMuted || save.reduceFlashAndShake ? 'active' : ''}`}
+                onClick={() => {
+                  soundEngine.playClick();
+                  setPrefsOpen(true);
+                }}
+                aria-label="演出与音效设置"
+                title="演出与音效设置"
+              >
+                <SlidersHorizontal size={13} />
               </button>
               {tab === 'home' && <GameGuide level={save.level} />}
             </div>
@@ -756,10 +836,11 @@ export function App() {
           {tab === 'home' && revealedCard && (
             <section className="result-stage">
               <PersonCardView
-                key={`${revealedCard.id}:${ceremony?.id ?? 0}`}
+                key={`${revealedCard.id}:${revealSeq}`}
                 card={revealedCard}
                 animateReveal
                 presentAt={REVEAL_PRESENT[revealedCard.rarity]}
+                skipReveal={ceremonySkipped}
                 foil={revealedCard.rarity === 'UR'}
                 homeRegion={save.homeRegion ?? null}
                 famousStagesUnlocked={
@@ -801,7 +882,11 @@ export function App() {
               homeRegion={save.homeRegion ?? null}
               famousStageCounts={famousStageCounts}
               revealLocked={revealLocked}
-              onRevealCard={(rarity, isFoil) => startCeremony(rarity, undefined, isFoil)}
+              ceremonySkipped={ceremonySkipped}
+              onRevealCard={(card, simplified, isFoil) =>
+                startCeremony(card.rarity, { card, simplified, isFoil })
+              }
+              onStopCeremony={stopCeremony}
               onToggleFavorite={handleToggleFavorite}
               onPullAgain={(count) => handleContinuePack(count, multiRevealed.packId)}
               onBackToStage={handleBackToStage}
@@ -992,10 +1077,11 @@ export function App() {
                   </button>
                 </div>
                 <PersonCardView
-                  key={`${activeDetailCard.id}:${ceremony?.id ?? 0}`}
+                  key={`${activeDetailCard.id}:${revealSeq}`}
                   card={activeDetailCard}
                   animateReveal={!fuseInspectCard}
                   presentAt={fuseInspectCard ? 0 : REVEAL_PRESENT[activeDetailCard.rarity]}
+                  skipReveal={ceremonySkipped}
                   foil={activeDetailCard.rarity === 'UR'}
                   homeRegion={save.homeRegion ?? null}
                   famousStagesUnlocked={
@@ -1098,6 +1184,80 @@ export function App() {
           </div>
         );
       })()}
+
+      {prefsOpen && (
+        <div className="modal-backdrop" onClick={() => setPrefsOpen(false)}>
+          <div
+            className="modal-panel prefs-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="抽卡演出与音效设置"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 18 }}>演出与音效设置</h3>
+              <button type="button" onClick={() => setPrefsOpen(false)} aria-label="关闭设置">
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="prefs-list">
+              <div className="prefs-item">
+                <div className="prefs-item-text">
+                  <strong>全部音效</strong>
+                  <span>总开关，控制游戏内全部声音</span>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={!save.muted}
+                  className={`prefs-toggle ${!save.muted ? 'on' : ''}`}
+                  onClick={handleToggleMute}
+                >
+                  {save.muted ? '已关' : '已开'}
+                </button>
+              </div>
+
+              <div className={`prefs-item ${save.muted ? 'muted-sub' : ''}`}>
+                <div className="prefs-item-text">
+                  <strong>抽卡演出音效</strong>
+                  <span>
+                    {save.muted
+                      ? '当前受「全部音效」静音影响，开启总开关后生效'
+                      : '可单独关闭开包与高级卡登场音效，保留界面音效'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={!save.gachaSfxMuted && !save.muted}
+                  disabled={save.muted}
+                  className={`prefs-toggle ${!save.gachaSfxMuted && !save.muted ? 'on' : ''}`}
+                  onClick={handleToggleGachaSfxMuted}
+                >
+                  {save.muted ? '静音中' : save.gachaSfxMuted ? '已关' : '已开'}
+                </button>
+              </div>
+
+              <div className="prefs-item">
+                <div className="prefs-item-text">
+                  <strong>减弱闪光和震屏</strong>
+                  <span>降低高级卡爆发时的全屏亮度，关闭震屏与剧烈动态</span>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={Boolean(save.reduceFlashAndShake)}
+                  className={`prefs-toggle ${save.reduceFlashAndShake ? 'on' : ''}`}
+                  onClick={handleToggleReduceFlashAndShake}
+                >
+                  {save.reduceFlashAndShake ? '已开' : '已关'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
     </>
   );

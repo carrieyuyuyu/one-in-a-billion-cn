@@ -91,6 +91,8 @@ export function createInitialSave(): SaveState {
     packInventory: { ...INITIAL_INVENTORY },
     selectedPack: 'standard',
     muted: false,
+    gachaSfxMuted: false,
+    reduceFlashAndShake: false,
     marketSeed,
     marketExpiresAt: now + MARKET_DURATION_MS,
     marketFreeClaimed: false,
@@ -242,7 +244,9 @@ export function loadSave(): SaveState {
       marketOffers: readOffers(parsed.marketOffers, parsed.marketSeed, fresh.marketOffers),
       everOwnedKeys,
       fusions: Number.isFinite(parsed.fusions) ? Math.max(0, Math.floor(Number(parsed.fusions))) : 0,
-      homeRegion: parsed.homeRegion ?? null
+      homeRegion: parsed.homeRegion ?? null,
+      gachaSfxMuted: parsed.gachaSfxMuted === true,
+      reduceFlashAndShake: parsed.reduceFlashAndShake === true
     };
     const result = refreshMarketIfNeeded(merged);
     if (prunedRemoved) saveGame(result);

@@ -291,6 +291,10 @@ export interface SaveState {
   packInventory: Record<PackId, number>;
   selectedPack: PackId;
   muted: boolean;
+  /** 单独关闭抽卡演出音效（不影响界面点击、升级等音效） */
+  gachaSfxMuted?: boolean;
+  /** 减弱全屏闪光与震屏效果 */
+  reduceFlashAndShake?: boolean;
   marketSeed: number;
   marketExpiresAt: number;
   marketFreeClaimed: boolean;

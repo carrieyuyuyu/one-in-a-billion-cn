@@ -4448,6 +4448,10 @@ function drawRisoProp(ctx: CanvasRenderingContext2D, prop: RisoProp, skinCol: st
 export interface RisoPortraitSession {
   plan: ResolvedRisoPlan;
   renderFrame: (ctx: CanvasRenderingContext2D, t?: number) => void;
+  /** 仅绘制背景场景层（用于高级卡立体出场三层视差） */
+  renderBackground: (ctx: CanvasRenderingContext2D, t?: number) => void;
+  /** 仅绘制透明底人物主体层（用于高级卡立体出场三层视差、轮廓光与投影） */
+  renderCharacter: (ctx: CanvasRenderingContext2D, t?: number) => void;
 }
 
 /**
@@ -4488,6 +4492,26 @@ export function createRisoPortraitSession(card: PersonCard, scale = 1): RisoPort
       drawRisoCharacter(ctx, plan, t);
       drawRisoPaperGrain(ctx, PORTRAIT_W, PORTRAIT_H);
       drawRisoRarityFinish(ctx, PORTRAIT_W, PORTRAIT_H, card.rarity, t);
+      ctx.restore();
+    },
+    renderBackground(ctx: CanvasRenderingContext2D, t = 0) {
+      ctx.clearRect(0, 0, w, h);
+      if (bgCanvas) {
+        ctx.drawImage(bgCanvas, 0, 0);
+      }
+      ctx.save();
+      if (scale !== 1) ctx.scale(scale, scale);
+      if (!bgCanvas) {
+        drawRisoScene(ctx, plan, card.rarity, t);
+      }
+      drawRisoPaperGrain(ctx, PORTRAIT_W, PORTRAIT_H);
+      ctx.restore();
+    },
+    renderCharacter(ctx: CanvasRenderingContext2D, t = 0) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      if (scale !== 1) ctx.scale(scale, scale);
+      drawRisoCharacter(ctx, plan, t);
       ctx.restore();
     }
   };

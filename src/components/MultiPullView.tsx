@@ -3,8 +3,8 @@ import { FastForward, Heart, Layers, X } from 'lucide-react';
 import { PACK_MAP } from '../data/packs';
 import { RARITY_META, tierIndex } from '../engine/generator';
 import { soundEngine } from '../engine/audio';
-import { PackId, PersonCard, Rarity, RegionId } from '../types/game';
-import { REVEAL_PRESENT } from './Ceremony';
+import { PackId, PersonCard, RegionId } from '../types/game';
+import { getCeremonyTiming } from './Ceremony';
 import { PersonCardView } from './PersonCardView';
 import { PixelPortrait } from './PixelPortrait';
 
@@ -16,7 +16,9 @@ interface MultiPullViewProps {
   homeRegion?: RegionId | null;
   famousStageCounts?: Record<string, number>;
   revealLocked?: boolean;
-  onRevealCard: (rarity: Rarity, isFoil?: boolean) => void;
+  ceremonySkipped?: boolean;
+  onRevealCard: (card: PersonCard, simplified: boolean, isFoil?: boolean) => void;
+  onStopCeremony?: () => void;
   onToggleFavorite: (id: string) => void;
   onPullAgain: (count: number) => void;
   onBackToStage: () => void;
@@ -30,7 +32,9 @@ export const MultiPullView: React.FC<MultiPullViewProps> = ({
   homeRegion,
   famousStageCounts,
   revealLocked = false,
+  ceremonySkipped = false,
   onRevealCard,
+  onStopCeremony,
   onToggleFavorite,
   onPullAgain,
   onBackToStage
@@ -61,7 +65,7 @@ export const MultiPullView: React.FC<MultiPullViewProps> = ({
     lastTriggeredRef.current = '';
   }, [batchKey, hasHigh]);
 
-  // 逐张揭晓每一张 SR+ 高级卡（触发各自专属仪式）；若无 SR+，仅播放一次轻快的最高稀有度（N/R）反馈
+  // 逐张揭晓 SR+ 高级卡：仅最高稀有度压轴卡播放完整版动效，其余高级卡使用简化版
   useEffect(() => {
     if (mode === 'stack') {
       const cur = highCards[index];
@@ -70,16 +74,19 @@ export const MultiPullView: React.FC<MultiPullViewProps> = ({
       if (lastTriggeredRef.current === key) return;
       lastTriggeredRef.current = key;
       setCeremonySeq((s) => s + 1);
-      onRevealCard(cur.rarity, cur.isFoil);
+      const isTopShowcase = index === highCards.length - 1;
+      onRevealCard(cur, !isTopShowcase, cur.isFoil);
     } else if (!hasHigh) {
       const key = `${batchKey}#summary`;
       if (lastTriggeredRef.current === key) return;
       lastTriggeredRef.current = key;
-      const best = cards.reduce<Rarity>(
-        (b, c) => (tierIndex(c.rarity) > tierIndex(b) ? c.rarity : b),
-        'N'
+      const bestCard = cards.reduce<PersonCard>(
+        (b, c) => (tierIndex(c.rarity) > tierIndex(b.rarity) ? c : b),
+        cards[0]
       );
-      onRevealCard(best, cards.some((c) => c.isFoil));
+      if (bestCard) {
+        onRevealCard(bestCard, false, cards.some((c) => c.isFoil));
+      }
     }
   }, [mode, index, batchKey, hasHigh, highCards, cards, onRevealCard]);
 
@@ -88,6 +95,8 @@ export const MultiPullView: React.FC<MultiPullViewProps> = ({
     const highTotal = highCards.length;
     const remaining = Math.max(0, highTotal - 1 - index);
     const backLayers = Math.min(4, remaining);
+    const isSimplified = index < highTotal - 1;
+    const curTiming = getCeremonyTiming(cur.rarity, isSimplified);
 
     const handleNext = () => {
       if (revealLocked) return;
@@ -107,13 +116,13 @@ export const MultiPullView: React.FC<MultiPullViewProps> = ({
           <span className="stack-progress-pill">
             <Layers size={13} />
             稀有卡 <strong>{index + 1}</strong> / {highTotal} 张
-            {remaining > 0 ? ` · 剩余 ${remaining} 张` : ' · 压轴揭晓'}
+            {remaining > 0 ? ` · 剩余 ${remaining} 张` : ' · 最高稀有压轴'}
           </span>
           <button
             type="button"
             className="stack-skip-btn"
-            disabled={revealLocked}
             onClick={() => {
+              onStopCeremony?.();
               soundEngine.stopCeremonyAudio();
               soundEngine.playClick();
               setMode('summary');
@@ -123,7 +132,7 @@ export const MultiPullView: React.FC<MultiPullViewProps> = ({
           </button>
         </div>
 
-        {/* 叠放卡堆：仅叠放 SR 及以上高级卡，逐张点击触发完整揭晓仪式 */}
+        {/* 叠放卡堆：最高稀有度完整演出，其余高级卡使用简化版动效 */}
         <div
           className={`card-stack-deck ${!revealLocked ? 'clickable' : ''}`}
           onClick={handleNext}
@@ -150,7 +159,8 @@ export const MultiPullView: React.FC<MultiPullViewProps> = ({
               key={`${cur.id}:${ceremonySeq}`}
               card={cur}
               animateReveal
-              presentAt={REVEAL_PRESENT[cur.rarity]}
+              presentAt={curTiming.presentAt}
+              skipReveal={ceremonySkipped}
               foil={cur.rarity === 'UR'}
               homeRegion={homeRegion}
               famousStagesUnlocked={cur.famousId ? famousStageCounts?.[cur.famousId] : undefined}

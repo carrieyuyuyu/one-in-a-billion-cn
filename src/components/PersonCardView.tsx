@@ -17,6 +17,8 @@ interface PersonCardViewProps {
   animateReveal?: boolean;
   /** 揭晓仪式中卡片翻开的时刻（毫秒）；之前背面朝上 */
   presentAt?: number;
+  /** 玩家点击跳过仪式时立即切入完整正面展示 */
+  skipReveal?: boolean;
   /** UR：翻开时裹着全息箔，随后化光剥落 */
   foil?: boolean;
   /** 玩家自选家乡，用于高亮「老乡」印章 */
@@ -33,14 +35,20 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
   card,
   animateReveal = false,
   presentAt = 0,
+  skipReveal = false,
   foil = false,
   homeRegion = null,
   famousStagesUnlocked
 }) => {
-  const ceremonial = animateReveal && card.rarity !== 'N';
+  const ceremonial = animateReveal && card.rarity !== 'N' && !skipReveal;
   const [phase, setPhase] = useState<Phase>(ceremonial ? (presentAt > 0 ? 'hold' : 'flip') : 'shown');
   const [foilState, setFoilState] = useState<'' | 'foil' | 'foil dissolve'>('');
   useEffect(() => {
+    if (skipReveal) {
+      setPhase('shown');
+      setFoilState('');
+      return;
+    }
     if (!ceremonial) return;
     const timers: number[] = [];
     const at = (ms: number, run: () => void) => timers.push(window.setTimeout(run, ms));
@@ -54,7 +62,7 @@ export const PersonCardView: React.FC<PersonCardViewProps> = ({
       at(presentAt + 2400, () => setFoilState(''));
     }
     return () => timers.forEach(clearTimeout);
-  }, [ceremonial, presentAt, foil]);
+  }, [ceremonial, presentAt, foil, skipReveal]);
   const [selectedTalentId, setSelectedTalentId] = useState<string | null>(null);
   const [showBio, setShowBio] = useState(false);
   const [infoTip, setInfoTip] = useState<'score' | 'life' | 'career' | 'highlight' | null>(null);
