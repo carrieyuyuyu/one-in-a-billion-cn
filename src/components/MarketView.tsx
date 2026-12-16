@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Clock, Lock } from 'lucide-react';
+import { Clock, Gift, Lock } from 'lucide-react';
 import { MARKET_UNLOCK_LEVEL, PACK_MAP, marketUnlockLevelFor } from '../data/packs';
 import { MarketOffer } from '../types/game';
 import { PackThumb } from './PackThumb';
@@ -9,6 +9,7 @@ interface MarketViewProps {
   expiresAt: number;
   offers: MarketOffer[];
   onClaimOffer: (index: number) => void;
+  onClaimAllOffers: () => void;
 }
 
 function formatCountdown(ms: number): string {
@@ -23,7 +24,8 @@ export const MarketView: React.FC<MarketViewProps> = ({
   level,
   expiresAt,
   offers,
-  onClaimOffer
+  onClaimOffer,
+  onClaimAllOffers
 }) => {
   const [now, setNow] = useState(Date.now());
 
@@ -34,16 +36,37 @@ export const MarketView: React.FC<MarketViewProps> = ({
 
   const leftMs = Math.max(0, expiresAt - now);
   const marketOpen = level >= MARKET_UNLOCK_LEVEL;
+  const claimableOffers = marketOpen
+    ? offers.filter((o) => !o.claimed && level >= marketUnlockLevelFor(o.packId))
+    : [];
+  const claimablePackTotal = claimableOffers.reduce((sum, o) => sum + o.count, 0);
   const firstClaimableIdx = marketOpen
     ? offers.findIndex((o) => !o.claimed && level >= marketUnlockLevelFor(o.packId))
     : -1;
 
   return (
-    <section className="panel-view">
+    <section className="panel-view market-view">
       {marketOpen ? (
-        <div className="market-timer-bar">
-          <Clock size={13} />
-          <span>下次补货 {formatCountdown(leftMs)}</span>
+        <div className="market-top-bar">
+          <div className="market-timer-bar">
+            <Clock size={13} />
+            <span>下次补货 {formatCountdown(leftMs)}</span>
+          </div>
+          <button
+            type="button"
+            className={`market-claim-all-btn ${claimableOffers.length > 0 ? 'ready' : ''}`}
+            disabled={claimableOffers.length === 0}
+            onClick={onClaimAllOffers}
+          >
+            {claimableOffers.length > 0 ? (
+              <>
+                <Gift size={13} aria-hidden="true" />
+                <span>一键全领（{claimablePackTotal}包）</span>
+              </>
+            ) : (
+              <span>本轮已领完</span>
+            )}
+          </button>
         </div>
       ) : (
         <div className="market-lock-banner" role="status">

@@ -1,4 +1,5 @@
-import { PersonCard, SaveState, TrophyGrade, TrophyProgress } from '../types/game';
+import { CardMeta, EraId, EverStats, FamousPersonDef, PersonCard, RegionId, SaveState, TrophyGrade, TrophyProgress } from '../types/game';
+import { famousDefOf } from '../engine/universe';
 
 interface TrophyTrackDef {
   id: string;
@@ -153,6 +154,122 @@ export const HIDDEN_BONDS: HiddenBondDef[] = [
     desc: '一主外开拓、一主内稳健，共同托起近代中国民族实业的半壁江山。'
   }
 ];
+
+export function createEmptyEverStats(): EverStats {
+  return {
+    version: 1,
+    totalEver: 0,
+    srPlus: 0,
+    ssrPlus: 0,
+    ur: 0,
+    foil: 0,
+    namesakeCount: 0,
+    eraCounts: {},
+    regionCounts: {},
+    famousStageMask: {}
+  };
+}
+
+export function isValidEverStats(raw: unknown): raw is EverStats {
+  if (!raw || typeof raw !== 'object') return false;
+  const s = raw as EverStats;
+  return (
+    s.version === 1 &&
+    Number.isSafeInteger(s.totalEver) && s.totalEver >= 0 &&
+    Number.isSafeInteger(s.srPlus) && s.srPlus >= 0 &&
+    Number.isSafeInteger(s.ssrPlus) && s.ssrPlus >= 0 &&
+    Number.isSafeInteger(s.ur) && s.ur >= 0 &&
+    Number.isSafeInteger(s.foil) && s.foil >= 0 &&
+    Number.isSafeInteger(s.namesakeCount) && s.namesakeCount >= 0 &&
+    Boolean(s.eraCounts && typeof s.eraCounts === 'object') &&
+    Boolean(s.regionCounts && typeof s.regionCounts === 'object') &&
+    Boolean(s.famousStageMask && typeof s.famousStageMask === 'object')
+  );
+}
+
+/** 将一批新获得的（去重后首次拥有的）卡片增量累加进 EverStats */
+export function addCardsToEverStats(
+  prev: EverStats,
+  newUniqueCards: ReadonlyArray<{ card: PersonCard; namesake?: string }>
+): EverStats {
+  if (newUniqueCards.length === 0) return prev;
+  let { totalEver, srPlus, ssrPlus, ur, foil, namesakeCount } = prev;
+  const eraCounts: Partial<Record<EraId, number>> = { ...prev.eraCounts };
+  const regionCounts: Partial<Record<RegionId, number>> = { ...prev.regionCounts };
+  const famousStageMask: Record<string, number> = { ...prev.famousStageMask };
+
+  for (const { card, namesake } of newUniqueCards) {
+    totalEver += 1;
+    if (card.rarity === 'SR' || card.rarity === 'SSR' || card.rarity === 'UR') srPlus += 1;
+    if (card.rarity === 'SSR' || card.rarity === 'UR') ssrPlus += 1;
+    if (card.rarity === 'UR') ur += 1;
+    if (card.isFoil) foil += 1;
+    if (namesake || card.namesake) namesakeCount += 1;
+    eraCounts[card.eraId] = (eraCounts[card.eraId] ?? 0) + 1;
+    regionCounts[card.regionId] = (regionCounts[card.regionId] ?? 0) + 1;
+    if (card.isFamous && card.famousId) {
+      const stageBit =
+        card.famousStage === 0 ? 1 : card.famousStage === 1 ? 2 : card.famousStage === 2 ? 4 : 0;
+      famousStageMask[card.famousId] = (famousStageMask[card.famousId] ?? 0) | 8 | stageBit;
+    }
+  }
+
+  return {
+    version: 1,
+    totalEver,
+    srPlus,
+    ssrPlus,
+    ur,
+    foil,
+    namesakeCount,
+    eraCounts,
+    regionCounts,
+    famousStageMask
+  };
+}
+
+/** 老存档首次升级时一次性从历史卡片构建 EverStats */
+export function buildEverStatsFromCards(
+  allEverCards: Iterable<PersonCard>,
+  cardMeta?: Record<string, CardMeta>
+): EverStats {
+  const base = createEmptyEverStats();
+  const items: Array<{ card: PersonCard; namesake?: string }> = [];
+  for (const card of allEverCards) {
+    items.push({ card, namesake: cardMeta?.[card.id]?.namesake ?? card.namesake });
+  }
+  const built = addCardsToEverStats(base, items);
+  if (cardMeta) {
+    let metaNamesakes = 0;
+    for (const m of Object.values(cardMeta)) {
+      if (m?.namesake) metaNamesakes += 1;
+    }
+    if (metaNamesakes > built.namesakeCount) {
+      built.namesakeCount = metaNamesakes;
+    }
+  }
+  return built;
+}
+
+export function countFamousStagesFromStats(stats: EverStats): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [id, mask] of Object.entries(stats.famousStageMask)) {
+    const stages = (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1);
+    if (stages > 0) out[id] = stages;
+  }
+  return out;
+}
+
+export function evaluateHiddenBondsFromStats(stats: EverStats): HiddenBondStatus[] {
+  return HIDDEN_BONDS.map((b) => {
+    const ownedCount = b.members.filter((m) => (stats.famousStageMask[m] ?? 0) > 0).length;
+    return {
+      ...b,
+      ownedCount,
+      unlocked: ownedCount === b.members.length
+    };
+  });
+}
 
 export function evaluateHiddenBonds(allEverCards: PersonCard[]): HiddenBondStatus[] {
   const ownedFamous = new Set(
@@ -341,11 +458,170 @@ export const GRADE_LABELS: Record<number, { name: string; color: string; bg: str
   5: { name: '七彩', color: '#c43b7a', bg: 'linear-gradient(135deg, rgba(255,107,157,0.2), rgba(244,192,89,0.22), rgba(88,180,209,0.2))' }
 };
 
+/** 奖杯各阶突破对应的当前等级升级门槛经验比例（30% / 50% / 80% / 120% / 200%） */
+export const TROPHY_GRADE_XP_RATIOS: Record<TrophyGrade, number> = {
+  1: 0.3,
+  2: 0.5,
+  3: 0.8,
+  4: 1.2,
+  5: 2.0
+};
+
+/** 隐藏组合与名人三阶全传达成奖励：100% 当前等级升级经验（保底直升 1 级） */
+export const BOND_XP_RATIO = 1.0;
+export const FULL_BIO_XP_RATIO = 1.0;
+
+export interface FullBioStatus {
+  famousId: string;
+  name: string;
+  eraLabel: string;
+  occupation: string;
+  rarity: 'SSR' | 'UR';
+  bio?: string;
+  stageMask: number;
+  stageCount: number;
+  unlocked: boolean;
+}
+
+export function evaluateFullBiosFromStats(stats: EverStats): FullBioStatus[] {
+  const list: FullBioStatus[] = [];
+  for (const [famousId, rawMask] of Object.entries(stats.famousStageMask)) {
+    const stageMask = rawMask & 7;
+    const stageCount = (stageMask & 1) + ((stageMask >> 1) & 1) + ((stageMask >> 2) & 1);
+    if (stageCount <= 0 && (rawMask & 8) === 0) continue;
+    const def: FamousPersonDef | undefined = famousDefOf(famousId);
+    if (!def) continue;
+    list.push({
+      famousId,
+      name: def.name.replace(/（[^）]*）/g, '').trim(),
+      eraLabel: def.eraLabel,
+      occupation: def.occupation,
+      rarity: def.rarity,
+      bio: def.bio,
+      stageMask,
+      stageCount: Math.max(1, stageCount),
+      unlocked: stageMask === 7
+    });
+  }
+  return list;
+}
+
+export function countUnclaimedMilestones(save: SaveState): {
+  trophies: number;
+  bonds: number;
+  fullBios: number;
+  total: number;
+} {
+  const stats = save.everStats ?? createEmptyEverStats();
+  const trophiesList = evaluateTrophiesFromStats(save, stats);
+  const claimedTrophies = save.claimedTrophyGrades ?? {};
+  let trophies = 0;
+  for (const t of trophiesList) {
+    if (t.grade > (claimedTrophies[t.id] ?? 0)) trophies += 1;
+  }
+
+  const claimedBondSet = new Set(save.claimedBonds ?? []);
+  let bonds = 0;
+  for (const b of HIDDEN_BONDS) {
+    if (!claimedBondSet.has(b.id) && b.members.every((m) => (stats.famousStageMask[m] ?? 0) > 0)) {
+      bonds += 1;
+    }
+  }
+
+  const claimedBioSet = new Set(save.claimedFullBios ?? []);
+  let fullBios = 0;
+  for (const [fid, mask] of Object.entries(stats.famousStageMask)) {
+    if (((mask ?? 0) & 7) === 7 && !claimedBioSet.has(fid)) {
+      fullBios += 1;
+    }
+  }
+
+  return { trophies, bonds, fullBios, total: trophies + bonds + fullBios };
+}
+
+function evalStatTrack(trackId: string, save: SaveState, stats: EverStats): number {
+  switch (trackId) {
+    case 'open': return save.draws;
+    case 'cards': return stats.totalEver;
+    case 'level': return save.level;
+    case 'sr_count': return stats.srPlus;
+    case 'ssr_count': return stats.ssrPlus;
+    case 'ur_count': return stats.ur;
+    case 'foil_count': return stats.foil;
+    case 'fusion_count': return save.fusions ?? 0;
+    case 'full_bio': {
+      let n = 0;
+      for (const mask of Object.values(stats.famousStageMask)) {
+        if ((mask & 7) === 7) n += 1;
+      }
+      return n;
+    }
+    case 'hidden_cp': {
+      let n = 0;
+      for (const b of HIDDEN_BONDS) {
+        if (b.members.every((m) => (stats.famousStageMask[m] ?? 0) > 0)) n += 1;
+      }
+      return n;
+    }
+    case 'prehistoric': return stats.eraCounts.prehistoric ?? 0;
+    case 'namesake': return stats.namesakeCount;
+    case 'eras': {
+      let n = 0;
+      for (const v of Object.values(stats.eraCounts)) if ((v ?? 0) > 0) n += 1;
+      return n;
+    }
+    case 'regions': {
+      let n = 0;
+      for (const v of Object.values(stats.regionCounts)) if ((v ?? 0) > 0) n += 1;
+      return n;
+    }
+    case 'hometown': {
+      let max = 0;
+      for (const v of Object.values(stats.regionCounts)) if ((v ?? 0) > max) max = v ?? 0;
+      return max;
+    }
+    case 'famous': return Object.keys(stats.famousStageMask).length;
+    default: return 0;
+  }
+}
+
+export function evaluateTrophiesFromStats(save: SaveState, stats: EverStats): TrophyProgress[] {
+  return TROPHY_TRACKS.map((track) => {
+    const current = evalStatTrack(track.id, save, stats);
+    let grade: TrophyGrade | 0 = 0;
+    let nextGoal: number | null = track.steps[0];
+
+    for (let i = 0; i < track.steps.length; i++) {
+      if (current >= track.steps[i]) {
+        grade = (i + 1) as TrophyGrade;
+        nextGoal = track.steps[i + 1] ?? null;
+      } else {
+        nextGoal = track.steps[i];
+        break;
+      }
+    }
+
+    return {
+      id: track.id,
+      name: track.name,
+      desc: track.desc,
+      steps: track.steps,
+      current,
+      grade,
+      nextGoal,
+      unit: track.unit
+    };
+  });
+}
+
 export function evaluateTrophies(
   save: SaveState,
-  cards: PersonCard[],
+  cards: PersonCard[] = [],
   allEverCards: PersonCard[] = cards
 ): TrophyProgress[] {
+  if (save.everStats && isValidEverStats(save.everStats)) {
+    return evaluateTrophiesFromStats(save, save.everStats);
+  }
   return TROPHY_TRACKS.map((track) => {
     const current = track.evaluate(save, cards, allEverCards);
     let grade: TrophyGrade | 0 = 0;

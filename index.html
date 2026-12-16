@@ -4,6 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#f3ede0" />
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem('huaxia_10b_theme');
+        var dark = pref === 'dark' || ((!pref || pref === 'system') && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var resolved = dark ? 'dark' : 'light';
+        document.documentElement.dataset.theme = resolved;
+        document.documentElement.style.colorScheme = resolved;
+        if (dark) {
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', '#151210');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <meta name="description" content="上下五千年，抽取你的华夏人生。免费网页抽卡游戏：从约 100 亿中国人里随机抽出一段人生，收集约 1000 位历史名人卡，还能找到历史上和你同名同姓的人。" />
   <meta name="keywords" content="百亿分之一,华夏长卷,抽卡,历史人物,中国历史,同名同姓,网页游戏" />
   <meta name="robots" content="index,follow,max-image-preview:large" />

@@ -1,17 +1,19 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, ChevronLeft, ChevronRight, Flame, Heart, MapPin, X } from 'lucide-react';
-import { ERAS } from '../data/eras';
 import { REGIONS } from '../data/regions';
 import { getCardHighlight, getShortEraOcc } from '../engine/cardFlavor';
-import { formatMonthsAge, RARITY_ORDER } from '../engine/generator';
-import { AttributeKey, PersonCard, Rarity, RegionId } from '../types/game';
+import { activeCardIndex } from '../engine/cardIndex';
+import { formatMonthsAge, RARITY_ORDER, restoreCollectedCard } from '../engine/generator';
+import { AttributeKey, CardMeta, PersonCard, Rarity, RegionId } from '../types/game';
 import { PersonCardView } from './PersonCardView';
 import { PixelPortrait } from './PixelPortrait';
 
 interface BinderViewProps {
   inspectCard: PersonCard | null;
   onInspectCardChange: (card: PersonCard | null) => void;
-  cards: PersonCard[];
+  keys: readonly string[];
+  cardMeta: Record<string, CardMeta>;
+  indexVersion: number;
   favorites: string[];
   homeRegion: RegionId | null;
   famousStageCounts: Record<string, number>;
@@ -48,7 +50,9 @@ const STAGE_LABEL = ['幼年', '青年', '巅峰'] as const;
 export const BinderView: React.FC<BinderViewProps> = ({
   inspectCard,
   onInspectCardChange: setInspectCard,
-  cards,
+  keys,
+  cardMeta,
+  indexVersion,
   favorites,
   homeRegion,
   famousStageCounts,
@@ -68,43 +72,59 @@ export const BinderView: React.FC<BinderViewProps> = ({
   const favSet = useMemo(() => new Set(favorites), [favorites]);
 
   const collectionStats = useMemo(() => {
-    const eraSet = new Set<string>();
+    void indexVersion;
+    const summary = activeCardIndex.getSummary();
     const famousSet = new Set<string>();
-    let fullBioCount = 0;
-    for (const c of cards) {
-      eraSet.add(c.eraId);
-      if (c.isFamous && c.famousId) famousSet.add(c.famousId);
+    for (const fKey of summary.famousKeys) {
+      const c = restoreCollectedCard(fKey, cardMeta[fKey]);
+      if (c?.isFamous && c.famousId) famousSet.add(c.famousId);
     }
+    let fullBioCount = 0;
     for (const fid of famousSet) {
       if ((famousStageCounts[fid] ?? 1) >= 3) fullBioCount += 1;
     }
     return {
-      eraCount: eraSet.size,
-      totalEras: ERAS.length,
+      eraCount: summary.eraCount,
+      totalEras: summary.totalEras,
       famousCount: famousSet.size,
       fullBioCount
     };
-  }, [cards, famousStageCounts]);
+  }, [indexVersion, cardMeta, famousStageCounts]);
 
-  const filtered = useMemo(() => {
-    return cards.filter((c) => {
-      if (subTab === 'fav' && !favSet.has(c.id)) return false;
-      if (rarityFilter !== 'ALL' && c.rarity !== rarityFilter) return false;
-      if (onlyHometown && homeRegion && c.regionId !== homeRegion) return false;
-      return true;
+  // 基于 14 字节紧凑索引做 O(N) 计数排序，不实例化全量 PersonCard
+  const queryResult = useMemo(() => {
+    void indexVersion;
+    if (subTab === 'fuse') return null;
+    return activeCardIndex.queryBinder({
+      orderedKeys: keys,
+      favorites,
+      favSet,
+      subTab,
+      rarityFilter,
+      onlyHometown,
+      homeRegion,
+      sortKey,
+      sortAscending
     });
-  }, [cards, subTab, favSet, rarityFilter, onlyHometown, homeRegion]);
+  }, [indexVersion, keys, favorites, favSet, subTab, rarityFilter, onlyHometown, homeRegion, sortKey, sortAscending]);
 
-  // 排序整个筛选结果后再分页；只调整展示顺序，不改变持有卡片或熔炼顺序。
-  const sorted = useMemo(() => {
-    const direction = sortAscending ? 1 : -1;
-    return [...filtered].sort((a, b) => direction * (sortValue(a, sortKey) - sortValue(b, sortKey)));
-  }, [filtered, sortKey, sortAscending]);
   const sortLabel = SORT_OPTIONS.find((option) => option.key === sortKey)!.label;
+  const sortedTotal = queryResult?.total ?? 0;
 
   const inspectIndex = useMemo(
-    () => (inspectCard ? sorted.findIndex((c) => c.id === inspectCard.id) : -1),
-    [inspectCard, sorted]
+    () => (inspectCard && queryResult ? queryResult.indexOfKey(inspectCard.id) : -1),
+    [inspectCard, queryResult]
+  );
+
+  const openInspectAt = useCallback(
+    (idx: number) => {
+      if (!queryResult) return;
+      const targetKey = queryResult.getKeyAt(idx);
+      if (!targetKey) return;
+      const c = restoreCollectedCard(targetKey, cardMeta[targetKey]);
+      if (c) setInspectCard(c);
+    },
+    [queryResult, cardMeta, setInspectCard]
   );
 
   useEffect(() => {
@@ -114,82 +134,92 @@ export const BinderView: React.FC<BinderViewProps> = ({
         setInspectCard(null);
       } else if (e.key === 'ArrowLeft' && inspectIndex > 0) {
         e.preventDefault();
-        setInspectCard(sorted[inspectIndex - 1]);
-      } else if (e.key === 'ArrowRight' && inspectIndex >= 0 && inspectIndex < sorted.length - 1) {
+        openInspectAt(inspectIndex - 1);
+      } else if (e.key === 'ArrowRight' && inspectIndex >= 0 && inspectIndex < sortedTotal - 1) {
         e.preventDefault();
-        setInspectCard(sorted[inspectIndex + 1]);
+        openInspectAt(inspectIndex + 1);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [inspectCard, inspectIndex, sorted, setInspectCard]);
+  }, [inspectCard, inspectIndex, sortedTotal, openInspectAt, setInspectCard]);
 
-  // 可用于熔炼的非收藏卡统计（通用熔炼最高合成 SR）
+  // 可用于熔炼的非收藏卡统计（O(|favorites|)，与总持卡数无关）
   const fusableByRarity = useMemo(() => {
-    const counts = { N: 0, R: 0 };
-    for (const c of cards) {
-      if (favSet.has(c.id)) continue;
-      if (c.rarity === 'N' || c.rarity === 'R') {
-        counts[c.rarity] += 1;
-      }
-    }
-    return counts;
-  }, [cards, favSet]);
+    void indexVersion;
+    return activeCardIndex.countFusableByRarity(favSet);
+  }, [indexVersion, favSet]);
 
-  // 可年龄进阶的历史名人（持有幼年或青年卡，且未收藏或可进阶）
+  const fuelCount = fusableByRarity.N + fusableByRarity.R;
+
+  // 可年龄进阶的历史名人（仅遍历在持名人小集合）
   const famousCandidates = useMemo(() => {
+    void indexVersion;
+    if (subTab !== 'fuse') return [];
+    const summary = activeCardIndex.getSummary();
     const map = new Map<string, { card: PersonCard; targetStage: 1 | 2 }>();
-    for (const c of cards) {
-      if (!c.isFamous || !c.famousId || c.famousStage === undefined || c.famousStage >= 2) continue;
-      if (favSet.has(c.id)) continue;
+    for (const k of keys) {
+      if (!summary.famousKeys.has(k) || favSet.has(k)) continue;
+      const c = restoreCollectedCard(k, cardMeta[k]);
+      if (!c || !c.isFamous || !c.famousId || c.famousStage === undefined || c.famousStage >= 2) continue;
       const targetStage = (c.famousStage + 1) as 1 | 2;
       const existing = map.get(c.famousId);
-      if (!existing || (c.famousStage > (existing.card.famousStage ?? 0))) {
+      if (!existing || c.famousStage > (existing.card.famousStage ?? 0)) {
         map.set(c.famousId, { card: c, targetStage });
       }
     }
     return [...map.values()];
-  }, [cards, favSet]);
+  }, [indexVersion, subTab, keys, cardMeta, favSet]);
 
-  // 用于助推名人进阶的普通燃料卡数量（非收藏的 N / R 卡）
-  const fuelCount = useMemo(
-    () => cards.filter((c) => !favSet.has(c.id) && (c.rarity === 'N' || c.rarity === 'R')).length,
-    [cards, favSet]
-  );
-
-  // 一次批量最多可同时升阶的名人数量（按非候选 N/R 优先作为燃料的规则精确统计）
+  // 一次批量最多可同时升阶的名人数量（O(|famousCandidates|) 精确计数，无需扫描普通卡）
   const batchableFamousCount = useMemo(() => {
-    const candidateIds = new Set(famousCandidates.map((x) => x.card.id));
-    const fuelPool = cards
-      .filter((c) => !favSet.has(c.id) && (c.rarity === 'N' || c.rarity === 'R'))
-      .sort((a, b) => {
-        const aCand = candidateIds.has(a.id) ? 1 : 0;
-        const bCand = candidateIds.has(b.id) ? 1 : 0;
-        if (aCand !== bCand) return aCand - bCand;
-        return Number(Boolean(a.isFamous)) - Number(Boolean(b.isFamous));
-      });
+    if (subTab !== 'fuse' || famousCandidates.length === 0) return 0;
+    const candNrList: string[] = [];
+    for (const { card } of famousCandidates) {
+      if (card.rarity === 'N' || card.rarity === 'R') candNrList.push(card.id);
+    }
+    let pureFuel = Math.max(0, fuelCount - candNrList.length);
+    const availCandNr = new Set(candNrList);
+    const consumedCand = new Set<string>();
 
-    const usedIds = new Set<string>();
     let batchCount = 0;
     for (const { card } of famousCandidates) {
-      if (usedIds.has(card.id)) continue;
-      const chosenFuels: string[] = [];
-      for (const fuel of fuelPool) {
-        if (fuel.id === card.id || usedIds.has(fuel.id)) continue;
-        chosenFuels.push(fuel.id);
-        if (chosenFuels.length === 4) break;
+      if (consumedCand.has(card.id)) continue;
+      const selfWasAvail = availCandNr.delete(card.id);
+      if (pureFuel + availCandNr.size < 4) {
+        if (selfWasAvail) availCandNr.add(card.id);
+        break;
       }
-      if (chosenFuels.length < 4) break;
-      usedIds.add(card.id);
-      for (const fid of chosenFuels) usedIds.add(fid);
+      const takePure = Math.min(4, pureFuel);
+      pureFuel -= takePure;
+      let rem = 4 - takePure;
+      if (rem > 0) {
+        for (const fid of availCandNr) {
+          availCandNr.delete(fid);
+          consumedCand.add(fid);
+          if (--rem === 0) break;
+        }
+      }
+      consumedCand.add(card.id);
       batchCount += 1;
     }
     return batchCount;
-  }, [cards, favSet, famousCandidates]);
+  }, [subTab, fuelCount, famousCandidates]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(sortedTotal / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
-  const pageItems = sorted.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  // 仅对当前页可见的 12 张卡还原完整 PersonCard
+  const pageItems = useMemo(() => {
+    if (!queryResult) return [];
+    const pageKeys = queryResult.sliceKeys((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+    const out: PersonCard[] = [];
+    for (const k of pageKeys) {
+      const c = restoreCollectedCard(k, cardMeta[k]);
+      if (c) out.push(c);
+    }
+    return out;
+  }, [queryResult, currentPage, cardMeta]);
 
   return (
     <section className="panel-view">
@@ -232,7 +262,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
           </button>
         </div>
 
-        {subTab !== 'fuse' && cards.length > 0 && (
+        {subTab !== 'fuse' && keys.length > 0 && (
           <div className="binder-overview-strip">
             <span>
               已跨越 <strong>{collectionStats.eraCount}/{collectionStats.totalEras}</strong> 时代
@@ -399,7 +429,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
             <div className="fuse-head">
               <div>
                 <h3>历史名人 · 人生进阶</h3>
-                <span>用这张幼年/青年卡 + 4 张未收藏的 N/R 卡，陪他走到下一阶段，集齐三阶解锁完整传记</span>
+                <span>用这张幼年/青年卡 + 4 张未收藏的 N/R 卡，陪他走到下一阶段；集齐三阶解锁完整传记，并可在「奖杯」领取直升 1 级阅历</span>
               </div>
               {batchableFamousCount > 2 && (
                 <button
@@ -453,7 +483,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
         </div>
       ) : pageItems.length === 0 ? (
         <div className="binder-empty">
-          {cards.length === 0 ? '图鉴还是空的，回主页拆开第一包吧' : '这批筛选条件里暂时没人'}
+          {keys.length === 0 ? '图鉴还是空的，回主页拆开第一包吧' : '这批筛选条件里暂时没人'}
         </div>
       ) : (
         <div className="binder-visual-grid">
@@ -572,25 +602,25 @@ export const BinderView: React.FC<BinderViewProps> = ({
                   {favSet.has(inspectCard.id) ? '已收藏' : '收藏'}
                 </button>
               </div>
-              {inspectIndex >= 0 && sorted.length > 1 && (
+              {inspectIndex >= 0 && sortedTotal > 1 && (
                 <div className="binder-inspect-nav">
                   <button
                     type="button"
                     className="icon-pill binder-nav-arrow"
                     disabled={inspectIndex <= 0}
-                    onClick={() => setInspectCard(sorted[inspectIndex - 1])}
+                    onClick={() => openInspectAt(inspectIndex - 1)}
                     aria-label="上一张卡片"
                   >
                     <ChevronLeft size={14} />
                   </button>
                   <span className="binder-inspect-counter">
-                    {inspectIndex + 1} / {sorted.length}
+                    {inspectIndex + 1} / {sortedTotal}
                   </span>
                   <button
                     type="button"
                     className="icon-pill binder-nav-arrow"
-                    disabled={inspectIndex >= sorted.length - 1}
-                    onClick={() => setInspectCard(sorted[inspectIndex + 1])}
+                    disabled={inspectIndex >= sortedTotal - 1}
+                    onClick={() => openInspectAt(inspectIndex + 1)}
                     aria-label="下一张卡片"
                   >
                     <ChevronRight size={14} />

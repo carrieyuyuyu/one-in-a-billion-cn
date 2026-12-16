@@ -3,6 +3,7 @@ import { PackTheme } from '../types/game';
 
 interface InkCanvasProps {
   theme?: PackTheme;
+  isDark?: boolean;
 }
 
 interface StarParticle {
@@ -15,10 +16,12 @@ interface StarParticle {
 
 const STAR_COLORS = ['#f4d142', '#5ec2c7', '#f59ab2', '#d93d2b'];
 
-export const InkCanvas: React.FC<InkCanvasProps> = ({ theme = 'ink' }) => {
+export const InkCanvas: React.FC<InkCanvasProps> = ({ theme = 'ink', isDark = false }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const themeRef = useRef(theme);
+  const darkRef = useRef(isDark);
   themeRef.current = theme;
+  darkRef.current = isDark;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -57,7 +60,7 @@ export const InkCanvas: React.FC<InkCanvasProps> = ({ theme = 'ink' }) => {
 
       // 淡雅版画色块远山（克制透明，与正中卡包/卡片形成留白呼吸）
       ctx.save();
-      ctx.fillStyle = 'rgba(26, 76, 138, 0.055)';
+      ctx.fillStyle = darkRef.current ? 'rgba(125, 180, 240, 0.065)' : 'rgba(26, 76, 138, 0.055)';
       ctx.beginPath();
       ctx.moveTo(0, height);
       ctx.lineTo(0, height * 0.78);
@@ -67,7 +70,7 @@ export const InkCanvas: React.FC<InkCanvasProps> = ({ theme = 'ink' }) => {
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = 'rgba(39, 107, 91, 0.055)';
+      ctx.fillStyle = darkRef.current ? 'rgba(92, 184, 158, 0.055)' : 'rgba(39, 107, 91, 0.055)';
       ctx.beginPath();
       ctx.moveTo(0, height);
       ctx.lineTo(0, height * 0.86);
@@ -87,7 +90,7 @@ export const InkCanvas: React.FC<InkCanvasProps> = ({ theme = 'ink' }) => {
         }
         const r = s.size * (0.85 + Math.sin(t * 2 + s.x) * 0.15);
         ctx.save();
-        ctx.globalAlpha = 0.28;
+        ctx.globalAlpha = darkRef.current ? 0.22 : 0.28;
         ctx.fillStyle = s.color;
         ctx.beginPath();
         ctx.moveTo(s.x, s.y - r);

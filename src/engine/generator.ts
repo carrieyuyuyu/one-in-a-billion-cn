@@ -85,11 +85,53 @@ export const RARITY_META: Record<
   UR: { label: 'UR', cnTitle: '至臻', rankDesc: '前亿分之一', xp: 60, color: '#d63e76', glow: 'rgba(255, 127, 178, 0.65)' }
 };
 
-/** 前五级沿用原门槛；六级起平滑增加升级经验，保留稀有卡带来的成长收益。 */
+/**
+ * 升级所需经验：
+ * - 1~25 级保持原曲线不变（25 级为 324 XP）；
+ * - 26 级起由二次方平滑过渡为温和幂函数（1.35 次方），削平中后期指数膨胀。
+ */
 export function xpForLevel(level: number): number {
   const lv = Math.max(1, Math.floor(level));
-  const extra = Math.max(0, lv - 5);
-  return Math.round(12 + 3 * (lv - 1) + 2 * extra + 0.5 * extra ** 2);
+  if (lv <= 25) {
+    const extra = Math.max(0, lv - 5);
+    return Math.round(12 + 3 * (lv - 1) + 2 * extra + 0.5 * extra ** 2);
+  }
+  const over = lv - 25;
+  return Math.round(324 + 20 * over + 1.2 * over ** 1.35);
+}
+
+/** 高稀有卡按当前等级升级门槛享受动态百分比保底，避免中后期出金卡涨不动进度条 */
+export const RARITY_MIN_XP_RATIO: Record<Rarity, number> = {
+  N: 0,
+  R: 0,
+  SR: 0.04,
+  SSR: 0.15,
+  UR: 0.4
+};
+
+export function cardXpForLevel(rarity: Rarity, level: number): number {
+  const base = RARITY_META[rarity].xp;
+  const ratio = RARITY_MIN_XP_RATIO[rarity];
+  if (ratio <= 0) return base;
+  return Math.max(base, Math.round(xpForLevel(level) * ratio));
+}
+
+/** 统一经验注入与跨级结算（自动累加升级礼包） */
+export function addXpToProgress(
+  xp: number,
+  level: number,
+  chests: number,
+  deltaXp: number
+): { xp: number; level: number; chests: number } {
+  let nextXp = xp + Math.max(0, Math.round(deltaXp));
+  let nextLevel = level;
+  let nextChests = chests;
+  while (nextXp >= xpForLevel(nextLevel)) {
+    nextXp -= xpForLevel(nextLevel);
+    nextLevel += 1;
+    nextChests += 1;
+  }
+  return { xp: nextXp, level: nextLevel, chests: nextChests };
 }
 
 // ==================== 等级概率 ====================
@@ -231,6 +273,15 @@ export function fuseToRarity(targetRarity: Rarity, owned: Set<string>): PersonCa
 }
 
 const cardCache = new Map<string, PersonCard>();
+const CARD_CACHE_MAX = 60_000;
+const TALENT_BY_ID = new Map(TALENTS.map((d) => [d.id, d]));
+const validatedSnapshotCache = new WeakSet<CardSnapshot>();
+const packedSnapshotCache = new WeakMap<CardSnapshot, unknown[]>();
+/** cs4 格式默认姓名模型版本（写死为 2，避免未来升级 NAME_MODEL_VERSION 时改变旧快照语义） */
+const CS4_DEFAULT_NAME_VERSION = 2;
+
+const round1 = (n: number): number => Math.round(n * 10) / 10;
+
 /** 由 key 还原卡片（确定性，同一 key 永远是同一张卡） */
 export function loadCard(key: string): PersonCard | null {
   const hit = cardCache.get(key);
@@ -241,24 +292,31 @@ export function loadCard(key: string): PersonCard | null {
   const parsed = parseKey(key);
   if (!parsed) return null;
   const card = buildCard(snapshot(parsed.id, parsed.age));
-  if (cardCache.size > 8000) cardCache.delete(cardCache.keys().next().value as string);
+  if (cardCache.size >= CARD_CACHE_MAX) cardCache.delete(cardCache.keys().next().value as string);
   cardCache.set(key, card);
   return card;
 }
 
+const restoredCardCache = new WeakMap<CardMeta, PersonCard>();
+
 export function restoreCollectedCard(key: string, meta?: CardMeta): PersonCard | null {
+  if (!meta) return loadCard(key);
+  const cached = restoredCardCache.get(meta);
+  if (cached && cached.id === key) return cached;
   const card = loadCard(key);
   if (!card) return null;
-  const frozen = validatedCardSnapshot(meta?.snapshot, key);
+  const frozen = validatedCardSnapshot(meta.snapshot, key);
   const restored = {
     ...card,
     ...frozen,
     wish: card.isFamous ? card.wish : (frozen?.wish ?? card.wish),
-    packId: meta?.packId ?? card.packId,
-    drawnAt: meta?.drawnAt ?? card.drawnAt,
-    gifted: meta?.gifted ?? card.gifted
+    packId: meta.packId ?? card.packId,
+    drawnAt: meta.drawnAt ?? card.drawnAt,
+    gifted: meta.gifted ?? card.gifted
   };
-  return withNamesake({ ...restored, rankText: RARITY_META[restored.rarity].cnTitle }, meta?.namesake);
+  const finalCard = withNamesake({ ...restored, rankText: RARITY_META[restored.rarity].cnTitle }, meta.namesake);
+  restoredCardCache.set(meta, finalCard);
+  return finalCard;
 }
 
 export function snapshotCard(card: PersonCard): CardSnapshot {
@@ -271,31 +329,82 @@ export function collectedCardMeta(card: PersonCard, meta: CardMeta): CardMeta {
   return { ...meta, snapshot: snapshotCard(card), rating: { rarity: card.rarity, score: card.score, rankNumber: card.rankNumber } };
 }
 
-/** 本地存档压缩：重复的属性名、天赋文案不逐卡保存。解码后仍是完整职业快照。 */
+/** 本地存档压缩（cs4）：去掉与外层重复的 id、压缩浮点精度与布尔值、省略默认姓名元数据。 */
 export function packCardSnapshot(s: CardSnapshot): unknown[] {
+  const cached = packedSnapshotCache.get(s);
+  if (cached) return cached;
   const ctx = s.careerContext;
   const h = s.happiness;
-  return ['cs3', s.id, s.occupation, s.occupationCategory,
-    ctx ? [ctx.family, ctx.education, ctx.apprenticeship, ctx.hasCapital, ctx.familyLabel, ctx.educationLabel] : null,
+  const packed: unknown[] = [
+    'cs4',
+    s.occupation,
+    s.occupationCategory ?? 0,
+    ctx ? [ctx.family, ctx.education, ctx.apprenticeship ? 1 : 0, ctx.hasCapital ? 1 : 0, ctx.familyLabel, ctx.educationLabel] : 0,
     ATTR_KEYS.map(k => [s.attributes[k], s.attributeRanks[k], RARITY_ORDER.indexOf(s.attributeRarity[k])]),
-    s.talents.map(t => [t.id, RARITY_ORDER.indexOf(t.rarity), t.rank]), s.wish,
-    h ? [h.score, h.value, [h.factors.needs, h.factors.safety, h.factors.bonds, h.factors.purpose, h.factors.comfort], h.temperament, h.recent, h.label, h.summary] : null,
-    RARITY_ORDER.indexOf(s.rarity), s.score, s.rankNumber, s.isFoil, s.name, s.nameKind, s.nameVersion];
+    s.talents.map(t => [t.id, RARITY_ORDER.indexOf(t.rarity), t.rank]),
+    s.wish,
+    h ? [h.score, round1(h.value), [round1(h.factors.needs), round1(h.factors.safety), round1(h.factors.bonds), round1(h.factors.purpose), round1(h.factors.comfort)], round1(h.temperament), round1(h.recent), h.label, h.summary] : 0,
+    RARITY_ORDER.indexOf(s.rarity),
+    s.score,
+    s.rankNumber,
+    s.isFoil ? 1 : 0,
+    s.name ?? ''
+  ];
+  const kind = s.nameKind ?? 'formal';
+  const ver = s.nameVersion ?? CS4_DEFAULT_NAME_VERSION;
+  if (kind !== 'formal' || ver !== CS4_DEFAULT_NAME_VERSION) {
+    packed.push(kind === 'formal' ? 0 : kind);
+    if (ver !== CS4_DEFAULT_NAME_VERSION) packed.push(ver);
+  }
+  packedSnapshotCache.set(s, packed);
+  return packed;
 }
 
-function unpackCardSnapshot(raw: unknown): unknown {
+function unpackCardSnapshot(raw: unknown, key: string): unknown {
   if (!Array.isArray(raw)) return raw;
-  if (!((raw[0] === 'cs2' && raw.length === 13) || (raw[0] === 'cs3' && raw.length === 16))) return undefined;
+  const tag = raw[0];
   try {
+    if (tag === 'cs4' && raw.length >= 13 && raw.length <= 15) {
+      const [, occupation, occupationCategory, ctx, a, t, wish, h, rarity, score, rankNumber, isFoil, name, rawKind, rawVer] = raw;
+      const attributes = {} as Attributes;
+      const attributeRanks = {} as Attributes;
+      const attributeRarity = {} as Record<AttributeKey, Rarity>;
+      ATTR_KEYS.forEach((k, i) => { attributes[k] = a[i][0]; attributeRanks[k] = a[i][1]; attributeRarity[k] = RARITY_ORDER[a[i][2]]; });
+      const talents: PersonTalent[] = t.map(([tid, r, rank]: [string, number, number]) => {
+        const def = TALENT_BY_ID.get(tid);
+        if (!def) throw new Error('未知天赋');
+        return { id: tid, rarity: RARITY_ORDER[r], rank, name: def.name, desc: def.desc, domain: def.domain };
+      });
+      const nameKind = rawKind === undefined || rawKind === 0 ? 'formal' : rawKind;
+      const nameVersion = rawVer === undefined ? CS4_DEFAULT_NAME_VERSION : rawVer;
+      return {
+        id: key,
+        ...(name ? { name, nameKind, nameVersion } : {}),
+        occupation,
+        occupationCategory: occupationCategory || undefined,
+        careerContext: ctx ? { family: ctx[0], education: ctx[1], apprenticeship: Boolean(ctx[2]), hasCapital: Boolean(ctx[3]), familyLabel: ctx[4], educationLabel: ctx[5] } : undefined,
+        attributes,
+        attributeRanks,
+        attributeRarity,
+        talents,
+        wish,
+        happiness: h ? { score: h[0], value: h[1], factors: { needs: h[2][0], safety: h[2][1], bonds: h[2][2], purpose: h[2][3], comfort: h[2][4] }, temperament: h[3], recent: h[4], label: h[5], summary: h[6] } : undefined,
+        rarity: RARITY_ORDER[rarity],
+        score,
+        rankNumber,
+        isFoil: Boolean(isFoil)
+      };
+    }
+    if (!((tag === 'cs2' && raw.length === 13) || (tag === 'cs3' && raw.length === 16))) return undefined;
     const [, id, occupation, occupationCategory, ctx, a, t, wish, h, rarity, score, rankNumber, isFoil, name, nameKind, nameVersion] = raw;
     const attributes = {} as Attributes;
     const attributeRanks = {} as Attributes;
     const attributeRarity = {} as Record<AttributeKey, Rarity>;
-    ATTR_KEYS.forEach((key, i) => { attributes[key] = a[i][0]; attributeRanks[key] = a[i][1]; attributeRarity[key] = RARITY_ORDER[a[i][2]]; });
-    const talents: PersonTalent[] = t.map(([id, rarity, rank]: [string, number, number]) => {
-      const def = TALENTS.find(d => d.id === id);
+    ATTR_KEYS.forEach((k, i) => { attributes[k] = a[i][0]; attributeRanks[k] = a[i][1]; attributeRarity[k] = RARITY_ORDER[a[i][2]]; });
+    const talents: PersonTalent[] = t.map(([tid, r, rank]: [string, number, number]) => {
+      const def = TALENT_BY_ID.get(tid);
       if (!def) throw new Error('未知天赋');
-      return { id, rarity: RARITY_ORDER[rarity], rank, name: def.name, desc: def.desc, domain: def.domain };
+      return { id: tid, rarity: RARITY_ORDER[r], rank, name: def.name, desc: def.desc, domain: def.domain };
     });
     return { id, ...(name ? { name, nameKind, nameVersion } : {}), occupation, occupationCategory: occupationCategory ?? undefined,
       careerContext: ctx ? { family: ctx[0], education: ctx[1], apprenticeship: ctx[2], hasCapital: ctx[3], familyLabel: ctx[4], educationLabel: ctx[5] } : undefined,
@@ -306,14 +415,19 @@ function unpackCardSnapshot(raw: unknown): unknown {
 }
 
 export function validatedCardSnapshot(value: unknown, key: string): CardSnapshot | undefined {
-  value = unpackCardSnapshot(value);
+  if (value && typeof value === 'object' && !Array.isArray(value) && validatedSnapshotCache.has(value as CardSnapshot)) {
+    const cached = value as CardSnapshot;
+    return cached.id === key ? cached : undefined;
+  }
+  value = unpackCardSnapshot(value, key);
   if (!value || typeof value !== 'object') return undefined;
   const s = value as CardSnapshot;
   if (s.name !== undefined && !validPersonName({ name: s.name, kind: s.nameKind ?? 'formal', version: s.nameVersion ?? 1 })) return undefined;
   if (s.id !== key || typeof s.occupation !== 'string' || typeof s.wish !== 'string' || !RARITY_ORDER.includes(s.rarity)) return undefined;
   if (!Number.isFinite(s.score) || !Number.isSafeInteger(s.rankNumber) || s.rankNumber < 1 || s.rankNumber > 10_000_000_000) return undefined;
   if (!ATTR_KEYS.every((axis) => Number.isFinite(s.attributes?.[axis]) && Number.isSafeInteger(s.attributeRanks?.[axis]) && s.attributeRanks[axis] >= 1 && s.attributeRanks[axis] <= 10_000_000_000 && RARITY_ORDER.includes(s.attributeRarity?.[axis]))) return undefined;
-  if (!Array.isArray(s.talents) || !s.talents.every((t) => TALENTS.some((def) => def.id === t.id) && RARITY_ORDER.includes(t.rarity) && Number.isSafeInteger(t.rank) && t.rank > 0)) return undefined;
+  if (!Array.isArray(s.talents) || !s.talents.every((t) => TALENT_BY_ID.has(t.id) && RARITY_ORDER.includes(t.rarity) && Number.isSafeInteger(t.rank) && t.rank > 0)) return undefined;
+  validatedSnapshotCache.add(s);
   return s;
 }
 

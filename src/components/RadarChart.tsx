@@ -32,11 +32,11 @@ function polar(angle: number, ratio: number): [number, number] {
 }
 
 const RADAR_STYLE: Record<Rarity, { fill: string; stroke: string; dot: string }> = {
-  N: { fill: 'rgba(110, 120, 138, 0.22)', stroke: '#5d6678', dot: '#1d1917' },
-  R: { fill: 'rgba(26, 76, 138, 0.25)', stroke: '#1a4c8a', dot: '#d93d2b' },
-  SR: { fill: 'rgba(245, 154, 178, 0.34)', stroke: '#1d1917', dot: '#d93d2b' },
-  SSR: { fill: 'rgba(217, 61, 43, 0.26)', stroke: '#d93d2b', dot: '#1a4c8a' },
-  UR: { fill: 'rgba(42, 128, 114, 0.28)', stroke: '#1d1917', dot: '#f26a2e' }
+  N: { fill: 'var(--radar-n-fill, rgba(110, 120, 138, 0.22))', stroke: 'var(--radar-n-stroke, #5d6678)', dot: 'var(--radar-n-dot, #1d1917)' },
+  R: { fill: 'var(--radar-r-fill, rgba(26, 76, 138, 0.25))', stroke: 'var(--radar-r-stroke, #1a4c8a)', dot: 'var(--radar-r-dot, #d93d2b)' },
+  SR: { fill: 'var(--radar-sr-fill, rgba(245, 154, 178, 0.34))', stroke: 'var(--radar-sr-stroke, #1d1917)', dot: 'var(--radar-sr-dot, #d93d2b)' },
+  SSR: { fill: 'var(--radar-ssr-fill, rgba(217, 61, 43, 0.26))', stroke: 'var(--radar-ssr-stroke, #d93d2b)', dot: 'var(--radar-ssr-dot, #1a4c8a)' },
+  UR: { fill: 'var(--radar-ur-fill, rgba(42, 128, 114, 0.28))', stroke: 'var(--radar-ur-stroke, #1d1917)', dot: 'var(--radar-ur-dot, #f26a2e)' }
 };
 
 const FULL = 0.74;
@@ -113,7 +113,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({ attributes, ranks, tiers
                   <polygon
                     points={`${dx},${dy - 4.4} ${dx + 3.8},${dy} ${dx},${dy + 4.4} ${dx - 3.8},${dy}`}
                     fill="#f5b93b"
-                    stroke="#1d1917"
+                    stroke="var(--radar-over-stroke, #1d1917)"
                     strokeWidth="1"
                   />
                 </>
@@ -124,7 +124,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({ attributes, ranks, tiers
                   cy={dy}
                   r={isPeak || isSelected ? 3.8 : 2.6}
                   fill={isPeak || isSelected ? style.dot : style.stroke}
-                  stroke="#ffffff"
+                  stroke="var(--radar-dot-stroke, #ffffff)"
                   strokeWidth="1.2"
                 />
               )}

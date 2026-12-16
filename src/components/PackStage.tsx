@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { PACKS, PACK_MAP } from '../data/packs';
 import { soundEngine } from '../engine/audio';
 import { PackId, Rarity } from '../types/game';
@@ -278,10 +279,20 @@ export const PackStage: React.FC<PackStageProps> = ({
     }
   };
 
-  // 除当前选中包以外，玩家还持有的其他可切换卡包（初始仅有基础包时为空）
-  const switchablePacks = PACKS.filter(
-    (p) => p.id !== selectedPack && (p.id === 'standard' || (inventory[p.id] || 0) > 0)
+  // 玩家当前可用（含当前选中包）的全部卡包列表
+  const availablePacks = PACKS.filter(
+    (p) => p.id === 'standard' || p.id === selectedPack || (inventory[p.id] || 0) > 0
   );
+  const canSwitchPack = availablePacks.length > 1;
+  const stepPack = (delta: -1 | 1) => {
+    if (!canSwitchPack || gripped || isOpening) return;
+    const idx = availablePacks.findIndex((p) => p.id === selectedPack);
+    const base = idx >= 0 ? idx : 0;
+    const next = availablePacks[(base + delta + availablePacks.length) % availablePacks.length];
+    if (next && next.id !== selectedPack) {
+      onSelectPack(next.id);
+    }
+  };
 
 
   return (
@@ -305,6 +316,39 @@ export const PackStage: React.FC<PackStageProps> = ({
         <MouthLight tear={tear} tier={glowTier} burstAt={burstAt} packRef={packRef} />
 
         <div className="pack-shadow" aria-hidden="true" />
+
+        {canSwitchPack && (
+          <>
+            <button
+              type="button"
+              className={`stage-nav-btn prev ${gripped || isOpening ? 'hidden' : ''}`}
+              disabled={gripped || isOpening}
+              aria-label="切换到上一个卡包"
+              title="切换上一个卡包"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                stepPack(-1);
+              }}
+            >
+              <ChevronLeft size={20} />
+            </button>
+            <button
+              type="button"
+              className={`stage-nav-btn next ${gripped || isOpening ? 'hidden' : ''}`}
+              disabled={gripped || isOpening}
+              aria-label="切换到下一个卡包"
+              title="切换下一个卡包"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                stepPack(1);
+              }}
+            >
+              <ChevronRight size={20} />
+            </button>
+          </>
+        )}
 
         <div
           ref={packRef}
@@ -401,18 +445,23 @@ export const PackStage: React.FC<PackStageProps> = ({
         </div>
       </div>
 
-      {switchablePacks.length > 0 && (
-        <div className="pack-switcher-row" aria-label="切换卡包">
-          {switchablePacks.map((item) => {
+      {canSwitchPack && (
+        <div className="pack-switcher-row" role="tablist" aria-label="切换卡包">
+          {availablePacks.map((item) => {
             const count = item.id === 'standard' ? '∞' : inventory[item.id] || 0;
+            const isCurrent = item.id === selectedPack;
             return (
               <button
                 key={item.id}
                 type="button"
-                className="pack-switcher-item"
+                role="tab"
+                aria-selected={isCurrent}
+                className={`pack-switcher-item ${isCurrent ? 'active' : ''}`}
                 disabled={gripped || isOpening}
-                onClick={() => onSelectPack(item.id)}
-                title={item.name}
+                onClick={() => {
+                  if (!isCurrent) onSelectPack(item.id);
+                }}
+                title={`${item.name}（${count}）`}
               >
                 <PackThumb pack={item} size="sm" cornerBadge={`×${count}`} />
               </button>

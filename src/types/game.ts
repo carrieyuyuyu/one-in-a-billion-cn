@@ -274,6 +274,20 @@ export interface CardMeta {
   snapshot?: CardSnapshot;
 }
 
+export interface EverStats {
+  version: 1;
+  totalEver: number;
+  srPlus: number;
+  ssrPlus: number;
+  ur: number;
+  foil: number;
+  namesakeCount: number;
+  eraCounts: Partial<Record<EraId, number>>;
+  regionCounts: Partial<Record<RegionId, number>>;
+  /** key: famousId, value: bit0=stage0, bit1=stage1, bit2=stage2, bit3=everOwned */
+  famousStageMask: Record<string, number>;
+}
+
 export interface SaveState {
   version: number;
   happinessModelVersion?: number;
@@ -302,8 +316,32 @@ export interface SaveState {
   unlockedTrophies: Record<string, TrophyGrade>;
   /** 历史曾拥有过的全部卡片 key（用于融卡消耗后仍保留三阶段传记/图鉴成就） */
   everOwnedKeys?: string[];
+  /** 增量维护的历史成就聚合统计，避免每次抽卡全量扫描历史卡片 */
+  everStats?: EverStats;
   /** 累计融卡次数 */
   fusions?: number;
   /** 玩家自选家乡地域，用于标记「老乡卡」 */
   homeRegion?: RegionId | null;
+  /** 是否已开启过首个升级礼包（首个升级礼包固定必得名人包 ×1） */
+  firstChestOpened?: boolean;
+  /** 是否已展示过“首次获得名人包”的引导提示 */
+  firstFamousPackNotified?: boolean;
+  /** 气运蓄力值（0~99，满 100 触发「紫气东来」灌注 50% 当前等级经验） */
+  luckGauge?: number;
+  /** 各奖杯已领取阅历奖励的最高阶位（1~5） */
+  claimedTrophyGrades?: Record<string, number>;
+  /** 已领取直升阅历奖励的隐藏组合 id 列表 */
+  claimedBonds?: string[];
+  /** 已领取直升阅历奖励的三阶全传名人 famousId 列表 */
+  claimedFullBios?: string[];
+}
+
+export interface XpPulseSummary {
+  id: number;
+  totalXp: number;
+  bonusXp: number;
+  tags: string[];
+  luckGain: number;
+  luckBurstCount: number;
+  luckBurstXp: number;
 }

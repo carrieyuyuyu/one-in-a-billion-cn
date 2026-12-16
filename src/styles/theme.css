@@ -835,11 +835,11 @@ button {
 .pack-switcher-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
+  justify-content: flex-start;
+  gap: 4px;
   margin: clamp(32px, 5svh, 48px) auto 0;
   flex-shrink: 0;
-  padding: 6px 14px;
+  padding: 6px 12px;
   width: fit-content;
   max-width: 100%;
   overflow-x: auto;
@@ -852,6 +852,7 @@ button {
 
 .pack-switcher-item {
   flex: none;
+  position: relative;
   width: 58px;
   height: 78px;
   padding: 0;
@@ -859,15 +860,73 @@ button {
   background: none;
   display: grid;
   place-items: center;
-  transition: transform 0.18s var(--ease);
+  opacity: 0.72;
+  transition: transform 0.18s var(--ease), opacity 0.18s ease, filter 0.18s ease;
 }
 
 .pack-switcher-item:hover,
-.pack-switcher-item:focus {
-  transform: translateY(-5px);
-}
+.pack-switcher-item:focus,
 .pack-switcher-item:focus-visible {
-  transform: translateY(-5px);
+  opacity: 1;
+  transform: translateY(-4px);
+}
+
+.pack-switcher-item.active {
+  opacity: 1;
+  transform: translateY(-5px) scale(1.04);
+}
+
+.pack-switcher-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 22px;
+  height: 3px;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  background: var(--vermilion);
+}
+
+/* 主舞台大卡包左右切换箭头 */
+.stage-nav-btn {
+  position: absolute;
+  top: 46%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: rgba(253, 248, 236, 0.86);
+  border: 1.5px solid rgba(29, 25, 23, 0.24);
+  box-shadow: 0 3px 10px rgba(29, 25, 23, 0.12);
+  transition: transform 0.16s var(--ease), background 0.16s ease, border-color 0.16s ease, opacity 0.2s ease;
+}
+
+.stage-nav-btn.prev {
+  left: max(6px, calc(50% - 178px));
+}
+
+.stage-nav-btn.next {
+  right: max(6px, calc(50% - 178px));
+}
+
+.stage-nav-btn:hover:not(:disabled) {
+  background: #fffdf7;
+  border-color: rgba(29, 25, 23, 0.48);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.stage-nav-btn:active:not(:disabled) {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.stage-nav-btn.hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .pack-switcher-item .pack-thumb-badge { top: 0; right: -4px; }
@@ -2771,6 +2830,7 @@ button {
   left: 50%;
   transform: translateX(-50%);
   z-index: 60;
+  pointer-events: none;
   background: var(--yellow);
   border: 2px solid var(--ink);
   border-radius: 8px;
@@ -4765,4 +4825,1299 @@ html.cer-shaking-ur .cer-showcase {
 .quiet-pill-btn.active {
   background: rgba(29, 25, 23, 0.12);
   border-color: rgba(29, 25, 23, 0.38);
+}
+
+.prefs-seg {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(29, 25, 23, 0.22);
+  background: #ece6d9;
+}
+
+.prefs-seg-btn {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink-sub);
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.prefs-seg-btn.active {
+  background: #1d1917;
+  color: #fff9ec;
+}
+
+/* ==================== 玄纸暗金 · 黑夜护眼模式 ==================== */
+:root[data-theme="dark"] {
+  --bg-paper: #141210;
+  --bg-card: #1f1b18;
+  --bg-surface: #221e1a;
+  --bg-surface-strong: #2b2520;
+  --ink: #e8dfd0;
+  --ink-sub: #b3a796;
+  --ink-dim: #827769;
+
+  --cobalt: #7db4f0;
+  --coral: #eb6a58;
+  --vermilion: #eb6a58;
+  --jade: #5cb89e;
+  --teal: #66ccd0;
+  --yellow: #e5c14b;
+  --pink: #e68ea8;
+  --gold: #dfa83b;
+  --gold-bright: #f0cc60;
+
+  --border-ink: 2px solid rgba(232, 223, 208, 0.24);
+  --shadow-hard: 3px 3px 0 rgba(0, 0, 0, 0.72);
+  --shadow-hard-sm: 2px 2px 0 rgba(0, 0, 0, 0.65);
+
+  --radar-n-fill: rgba(154, 166, 184, 0.24);
+  --radar-n-stroke: #9aa6b8;
+  --radar-n-dot: #e8dfd0;
+  --radar-r-fill: rgba(125, 180, 240, 0.24);
+  --radar-r-stroke: #7db4f0;
+  --radar-r-dot: #eb6a58;
+  --radar-sr-fill: rgba(230, 142, 168, 0.28);
+  --radar-sr-stroke: #e68ea8;
+  --radar-sr-dot: #f0cc60;
+  --radar-ssr-fill: rgba(235, 106, 88, 0.26);
+  --radar-ssr-stroke: #eb6a58;
+  --radar-ssr-dot: #f0cc60;
+  --radar-ur-fill: rgba(102, 204, 208, 0.26);
+  --radar-ur-stroke: #66ccd0;
+  --radar-ur-dot: #f5b93b;
+  --radar-dot-stroke: #1b1714;
+  --radar-over-stroke: #1b1714;
+}
+
+:root[data-theme="dark"] body::before {
+  background-image: radial-gradient(rgba(232, 223, 208, 0.045) 1px, transparent 0);
+}
+
+/* 夜晚防刺眼：柔和化开包闪光、UR 光束与高光流光 */
+:root[data-theme="dark"] .flash-overlay {
+  --glow: rgba(217, 155, 38, 0.42);
+  --glow2: rgba(240, 204, 96, 0.32);
+}
+
+:root[data-theme="dark"] .flash-overlay.rarity-R {
+  --glow: rgba(94, 194, 199, 0.36);
+  --glow2: rgba(140, 212, 216, 0.24);
+}
+
+:root[data-theme="dark"] .flash-overlay.rarity-SR {
+  --glow: rgba(216, 132, 166, 0.38);
+  --glow2: rgba(236, 178, 202, 0.26);
+}
+
+:root[data-theme="dark"] .flash-overlay.rarity-SSR {
+  --glow: rgba(223, 168, 59, 0.44);
+  --glow2: rgba(245, 214, 128, 0.28);
+}
+
+:root[data-theme="dark"] .flash-overlay.rarity-UR {
+  --glow: rgba(224, 122, 166, 0.42);
+  --glow2: rgba(240, 204, 122, 0.28);
+}
+
+:root[data-theme="dark"] .flash-overlay.go {
+  filter: brightness(0.62);
+}
+
+:root[data-theme="dark"] .ur-splash i,
+:root[data-theme="dark"] .ur-splash b {
+  filter: brightness(0.68) saturate(0.88);
+}
+
+:root[data-theme="dark"] .cer-flash.N {
+  --fl-core: rgba(180, 170, 155, 0.16);
+  --fl: rgba(120, 112, 102, 0.12);
+}
+
+:root[data-theme="dark"] .cer-flash.R {
+  --fl-core: rgba(110, 168, 224, 0.22);
+  --fl: rgba(74, 128, 192, 0.16);
+}
+
+:root[data-theme="dark"] .cer-flash.SR {
+  --fl-core: rgba(186, 134, 232, 0.26);
+  --fl: rgba(142, 92, 204, 0.18);
+}
+
+:root[data-theme="dark"] .cer-flash.SSR {
+  --fl-core: rgba(235, 186, 86, 0.3);
+  --fl: rgba(204, 140, 38, 0.2);
+}
+
+:root[data-theme="dark"] .cer-flash.UR {
+  --fl-core: rgba(232, 148, 178, 0.32);
+  --fl: rgba(214, 120, 160, 0.22);
+}
+
+:root[data-theme="dark"] .cer-rays.go {
+  opacity: 0.44;
+}
+
+:root[data-theme="dark"] .cer-rays.reduced.go {
+  opacity: 0.22;
+}
+
+:root[data-theme="dark"] .cer-bg-spotlight,
+:root[data-theme="dark"] .cer-fg-sheen,
+:root[data-theme="dark"] .cer-charge-core {
+  filter: brightness(0.75);
+}
+
+:root[data-theme="dark"] .halo,
+:root[data-theme="dark"] .card-stage.SSR .aura,
+:root[data-theme="dark"] .card-stage.UR .aura {
+  opacity: 0.52;
+}
+
+:root[data-theme="dark"] .card-holo-foil,
+:root[data-theme="dark"] .card.foil-card .card-holo-foil,
+:root[data-theme="dark"] .card-foil-skin {
+  filter: brightness(0.76) saturate(0.92);
+}
+
+/* 立绘与 3D 卡包画布柔和压暗，避免暗夜里亮成灯牌 */
+:root[data-theme="dark"] .pixel-portrait-canvas {
+  filter: brightness(0.84) contrast(1.04) saturate(0.94);
+}
+
+:root[data-theme="dark"] .pixel-portrait-frame {
+  border-color: rgba(232, 223, 208, 0.26);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.42);
+}
+
+:root[data-theme="dark"] .pack-3d-canvas,
+:root[data-theme="dark"] .pack-thumb canvas {
+  filter: brightness(0.88) contrast(1.04);
+}
+
+/* 五档稀有度玄夜卡面 */
+:root[data-theme="dark"] .rarity-frame {
+  --frame-color: #6b6154;
+  --slab: #201c19;
+  --edge: #564d42;
+  --edge2: #3b342d;
+}
+
+:root[data-theme="dark"] .rarity-frame.R {
+  --frame-color: #3a7ca5;
+  --slab: #192129;
+  --edge: #2f6c8f;
+  --edge2: #1f485e;
+}
+
+:root[data-theme="dark"] .rarity-frame.SR {
+  --frame-color: #b46588;
+  --slab: #241b23;
+  --edge: #9b5173;
+  --edge2: #4b386b;
+}
+
+:root[data-theme="dark"] .rarity-frame.SSR {
+  --frame-color: #c9942a;
+  --slab: linear-gradient(160deg, #272016 0%, #201a13 100%);
+  --edge: #b35530;
+  --edge2: #2f5b8f;
+}
+
+:root[data-theme="dark"] .rarity-frame.UR {
+  --frame-color: linear-gradient(135deg, #d8aa3c, #c9688d, #4fa8ad, #3f6bb0, #d8aa3c);
+  --slab: linear-gradient(155deg, #281d25 0%, #241f18 52%, #192427 100%);
+  --edge: #c9688d;
+  --edge2: #355e99;
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .card.SSR .card-inner,
+:root[data-theme="dark"] .card.SSR .card-back-face {
+  box-shadow:
+    0 0 0 1.5px rgba(235, 194, 96, 0.56),
+    0 0 16px 2px rgba(217, 155, 38, 0.42),
+    0 0 34px 8px rgba(186, 112, 18, 0.24);
+}
+
+:root[data-theme="dark"] .card.UR .card-inner,
+:root[data-theme="dark"] .card.UR .card-back-face {
+  box-shadow:
+    0 0 0 1.5px rgba(240, 208, 128, 0.62),
+    0 0 18px 3px rgba(214, 158, 56, 0.45),
+    0 0 38px 10px rgba(196, 102, 146, 0.28);
+}
+
+:root[data-theme="dark"] .card-stack-under {
+  background: #1c1815;
+  border-color: rgba(232, 223, 208, 0.2);
+}
+
+/* 顶部工具栏、底栏、舞台按钮与切换器 */
+:root[data-theme="dark"] .quiet-pill-btn {
+  background: rgba(38, 33, 29, 0.88);
+  border-color: rgba(232, 223, 208, 0.22);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .quiet-pill-btn:hover {
+  background: rgba(54, 47, 41, 0.94);
+}
+
+:root[data-theme="dark"] .quiet-pill-btn.active {
+  background: rgba(223, 168, 59, 0.22);
+  border-color: rgba(223, 168, 59, 0.55);
+  color: var(--gold-bright);
+}
+
+:root[data-theme="dark"] .icon-pill:hover {
+  background: rgba(232, 223, 208, 0.12);
+}
+
+:root[data-theme="dark"] .level-info-btn {
+  background: rgba(42, 36, 31, 0.92);
+  border-color: rgba(232, 223, 208, 0.24);
+  color: var(--ink-sub);
+}
+
+:root[data-theme="dark"] .level-chest-icon {
+  color: var(--gold-bright);
+}
+
+:root[data-theme="dark"] .hint::before {
+  background: var(--bg-surface-strong);
+}
+
+:root[data-theme="dark"] .stage-mult-switcher,
+:root[data-theme="dark"] .pack-switcher-row {
+  background: rgba(34, 30, 26, 0.9);
+  border-color: rgba(232, 223, 208, 0.2);
+}
+
+:root[data-theme="dark"] .stage-mult-btn:hover:not(.unavailable):not(.active) {
+  background: rgba(232, 223, 208, 0.1);
+}
+
+:root[data-theme="dark"] .stage-mult-btn.unavailable {
+  color: var(--ink-dim);
+}
+
+:root[data-theme="dark"] .btn-secondary {
+  background: #2b2520;
+  color: var(--ink);
+  border-color: rgba(232, 223, 208, 0.26);
+}
+
+:root[data-theme="dark"] .btn-secondary:hover:not(:disabled) {
+  background: #362f29;
+}
+
+:root[data-theme="dark"] .bottom-dock {
+  background: rgba(26, 22, 19, 0.94);
+  border-color: rgba(232, 223, 208, 0.2);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.62);
+}
+
+:root[data-theme="dark"] .dock-badge {
+  background: #eb6a58;
+  color: #161210;
+  border-color: #1a1613;
+}
+
+/* 卡片内部信息模块、雷达图、气泡与徽章 */
+:root[data-theme="dark"] .life-triple,
+:root[data-theme="dark"] .radar-wrap,
+:root[data-theme="dark"] .bio-popover,
+:root[data-theme="dark"] .talent-popover {
+  background: rgba(20, 17, 15, 0.72);
+  border-color: rgba(232, 223, 208, 0.18);
+}
+
+:root[data-theme="dark"] .radar-grid {
+  stroke: rgba(232, 223, 208, 0.16);
+}
+
+:root[data-theme="dark"] .radar-grid.outer {
+  stroke: rgba(232, 223, 208, 0.4);
+}
+
+:root[data-theme="dark"] .radar-axis {
+  stroke: rgba(232, 223, 208, 0.2);
+}
+
+:root[data-theme="dark"] .radar-tier.R { fill: #5ec2c7; }
+:root[data-theme="dark"] .radar-tier.SR { fill: #c19bf5; }
+:root[data-theme="dark"] .radar-tier.SSR { fill: #f0bc4d; }
+:root[data-theme="dark"] .radar-tier.UR { fill: #f28cb6; }
+
+:root[data-theme="dark"] .talent-chip {
+  background: rgba(42, 36, 31, 0.92);
+  border-color: rgba(232, 223, 208, 0.22);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .attr-track {
+  background: rgba(232, 223, 208, 0.12);
+  border-color: rgba(232, 223, 208, 0.22);
+}
+
+:root[data-theme="dark"] .life-triple div + div {
+  border-left-color: rgba(232, 223, 208, 0.16);
+}
+
+:root[data-theme="dark"] .trophy-grade-badge {
+  border-color: rgba(232, 223, 208, 0.24);
+}
+
+:root[data-theme="dark"] .portrait-speech-bubble {
+  background: #2b2520;
+  color: var(--ink);
+  border-color: rgba(232, 223, 208, 0.3);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-theme="dark"] .portrait-speech-bubble::after {
+  background: #2b2520;
+  border-color: rgba(232, 223, 208, 0.3);
+}
+
+:root[data-theme="dark"] .portrait-talk-dot {
+  background: rgba(30, 25, 21, 0.88);
+  border-color: rgba(232, 223, 208, 0.32);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .famous-seal-stamp {
+  background: rgba(184, 44, 36, 0.16);
+  border-color: rgba(235, 106, 88, 0.55);
+  color: #f49587;
+}
+
+:root[data-theme="dark"] .famous-seal-stamp.complete {
+  background: rgba(223, 168, 59, 0.2);
+  border-color: rgba(240, 204, 96, 0.62);
+  color: #f5d47a;
+}
+
+:root[data-theme="dark"] .highlight-chip.tone-crimson {
+  background: rgba(217, 61, 43, 0.22);
+  border-color: rgba(235, 106, 88, 0.5);
+  color: #f6a396;
+}
+
+:root[data-theme="dark"] .highlight-chip.tone-amber {
+  background: rgba(217, 155, 38, 0.22);
+  border-color: rgba(240, 204, 96, 0.5);
+  color: #f3d27a;
+}
+
+:root[data-theme="dark"] .highlight-chip.tone-plum {
+  background: rgba(164, 96, 178, 0.24);
+  border-color: rgba(214, 152, 228, 0.5);
+  color: #e4b8ee;
+}
+
+:root[data-theme="dark"] .highlight-chip.tone-cobalt {
+  background: rgba(42, 92, 158, 0.34);
+  border-color: rgba(125, 180, 240, 0.52);
+  color: #a8d0fb;
+}
+
+:root[data-theme="dark"] .highlight-chip.tone-emerald {
+  background: rgba(36, 118, 92, 0.34);
+  border-color: rgba(92, 184, 158, 0.52);
+  color: #9be5cc;
+}
+
+/* 叠在立绘缩略图上的角标使用高对比不透明深底，避免透色发亮 */
+:root[data-theme="dark"] .highlight-mini-badge.tone-crimson {
+  background: #3d1d1a;
+  border-color: rgba(235, 106, 88, 0.62);
+  color: #f8aba0;
+}
+
+:root[data-theme="dark"] .highlight-mini-badge.tone-amber {
+  background: #382a13;
+  border-color: rgba(240, 204, 96, 0.62);
+  color: #f6d884;
+}
+
+:root[data-theme="dark"] .highlight-mini-badge.tone-plum {
+  background: #321d38;
+  border-color: rgba(214, 152, 228, 0.62);
+  color: #e8c0f2;
+}
+
+:root[data-theme="dark"] .highlight-mini-badge.tone-cobalt {
+  background: #182b44;
+  border-color: rgba(125, 180, 240, 0.62);
+  color: #add3fc;
+}
+
+:root[data-theme="dark"] .highlight-mini-badge.tone-emerald {
+  background: #153329;
+  border-color: rgba(92, 184, 158, 0.62);
+  color: #9ee8cf;
+}
+
+:root[data-theme="dark"] .foil-chip,
+:root[data-theme="dark"] .foil-mini-badge {
+  background: linear-gradient(120deg, #3c311c, #2f2536, #1d3236);
+  border-color: rgba(240, 204, 96, 0.55);
+  color: #f5df9c;
+}
+
+:root[data-theme="dark"] .stage-chip.stage-1 {
+  background: rgba(232, 223, 208, 0.14);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .stage-mini-badge.done {
+  background: rgba(92, 184, 158, 0.24);
+  border-color: rgba(92, 184, 158, 0.55);
+  color: #9be0cc;
+}
+
+:root[data-theme="dark"] .rarity-chip.UR,
+:root[data-theme="dark"] .portrait-compact-rarity.UR,
+:root[data-theme="dark"] .rarity-filter-pill.UR,
+:root[data-theme="dark"] .levelup-pill.UR,
+:root[data-theme="dark"] .talent-tier.UR {
+  background: linear-gradient(135deg, #4b3520, #4a2338, #1e3d42);
+  color: #f8e4a8;
+  border-color: rgba(240, 204, 96, 0.55);
+}
+
+/* 多连抽、卡册、筛选、融合与羁绊 */
+:root[data-theme="dark"] .stack-progress-pill,
+:root[data-theme="dark"] .stack-skip-btn {
+  background: rgba(38, 33, 29, 0.92);
+  border-color: rgba(232, 223, 208, 0.24);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .stack-skip-btn:hover:not(:disabled) {
+  background: rgba(54, 47, 41, 0.96);
+}
+
+:root[data-theme="dark"] .multi-card,
+:root[data-theme="dark"] .binder-card {
+  background: #211d1a;
+  border-color: rgba(232, 223, 208, 0.22);
+}
+
+:root[data-theme="dark"] .binder-card.rarity-UR {
+  background: linear-gradient(155deg, #2b1f27 0%, #262018 52%, #1b272a 100%);
+  border-color: rgba(232, 186, 86, 0.52);
+}
+
+:root[data-theme="dark"] .binder-card-footer {
+  background: rgba(22, 19, 16, 0.88);
+  border-top-color: rgba(232, 223, 208, 0.14);
+}
+
+:root[data-theme="dark"] .binder-seg,
+:root[data-theme="dark"] .binder-sort-select,
+:root[data-theme="dark"] .binder-sort-direction,
+:root[data-theme="dark"] .binder-overview-strip,
+:root[data-theme="dark"] .hometown-select-wrap,
+:root[data-theme="dark"] .hometown-filter-btn {
+  background: #231f1b;
+  border-color: rgba(232, 223, 208, 0.22);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .fuse-section,
+:root[data-theme="dark"] .fuse-card,
+:root[data-theme="dark"] .fuse-famous-row,
+:root[data-theme="dark"] .bond-card {
+  background: #221e1a;
+  border-color: rgba(232, 223, 208, 0.2);
+}
+
+:root[data-theme="dark"] .bond-card.unlocked {
+  background: linear-gradient(155deg, #2a241b 0%, #221e1a 100%);
+  border-color: rgba(223, 168, 59, 0.45);
+}
+
+/* 集市、升级弹窗、说明、同名输入与设置面板 */
+:root[data-theme="dark"] .market-lock-banner,
+:root[data-theme="dark"] .market-pack-card.locked,
+:root[data-theme="dark"] .levelup-unlock-box,
+:root[data-theme="dark"] .guide-odds-wrap {
+  background: rgba(34, 30, 26, 0.9);
+  border-color: rgba(232, 223, 208, 0.2);
+}
+
+:root[data-theme="dark"] .market-pack-card.featured .market-pack-btn {
+  background: #dfa83b;
+  color: #191510;
+  border-color: #f0cc60;
+}
+
+:root[data-theme="dark"] .levelup-corner,
+:root[data-theme="dark"] .levelup-cloud {
+  color: rgba(232, 223, 208, 0.42);
+}
+
+:root[data-theme="dark"] .modal-backdrop {
+  background: rgba(6, 5, 4, 0.72);
+}
+
+:root[data-theme="dark"] .modal-panel {
+  background: #211d19;
+  border-color: rgba(232, 223, 208, 0.24);
+  color: var(--ink);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72);
+}
+
+:root[data-theme="dark"] .code-textarea,
+:root[data-theme="dark"] .namesake-dialog input {
+  background: #171411;
+  border-color: rgba(232, 223, 208, 0.24);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .namesake-name-pill {
+  background: #2b2520;
+  border-color: rgba(232, 223, 208, 0.24);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .prefs-item {
+  background: rgba(24, 20, 17, 0.78);
+  border-color: rgba(232, 223, 208, 0.16);
+}
+
+:root[data-theme="dark"] .prefs-toggle,
+:root[data-theme="dark"] .prefs-seg {
+  background: #191613;
+  border-color: rgba(232, 223, 208, 0.24);
+  color: var(--ink-sub);
+}
+
+:root[data-theme="dark"] .prefs-toggle.on,
+:root[data-theme="dark"] .prefs-seg-btn.active {
+  background: #dfa83b;
+  color: #181410;
+  border-color: #dfa83b;
+}
+
+:root[data-theme="dark"] .cer-showcase-tier.tier-SR,
+:root[data-theme="dark"] .cer-showcase-tier.tier-SSR,
+:root[data-theme="dark"] .cer-showcase-tier.tier-UR,
+:root[data-theme="dark"] .cer-showcase-foil {
+  filter: brightness(0.88);
+}
+
+/* 修复原本用 var(--ink) 当黑底配白字的控件（避免反色成灰白底白字） */
+:root[data-theme="dark"] .pack-thumb-badge {
+  background: #1b1714;
+  color: #f3e6cc;
+  border-color: rgba(232, 223, 208, 0.34);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+
+:root[data-theme="dark"] .stage-stock-pill {
+  background: #2b241e;
+  color: #f2e6cf;
+  border: 1.5px solid rgba(232, 223, 208, 0.26);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+}
+
+:root[data-theme="dark"] .stage-mult-btn.active,
+:root[data-theme="dark"] .binder-seg-btn.active,
+:root[data-theme="dark"] .market-pack-btn,
+:root[data-theme="dark"] .levelup-unlock-tag {
+  background: #dfa83b;
+  color: #17130f;
+  border-color: #f0cc60;
+}
+
+:root[data-theme="dark"] .card-score {
+  background: #254d7d;
+  color: #f5efe3;
+  border-color: rgba(232, 223, 208, 0.3);
+}
+
+/* 修复亮底（黄/粉/青/金）配 var(--ink) 导致黄底白字的问题：统一改深墨字 */
+:root[data-theme="dark"] .dock-item.active {
+  background: #dfa83b;
+  color: #17130f;
+  border-color: #f0cc60;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-theme="dark"] .level-chest-icon.ready,
+:root[data-theme="dark"] .hint,
+:root[data-theme="dark"] .portrait-serial-pill,
+:root[data-theme="dark"] .portrait-compact-rarity.R,
+:root[data-theme="dark"] .portrait-compact-rarity.SR,
+:root[data-theme="dark"] .portrait-compact-rarity.SSR,
+:root[data-theme="dark"] .rarity-chip.R,
+:root[data-theme="dark"] .rarity-chip.SR,
+:root[data-theme="dark"] .rarity-chip.SSR,
+:root[data-theme="dark"] .bio-toggle-btn,
+:root[data-theme="dark"] .talent-chip:hover,
+:root[data-theme="dark"] .talent-chip.active,
+:root[data-theme="dark"] .guide-tabs button[aria-selected='true'],
+:root[data-theme="dark"] .binder-sort-direction,
+:root[data-theme="dark"] .rarity-filter-pill.R,
+:root[data-theme="dark"] .rarity-filter-pill.SR,
+:root[data-theme="dark"] .rarity-filter-pill.SSR,
+:root[data-theme="dark"] .levelup-pill.R,
+:root[data-theme="dark"] .levelup-pill.SR,
+:root[data-theme="dark"] .levelup-pill.SSR,
+:root[data-theme="dark"] .levelup-btn,
+:root[data-theme="dark"] .trophy-toast,
+:root[data-theme="dark"] .talent-tier,
+:root[data-theme="dark"] .talent-tier.SR,
+:root[data-theme="dark"] .talent-tier.SSR {
+  color: #17130f;
+  border-color: rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="dark"] .binder-sort-direction {
+  background: #2b2520;
+  color: var(--ink);
+  border-color: rgba(232, 223, 208, 0.24);
+}
+
+:root[data-theme="dark"] .hint {
+  background: #2b241d;
+  color: #e8dfd0;
+  border-color: rgba(232, 223, 208, 0.24);
+}
+
+:root[data-theme="dark"] .trophy-toast {
+  background: #2d251b;
+  color: #f3d582;
+  border-color: rgba(223, 168, 59, 0.55);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+}
+
+/* 修复所有使用 var(--ink) 作为硬阴影导致出现白边块的控件 */
+:root[data-theme="dark"] .stage-mult-switcher,
+:root[data-theme="dark"] .binder-seg,
+:root[data-theme="dark"] .rarity-filter-pill,
+:root[data-theme="dark"] .rarity-filter-pill.active,
+:root[data-theme="dark"] .guide-panel,
+:root[data-theme="dark"] .levelup-modal,
+:root[data-theme="dark"] .highlight-chip.active {
+  box-shadow: var(--shadow-hard-sm);
+  border-color: rgba(232, 223, 208, 0.26);
+}
+
+:root[data-theme="dark"] .card-inner::before {
+  box-shadow: inset 0 0 0 1px rgba(232, 223, 208, 0.22);
+}
+
+:root[data-theme="dark"] .icon-pill:active,
+:root[data-theme="dark"] .btn-primary:active,
+:root[data-theme="dark"] .levelup-btn:active {
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.72);
+}
+
+/* 修复 N 档稀有度徽章/筛选项白块隐形字问题 */
+:root[data-theme="dark"] .rarity-chip.N,
+:root[data-theme="dark"] .portrait-compact-rarity.N,
+:root[data-theme="dark"] .rarity-filter-pill.N,
+:root[data-theme="dark"] .levelup-pill.N,
+:root[data-theme="dark"] .talent-tier.N {
+  background: #353a44;
+  color: #e8dfd0;
+  border-color: rgba(232, 223, 208, 0.34);
+}
+
+/* 柔和化主操作按钮与弹窗顶栏按钮在暗底下的边框 */
+:root[data-theme="dark"] .btn-primary {
+  border-color: rgba(232, 223, 208, 0.28);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+:root[data-theme="dark"] .binder-inspect-bar button,
+:root[data-theme="dark"] .multi-inspect-bar button {
+  border-color: rgba(232, 223, 208, 0.28);
+}
+
+/* 多连抽副标题「最高稀有度」深浅模式自适应 */
+.multi-best-tier.tier-N { color: #5d6678; }
+.multi-best-tier.tier-R { color: #1a4c8a; }
+.multi-best-tier.tier-SR { color: #7e4cc9; }
+.multi-best-tier.tier-SSR { color: #c97a10; }
+.multi-best-tier.tier-UR { color: #d63e76; }
+
+:root[data-theme="dark"] .multi-best-tier.tier-N { color: #b8c2d0; }
+:root[data-theme="dark"] .multi-best-tier.tier-R { color: #7db4f0; }
+:root[data-theme="dark"] .multi-best-tier.tier-SR { color: #c9a0ff; }
+:root[data-theme="dark"] .multi-best-tier.tier-SSR { color: #f0cc60; }
+:root[data-theme="dark"] .multi-best-tier.tier-UR { color: #f59ab2; }
+
+:root[data-theme="dark"] .stage-nav-btn {
+  background: rgba(34, 30, 26, 0.86);
+  border-color: rgba(232, 223, 208, 0.24);
+  color: var(--ink);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="dark"] .stage-nav-btn:hover:not(:disabled) {
+  background: rgba(50, 43, 36, 0.96);
+  border-color: rgba(223, 168, 59, 0.55);
+  color: var(--gold-bright);
+}
+
+:root[data-theme="dark"] .pack-switcher-item.active::after {
+  background: var(--gold-bright);
+  box-shadow: 0 0 8px rgba(240, 204, 96, 0.55);
+}
+
+/* 首次获得名人包提示卡与操作组 */
+.chest-first-famous-tip {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  text-align: left;
+  background: rgba(244, 209, 66, 0.18);
+  border: 1.5px solid rgba(217, 155, 38, 0.55);
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.chest-first-famous-tip strong {
+  display: block;
+  font-size: 13.5px;
+  color: #9c5b04;
+  margin-bottom: 2px;
+}
+
+.chest-first-famous-tip span {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-sub);
+}
+
+.chest-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+:root[data-theme="dark"] .chest-first-famous-tip {
+  background: rgba(223, 168, 59, 0.14);
+  border-color: rgba(240, 204, 96, 0.48);
+}
+
+:root[data-theme="dark"] .chest-first-famous-tip strong {
+  color: var(--gold-bright);
+}
+
+/* ==================== 气运槽、阅历脉冲横幅与青史里程碑领奖 ==================== */
+.luck-gauge-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(156, 91, 4, 0.55);
+  background:
+    linear-gradient(90deg, rgba(244, 209, 66, 0.36) var(--luck-pct, 0%), rgba(255, 253, 245, 0.88) var(--luck-pct, 0%));
+  color: #8a4b06;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.luck-gauge-pill:hover {
+  transform: translateY(-1px);
+  border-color: #b56808;
+}
+
+.luck-gauge-pill.near-full {
+  border-color: #c2410c;
+  color: #9a3412;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+  animation: pulseChest 1.8s infinite;
+}
+
+@media (max-width: 520px) {
+  .xp-pulse-banner {
+    max-width: 350px;
+  }
+  .binder-seg {
+    max-width: 100%;
+  }
+  .binder-seg-btn {
+    padding: 5px 11px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 420px) {
+  .level-strip {
+    gap: 5px;
+    max-width: 100%;
+  }
+  .level-strip-num {
+    font-size: 12.5px;
+  }
+  .level-segments {
+    gap: 2px;
+  }
+  .level-seg {
+    width: 10px;
+  }
+  .luck-gauge-pill {
+    padding: 0 6px;
+    height: 22px;
+    font-size: 10.5px;
+  }
+  .level-chest-icon.ready {
+    padding: 0 5px;
+    gap: 3px;
+  }
+}
+
+.luck-modal-meter {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(244, 209, 66, 0.13);
+  border: 1.5px solid rgba(201, 122, 16, 0.35);
+}
+
+.xp-pulse-banner {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  max-width: 370px;
+  margin: 0;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(201, 122, 16, 0.55);
+  background: linear-gradient(135deg, rgba(255, 250, 232, 0.96), rgba(254, 240, 198, 0.92));
+  color: #5c3906;
+  box-shadow: 0 4px 14px rgba(181, 116, 16, 0.15);
+  animation: xpPulsePop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.xp-pulse-banner.is-heavenly {
+  border-color: #9333ea;
+  background: linear-gradient(135deg, rgba(250, 245, 255, 0.97), rgba(254, 243, 199, 0.95));
+  color: #581c87;
+  box-shadow: 0 6px 18px rgba(147, 51, 234, 0.22);
+}
+
+@keyframes xpPulsePop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.xp-pulse-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: rgba(201, 122, 16, 0.16);
+  color: #b45309;
+}
+
+.xp-pulse-banner.is-heavenly .xp-pulse-icon {
+  background: rgba(147, 51, 234, 0.16);
+  color: #7e22ce;
+}
+
+.xp-pulse-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-align: left;
+}
+
+.xp-pulse-title {
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.xp-pulse-tags {
+  font-size: 11px;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.xp-pulse-val {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 900;
+  color: #b45309;
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+}
+
+.xp-pulse-banner.is-heavenly .xp-pulse-val {
+  color: #7e22ce;
+}
+
+.xp-pulse-val em {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.82;
+}
+
+.multi-result-stage .xp-pulse-banner,
+.fuse-result-modal .xp-pulse-banner {
+  max-width: none;
+  margin: 0 0 12px;
+}
+
+.fuse-result-detail .xp-pulse-banner {
+  max-width: none;
+  margin: 8px 0 0;
+}
+
+/* 奖杯页待领阅历横幅与单项按钮 */
+.milestone-claim-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--ink);
+  background: linear-gradient(135deg, #fff8dc 0%, #fde68a 100%);
+  box-shadow: var(--shadow-hard);
+}
+
+.milestone-claim-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.milestone-claim-copy strong {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: #78350f;
+}
+
+.milestone-claim-copy span {
+  font-size: 11.5px;
+  color: #92400e;
+}
+
+.milestone-claim-all-btn {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1.5px solid var(--ink);
+  background: var(--coral);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 900;
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: transform 0.12s ease;
+}
+
+.milestone-claim-all-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.seg-mini-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  margin-left: 5px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--coral);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+  vertical-align: 1px;
+}
+
+.trophy-card.claimable,
+.bond-card.claimable {
+  border-color: #d97706;
+  box-shadow: 0 0 0 1px rgba(217, 155, 38, 0.35), var(--shadow-hard);
+}
+
+.milestone-reward-foot {
+  margin-top: 4px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(29, 25, 23, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.milestone-claim-btn {
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1.5px solid var(--ink);
+  background: var(--yellow);
+  color: #1d1917;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.milestone-claim-btn:hover {
+  background: #facc15;
+}
+
+.milestone-claim-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.milestone-reward-hint {
+  font-size: 11px;
+  color: var(--ink-dim);
+}
+
+.fullbio-lead {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 251, 243, 0.8);
+  border: 1px solid rgba(29, 25, 23, 0.12);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-sub);
+}
+
+.fullbio-stages {
+  display: flex;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.fullbio-stage-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(29, 25, 23, 0.06);
+  color: var(--ink-dim);
+}
+
+.fullbio-stage-pill.lit {
+  background: rgba(201, 122, 16, 0.16);
+  color: #9a5806;
+  border: 1px solid rgba(201, 122, 16, 0.36);
+}
+
+/* 夜间模式适配 */
+:root[data-theme="dark"] .luck-gauge-pill {
+  border-color: rgba(240, 204, 96, 0.45);
+  background:
+    linear-gradient(90deg, rgba(223, 168, 59, 0.34) var(--luck-pct, 0%), rgba(35, 31, 27, 0.92) var(--luck-pct, 0%));
+  color: var(--gold-bright);
+}
+
+:root[data-theme="dark"] .luck-gauge-pill.near-full {
+  border-color: #f59e0b;
+  color: #fde68a;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.38);
+}
+
+:root[data-theme="dark"] .luck-modal-meter {
+  background: rgba(223, 168, 59, 0.1);
+  border-color: rgba(240, 204, 96, 0.32);
+}
+
+:root[data-theme="dark"] .xp-pulse-banner {
+  background: linear-gradient(135deg, rgba(46, 37, 24, 0.96), rgba(36, 29, 20, 0.96));
+  border-color: rgba(240, 204, 96, 0.5);
+  color: #fde68a;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="dark"] .xp-pulse-banner.is-heavenly {
+  background: linear-gradient(135deg, rgba(48, 28, 66, 0.96), rgba(44, 34, 22, 0.96));
+  border-color: rgba(192, 132, 252, 0.6);
+  color: #f3e8ff;
+}
+
+:root[data-theme="dark"] .xp-pulse-icon {
+  background: rgba(240, 204, 96, 0.16);
+  color: #fbbf24;
+}
+
+:root[data-theme="dark"] .xp-pulse-banner.is-heavenly .xp-pulse-icon {
+  background: rgba(192, 132, 252, 0.2);
+  color: #d8b4fe;
+}
+
+:root[data-theme="dark"] .xp-pulse-val {
+  color: #fbbf24;
+}
+
+:root[data-theme="dark"] .xp-pulse-banner.is-heavenly .xp-pulse-val {
+  color: #e9d5ff;
+}
+
+:root[data-theme="dark"] .milestone-claim-banner {
+  background: linear-gradient(135deg, #332716 0%, #261e14 100%);
+  border-color: rgba(240, 204, 96, 0.55);
+}
+
+:root[data-theme="dark"] .milestone-claim-copy strong {
+  color: #fde68a;
+}
+
+:root[data-theme="dark"] .milestone-claim-copy span {
+  color: rgba(232, 223, 208, 0.78);
+}
+
+:root[data-theme="dark"] .milestone-reward-foot {
+  border-top-color: rgba(232, 223, 208, 0.14);
+}
+
+:root[data-theme="dark"] .milestone-claim-btn {
+  background: #dfa83b;
+  color: #191510;
+  border-color: #f0cc60;
+}
+
+:root[data-theme="dark"] .fullbio-lead {
+  background: #221e1a;
+  border-color: rgba(232, 223, 208, 0.16);
+}
+
+:root[data-theme="dark"] .fullbio-stage-pill {
+  background: rgba(232, 223, 208, 0.08);
+}
+
+:root[data-theme="dark"] .fullbio-stage-pill.lit {
+  background: rgba(223, 168, 59, 0.2);
+  color: #fde68a;
+  border-color: rgba(240, 204, 96, 0.42);
+}
+
+/* ==================== 集市顶栏一键全领与手机端一屏紧凑化 ==================== */
+.market-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.market-claim-all-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(29, 25, 23, 0.22);
+  background: rgba(29, 25, 23, 0.08);
+  color: var(--ink-dim);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.market-claim-all-btn.ready {
+  border: 1.5px solid var(--ink);
+  background: var(--coral);
+  color: #fffdf7;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.market-claim-all-btn.ready:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+@media (max-width: 520px) {
+  .market-view.panel-view {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .market-top-bar {
+    min-height: 28px;
+  }
+  .market-timer-bar {
+    font-size: 11.5px;
+  }
+  .market-claim-all-btn {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+  .market-pack-grid {
+    gap: 8px;
+  }
+  .market-pack-card {
+    padding: 8px 10px 8px;
+    border-radius: 11px;
+    gap: 5px;
+  }
+  .market-pack-card .pack-thumb-md {
+    width: 58px;
+  }
+  .market-pack-name {
+    font-size: 13.5px;
+    line-height: 1.2;
+  }
+  .market-pack-btn {
+    height: 29px;
+    font-size: 12px;
+  }
+}
+
+:root[data-theme="dark"] .market-claim-all-btn {
+  border-color: rgba(232, 223, 208, 0.18);
+  background: rgba(232, 223, 208, 0.08);
+  color: var(--ink-dim);
+}
+
+:root[data-theme="dark"] .market-claim-all-btn.ready {
+  background: #dfa83b;
+  color: #191510;
+  border-color: #f0cc60;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }

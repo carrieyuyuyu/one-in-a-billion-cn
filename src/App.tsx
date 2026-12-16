@@ -3,9 +3,11 @@ import {
   BookOpen,
   Heart,
   Home,
+  Moon,
   SlidersHorizontal,
   Sparkles,
   Store,
+  Sun,
   Trophy,
   Volume2,
   VolumeX,
@@ -15,7 +17,7 @@ import { BinderView } from './components/BinderView';
 import { GameGuide } from './components/GameGuide';
 import { Ceremony, CeremonyEvent, REVEAL_PRESENT, getCeremonyTiming } from './components/Ceremony';
 import { InkCanvas } from './components/InkCanvas';
-import { ChestRewardSummary, LevelBar } from './components/LevelBar';
+import { ChestRewardSummary, LevelBar, XpPulseBanner } from './components/LevelBar';
 import { LevelUpModal } from './components/LevelUpModal';
 import { MarketView } from './components/MarketView';
 import { MultiPullView } from './components/MultiPullView';
@@ -24,15 +26,30 @@ import { PersonCardView } from './components/PersonCardView';
 import { PixelPortrait } from './components/PixelPortrait';
 import { TrophyView } from './components/TrophyView';
 import { MARKET_UNLOCK_LEVEL, PACK_MAP, marketUnlockLevelFor } from './data/packs';
-import { GRADE_LABELS, countFamousStages, evaluateTrophies } from './data/trophies';
-import { soundEngine } from './engine/audio';
 import {
-  RARITY_META,
+  BOND_XP_RATIO,
+  FULL_BIO_XP_RATIO,
+  GRADE_LABELS,
+  HIDDEN_BONDS,
+  TROPHY_GRADE_XP_RATIOS,
+  addCardsToEverStats,
+  countFamousStagesFromStats,
+  countUnclaimedMilestones,
+  createEmptyEverStats,
+  evaluateTrophiesFromStats
+} from './data/trophies';
+import { soundEngine } from './engine/audio';
+import { getCardHighlight } from './engine/cardFlavor';
+import { activeCardIndex } from './engine/cardIndex';
+import {
+  addXpToProgress,
+  cardXpForLevel,
   drawCard,
   drawCardOfTier,
   drawNamesakeCard,
   fuseFamousToStage,
   fuseToRarity,
+  loadCard,
   restoreCollectedCard,
   collectedCardMetaOf,
   tierIndex,
@@ -45,9 +62,20 @@ import {
   refreshMarketIfNeeded,
   saveNamesakePref,
   rollChestReward,
-  saveGame
+  saveGame,
+  shouldFreezeCard,
+  trackCardMetaMutation
 } from './engine/storage';
-import { CardMeta, PackId, PersonCard, Rarity, RegionId, SaveState, TrophyGrade } from './types/game';
+import {
+  ResolvedTheme,
+  ThemePreference,
+  applyThemeToDocument,
+  loadThemePreference,
+  resolveTheme,
+  saveThemePreference,
+  subscribeSystemTheme
+} from './engine/theme';
+import { CardMeta, PackId, PersonCard, Rarity, RegionId, SaveState, TrophyGrade, XpPulseSummary } from './types/game';
 
 type Tab = 'home' | 'binder' | 'trophy' | 'market';
 
@@ -56,13 +84,33 @@ const DEV_FORCE_TIER: Rarity | null = import.meta.env.DEV
   ? ((new URLSearchParams(window.location.search).get('tier') as Rarity | null) ?? null)
   : null;
 
-function cardsOfKeys(keys: string[], cardMeta: Record<string, CardMeta>): PersonCard[] {
-  const out: PersonCard[] = [];
-  for (const key of keys) {
-    const card = restoreCollectedCard(key, cardMeta[key]);
-    if (card) out.push(card);
+/** 融卡消耗后，释放被消耗卡的完整快照，仅保留同名/赠送等奖杯所需的极小标记 */
+function pruneConsumedCardMeta(
+  cardMeta: Record<string, CardMeta>,
+  consumedIds: Set<string>
+): Record<string, CardMeta> {
+  let touched = false;
+  for (const id of consumedIds) {
+    if (cardMeta[id]) {
+      touched = true;
+      break;
+    }
   }
-  return out;
+  if (!touched) return cardMeta;
+
+  const next: Record<string, CardMeta> = { ...cardMeta };
+  const changed: string[] = [];
+  for (const id of consumedIds) {
+    const m = next[id];
+    if (!m) continue;
+    changed.push(id);
+    if (m.namesake || m.gifted) {
+      next[id] = { packId: m.packId, drawnAt: m.drawnAt, gifted: m.gifted, namesake: m.namesake };
+    } else {
+      delete next[id];
+    }
+  }
+  return trackCardMetaMutation(next, cardMeta, changed);
 }
 
 export function App() {
@@ -75,20 +123,38 @@ export function App() {
 
   const [tab, setTab] = useState<Tab>('home');
   const [binderInspectCard, setBinderInspectCard] = useState<PersonCard | null>(null);
-  // 存档只保存 key，卡片内容由宇宙确定性还原（带缓存）
-  const cards = useMemo(() => cardsOfKeys(save.keys, save.cardMeta), [save.keys, save.cardMeta]);
-  const allEverKeys = useMemo(
-    () => (save.everOwnedKeys && save.everOwnedKeys.length >= save.keys.length ? save.everOwnedKeys : save.keys),
-    [save.everOwnedKeys, save.keys]
+  const ownedSetRef = useRef<Set<string> | null>(null);
+  const everOwnedSetRef = useRef<Set<string> | null>(null);
+
+  const getOwnedSet = (): Set<string> => {
+    if (!ownedSetRef.current || ownedSetRef.current.size !== save.keys.length) {
+      ownedSetRef.current = new Set(save.keys);
+    }
+    return ownedSetRef.current;
+  };
+
+  const getEverOwnedSet = (baseState: SaveState = save): Set<string> => {
+    const everList = baseState.everOwnedKeys ?? baseState.keys;
+    if (!everOwnedSetRef.current || everOwnedSetRef.current.size !== everList.length) {
+      everOwnedSetRef.current = new Set(everList);
+    }
+    return everOwnedSetRef.current;
+  };
+
+  const famousStageCounts = useMemo(
+    () => countFamousStagesFromStats(save.everStats ?? createEmptyEverStats()),
+    [save.everStats]
   );
-  const allEverCards = useMemo(() => cardsOfKeys(allEverKeys, save.cardMeta), [allEverKeys, save.cardMeta]);
-  const famousStageCounts = useMemo(() => countFamousStages(allEverCards), [allEverCards]);
 
   const [revealedCard, setRevealedCard] = useState<PersonCard | null>(null);
   const [multiRevealed, setMultiRevealed] = useState<{ cards: PersonCard[]; packId: PackId } | null>(null);
   const [lastChestReward, setLastChestReward] = useState<ChestRewardSummary | null>(null);
   const [fuseResult, setFuseResult] = useState<{ cards: PersonCard[]; title: string; subtitle?: string } | null>(null);
   const [fuseInspectCard, setFuseInspectCard] = useState<PersonCard | null>(null);
+  const [lastPulse, setLastPulse] = useState<XpPulseSummary | null>(null);
+  const pulseSeqRef = useRef(0);
+  const saveRef = useRef<SaveState>(save);
+  saveRef.current = save;
   const [pendingLevelUp, setPendingLevelUp] = useState<{ fromLevel: number; toLevel: number } | null>(null);
   const [levelUpModal, setLevelUpModal] = useState<{ fromLevel: number; toLevel: number } | null>(null);
   const [toastText, setToastText] = useState<string | null>(null);
@@ -97,6 +163,30 @@ export function App() {
   const [ceremonySkipped, setCeremonySkipped] = useState(false);
   const [revealLocked, setRevealLocked] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
+  const [themePref, setThemePref] = useState<ThemePreference>(() => loadThemePreference());
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() => resolveTheme(loadThemePreference()));
+
+  useEffect(() => {
+    const next = resolveTheme(themePref);
+    setResolvedTheme(next);
+    applyThemeToDocument(next);
+    saveThemePreference(themePref);
+    if (themePref !== 'system') return;
+    return subscribeSystemTheme((sysTheme) => {
+      setResolvedTheme(sysTheme);
+      applyThemeToDocument(sysTheme);
+    });
+  }, [themePref]);
+
+  const handleToggleTheme = useCallback(() => {
+    soundEngine.playClick();
+    setThemePref(resolvedTheme === 'dark' ? 'light' : 'dark');
+  }, [resolvedTheme]);
+
+  const handleSelectThemePref = useCallback((next: ThemePreference) => {
+    soundEngine.playClick();
+    setThemePref(next);
+  }, []);
   const [autoOpen, setAutoOpen] = useState<{ count: number; id: number } | null>(null);
   const [pullCount, setPullCount] = useState<1 | 5 | 10>(1);
   // 开始撕包时就预先抽好的卡（单抽每种卡包一张，多连按 packId+count 缓存）；撕到一半松手不会重抽
@@ -170,7 +260,7 @@ export function App() {
   };
 
   const prepareCard = (packId: PackId): PersonCard => {
-    const owned = new Set(save.keys);
+    const owned = getOwnedSet();
     const pending = pendingRef.current[packId];
     if (pending && !owned.has(pending.id)) return pending;
     const card = drawOne(packId, owned);
@@ -183,12 +273,20 @@ export function App() {
     if (existing && existing.packId === packId && existing.count === count) {
       return existing.cards;
     }
-    const owned = new Set(save.keys);
+    const owned = getOwnedSet();
+    const tempAdded: string[] = [];
     const drawn: PersonCard[] = [];
-    for (let i = 0; i < count; i++) {
-      const card = drawOne(packId, owned);
-      owned.add(card.id);
-      drawn.push(card);
+    try {
+      for (let i = 0; i < count; i++) {
+        const card = drawOne(packId, owned);
+        if (!owned.has(card.id)) {
+          owned.add(card.id);
+          tempAdded.push(card.id);
+        }
+        drawn.push(card);
+      }
+    } finally {
+      for (let i = 0; i < tempAdded.length; i++) owned.delete(tempAdded[i]);
     }
     pendingMultiRef.current = { packId, count, cards: drawn };
     return drawn;
@@ -197,6 +295,18 @@ export function App() {
   useEffect(() => {
     saveGame(save);
   }, [save]);
+
+  // 等级提升后清空基础包与远古包的预抽缓存，确保下一抽立即享受新等级概率
+  useEffect(() => {
+    delete pendingRef.current.standard;
+    delete pendingRef.current.prehistoric;
+    if (
+      pendingMultiRef.current &&
+      (pendingMultiRef.current.packId === 'standard' || pendingMultiRef.current.packId === 'prehistoric')
+    ) {
+      pendingMultiRef.current = null;
+    }
+  }, [save.level]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -220,10 +330,11 @@ export function App() {
     }, 3400);
   };
 
-  const applyTrophyCheck = (nextState: SaveState): SaveState => {
-    const nextCards = cardsOfKeys(nextState.keys, nextState.cardMeta);
-    const nextEver = cardsOfKeys(nextState.everOwnedKeys ?? nextState.keys, nextState.cardMeta);
-    const progress = evaluateTrophies(nextState, nextCards, nextEver);
+  const checkTrophyUnlocks = (
+    nextState: SaveState
+  ): { state: SaveState; newlyUnlocked: string[] } => {
+    const stats = nextState.everStats ?? createEmptyEverStats();
+    const progress = evaluateTrophiesFromStats(nextState, stats);
     const updatedMap: Record<string, TrophyGrade> = { ...nextState.unlockedTrophies };
     const newlyUnlocked: string[] = [];
 
@@ -234,60 +345,199 @@ export function App() {
       }
     }
 
-    if (newlyUnlocked.length > 0) {
-      soundEngine.playTrophy();
-      showToast(`解锁新奖杯：${newlyUnlocked[0]}`);
-    }
-
     return {
-      ...nextState,
-      unlockedTrophies: updatedMap
+      state: {
+        ...nextState,
+        unlockedTrophies: updatedMap
+      },
+      newlyUnlocked
     };
   };
 
-  /** 收下多张卡：充能经验（按等级递增门槛，每级一个宝箱） */
-  const withCards = (prev: SaveState, items: Array<{ card: PersonCard; meta: CardMeta }>): SaveState => {
+  const notifyPullToast = (pulse: XpPulseSummary, newlyUnlocked: string[], leveledUp: boolean) => {
+    if (newlyUnlocked.length > 0 && !leveledUp) {
+      soundEngine.playTrophy();
+    }
+    if (pulse.luckBurstCount > 0 && newlyUnlocked.length > 0) {
+      showToast(`紫气东来！阅历暴涨 +${pulse.luckBurstXp} · 解锁奖杯「${newlyUnlocked[0]}」`);
+    } else if (pulse.luckBurstCount > 0) {
+      showToast(`紫气东来！气运满盈灌顶，阅历暴涨 +${pulse.luckBurstXp}`);
+    } else if (newlyUnlocked.length > 0) {
+      showToast(`解锁新奖杯：${newlyUnlocked[0]}（可领青史阅历）`);
+    }
+  };
+
+  const composeFuseSuffix = (pulse: XpPulseSummary, newlyUnlocked: string[]): string => {
+    const parts: string[] = [];
+    if (pulse.luckBurstCount > 0) parts.push(`紫气东来 +${pulse.luckBurstXp}`);
+    if (newlyUnlocked.length > 0) parts.push(`解锁「${newlyUnlocked[0]}」`);
+    return parts.length > 0 ? ` · ${parts.join(' · ')}` : '';
+  };
+
+  /** 收下多张卡：充能经验与气运脉冲、增量更新紧凑索引与历史统计（O(batchSize) 常数级） */
+  const withCardsAndPulse = (
+    prev: SaveState,
+    items: Array<{ card: PersonCard; meta: CardMeta }>,
+    options?: { isFusion?: boolean }
+  ): { state: SaveState; pulse: XpPulseSummary } => {
     let xp = prev.xp;
     let level = prev.level;
     let chests = prev.chestsAvailable;
-    const nextMeta = { ...prev.cardMeta };
-    const personNames = { ...prev.personNames };
+    let gauge = Math.max(0, Math.min(99, Math.floor(prev.luckGauge ?? 0)));
+    let nextMeta: Record<string, CardMeta> | null = null;
+    const changedMetaKeys: string[] = [];
+    let nextPersonNames: NonNullable<SaveState['personNames']> | null = null;
     const addedKeys: string[] = [];
+    const newEverKeys: string[] = [];
+    const newUniqueForStats: Array<{ card: PersonCard; namesake?: string }> = [];
+
+    const prevStats = prev.everStats ?? createEmptyEverStats();
+    const seenFamous = new Set<string>(Object.keys(prevStats.famousStageMask));
+
+    let totalXp = 0;
+    let bonusXp = 0;
+    let luckGain = 0;
+    let luckBurstCount = 0;
+    let luckBurstXp = 0;
+    const tagCounts = new Map<string, number>();
+    const addTag = (label: string) => {
+      tagCounts.set(label, (tagCounts.get(label) ?? 0) + 1);
+    };
+
+    const owned =
+      ownedSetRef.current && ownedSetRef.current.size === prev.keys.length
+        ? ownedSetRef.current
+        : (ownedSetRef.current = new Set(prev.keys));
+    const prevEver = prev.everOwnedKeys ?? prev.keys;
+    const everOwned = getEverOwnedSet(prev);
+
+    let hadDuplicateOwned = false;
 
     for (const { card, meta } of items) {
-      xp += RARITY_META[card.rarity].xp;
-      while (xp >= xpForLevel(level)) {
-        xp -= xpForLevel(level);
-        level += 1;
-        chests += 1;
+      const need = xpForLevel(level);
+      const baseXp = cardXpForLevel(card.rarity, level);
+      const isHometown = Boolean(prev.homeRegion && card.regionId === prev.homeRegion);
+      const highlight = getCardHighlight(card);
+      const hasTrait = isHometown || highlight !== null;
+
+      let cardBonus = 0;
+      if (hasTrait) {
+        const b = Math.max(2, Math.round(need * 0.04));
+        cardBonus += b;
+        addTag(isHometown ? '老乡奇遇' : (highlight?.label ?? '奇遇印章'));
       }
+      if (card.isFoil) {
+        const b = Math.max(5, Math.round(need * 0.1));
+        cardBonus += b;
+        addTag('异彩闪卡');
+      }
+      if (card.isFamous && card.famousId) {
+        if (!seenFamous.has(card.famousId)) {
+          seenFamous.add(card.famousId);
+          const b = Math.max(10, Math.round(need * 0.15));
+          cardBonus += b;
+          addTag('名士首见');
+        }
+      }
+
+      const cardGain = baseXp + cardBonus;
+      ({ xp, level, chests } = addXpToProgress(xp, level, chests, cardGain));
+      totalXp += cardGain;
+      bonusXp += cardBonus;
+
+      let gDelta = 2;
+      if (hasTrait) gDelta += 8;
+      if (card.isFoil || options?.isFusion) gDelta += 15;
+      luckGain += gDelta;
+      gauge += gDelta;
+      while (gauge >= 100) {
+        gauge -= 100;
+        luckBurstCount += 1;
+        const bXp = Math.max(12, Math.round(xpForLevel(level) * 0.5));
+        luckBurstXp += bXp;
+        totalXp += bXp;
+        bonusXp += bXp;
+        ({ xp, level, chests } = addXpToProgress(xp, level, chests, bXp));
+      }
+
+      if (owned.has(card.id)) hadDuplicateOwned = true;
+      else owned.add(card.id);
       addedKeys.push(card.id);
-      nextMeta[card.id] = collectedCardMetaOf(card, meta);
-      // 同名卡只改卡面，人物原名由快照保存，不写进人名记忆
-      if (!card.namesake) {
-        personNames[String(card.personId)] ??= { name: card.name, kind: card.nameKind ?? 'formal', version: card.nameVersion ?? 2 };
+      activeCardIndex.addCard(card);
+
+      if (!everOwned.has(card.id)) {
+        everOwned.add(card.id);
+        newEverKeys.push(card.id);
+        newUniqueForStats.push({ card, namesake: meta.namesake ?? card.namesake });
+      }
+
+      if (shouldFreezeCard(card, meta)) {
+        nextMeta ??= { ...prev.cardMeta };
+        nextMeta[card.id] = collectedCardMetaOf(card, meta);
+        changedMetaKeys.push(card.id);
+      }
+      if (!card.namesake && (card.nameVersion ?? 2) !== 2) {
+        if (!nextPersonNames) nextPersonNames = { ...(prev.personNames ?? {}) };
+        nextPersonNames[String(card.personId)] ??= {
+          name: card.name,
+          kind: card.nameKind ?? 'formal',
+          version: card.nameVersion ?? 1
+        };
       }
     }
 
-    const addedSet = new Set(addedKeys);
-    const nextKeys = [...addedKeys.reverse(), ...prev.keys.filter((k) => !addedSet.has(k))];
-    const prevEver = prev.everOwnedKeys ?? prev.keys;
-    const nextEver = [...new Set([...addedKeys, ...prevEver])];
+    const reversedAdded = addedKeys.slice().reverse();
+    let nextKeys: string[];
+    if (!hadDuplicateOwned) {
+      nextKeys = [...reversedAdded, ...prev.keys];
+    } else {
+      const addedSet = new Set(addedKeys);
+      nextKeys = [...reversedAdded, ...prev.keys.filter((k) => !addedSet.has(k))];
+    }
 
+    const nextEver = newEverKeys.length > 0 ? [...newEverKeys, ...prevEver] : prevEver;
+    const nextEverStats = addCardsToEverStats(prevStats, newUniqueForStats);
+
+    const tags: string[] = [];
+    if (luckBurstCount > 0) {
+      tags.push(`灌顶 +${luckBurstXp}`);
+    }
+    for (const [k, n] of tagCounts) {
+      tags.push(n > 1 ? `${k}×${n}` : k);
+    }
+
+    pulseSeqRef.current += 1;
     return {
-      ...prev,
-      xp,
-      level,
-      chestsAvailable: chests,
-      keys: nextKeys,
-      everOwnedKeys: nextEver,
-      cardMeta: nextMeta,
-      personNames
+      state: {
+        ...prev,
+        xp,
+        level,
+        chestsAvailable: chests,
+        luckGauge: gauge,
+        keys: nextKeys,
+        everOwnedKeys: nextEver,
+        everStats: nextEverStats,
+        cardMeta: nextMeta ? trackCardMetaMutation(nextMeta, prev.cardMeta, changedMetaKeys) : prev.cardMeta,
+        personNames: nextPersonNames ?? prev.personNames
+      },
+      pulse: {
+        id: pulseSeqRef.current,
+        totalXp,
+        bonusXp,
+        tags,
+        luckGain,
+        luckBurstCount,
+        luckBurstXp
+      }
     };
   };
 
-  const withCard = (prev: SaveState, card: PersonCard, meta: CardMeta): SaveState =>
-    withCards(prev, [{ card, meta }]);
+  const withCardAndPulse = (
+    prev: SaveState,
+    card: PersonCard,
+    meta: CardMeta,
+    options?: { isFusion?: boolean }
+  ) => withCardsAndPulse(prev, [{ card, meta }], options);
 
   const handleOpenPack = (origin?: { x: number; y: number }, overridePack?: PackId) => {
     const packId = overridePack ?? save.selectedPack;
@@ -307,16 +557,24 @@ export function App() {
       nextInv[packId] = Math.max(0, (nextInv[packId] || 0) - 1);
       if (nextInv[packId] <= 0 && nextSelected === packId) nextSelected = 'standard';
     }
-    const next = applyTrophyCheck({
-      ...withCard(save, card, { packId, drawnAt: card.drawnAt ?? Date.now() }),
+    const { state: withDrawn, pulse } = withCardAndPulse(save, card, {
+      packId,
+      drawnAt: card.drawnAt ?? Date.now()
+    });
+    const { state: next, newlyUnlocked } = checkTrophyUnlocks({
+      ...withDrawn,
       draws: save.draws + 1,
       packInventory: nextInv,
       selectedPack: nextSelected
     });
-    if (next.level > save.level) {
+    const leveledUp = next.level > save.level;
+    if (leveledUp) {
       soundEngine.playLevelUp();
       setPendingLevelUp({ fromLevel: save.level, toLevel: next.level });
     }
+    notifyPullToast(pulse, newlyUnlocked, leveledUp);
+    setLastPulse(pulse);
+    saveRef.current = next;
     setSave(next);
     setMultiRevealed(null);
     setRevealedCard(card);
@@ -344,21 +602,26 @@ export function App() {
     }
 
     const now = Date.now();
-    const next = applyTrophyCheck({
-      ...withCards(
-        save,
-        drawn.map((card, idx) => ({ card, meta: { packId, drawnAt: now + idx } }))
-      ),
+    const { state: withDrawn, pulse } = withCardsAndPulse(
+      save,
+      drawn.map((card, idx) => ({ card, meta: { packId, drawnAt: now + idx } }))
+    );
+    const { state: next, newlyUnlocked } = checkTrophyUnlocks({
+      ...withDrawn,
       draws: save.draws + count,
       packInventory: nextInv,
       selectedPack: nextSelected
     });
 
-    if (next.level > save.level) {
+    const leveledUp = next.level > save.level;
+    if (leveledUp) {
       soundEngine.playLevelUp();
       setPendingLevelUp({ fromLevel: save.level, toLevel: next.level });
     }
+    notifyPullToast(pulse, newlyUnlocked, leveledUp);
 
+    setLastPulse(pulse);
+    saveRef.current = next;
     setSave(next);
     setRevealedCard(null);
     setMultiRevealed({ cards: drawn, packId });
@@ -368,23 +631,47 @@ export function App() {
   /** 低阶卡 5 合 1 升阶熔炼（最高合成 SR），支持批量融合并停留在融卡升阶页 */
   const handleFuseRarity = (fromRarity: 'N' | 'R', count = 1) => {
     const favSet = new Set(save.favorites);
-    const pool = cards.filter((c) => !favSet.has(c.id) && c.rarity === fromRarity);
-    const maxCount = Math.floor(pool.length / 5);
+    const availCounts = activeCardIndex.countFusableByRarity(favSet);
+    const avail = availCounts[fromRarity];
+    const maxCount = Math.floor(avail / 5);
     const actualCount = Math.min(Math.max(1, Math.floor(count)), maxCount);
-    if (actualCount < 1 || pool.length < 5) {
+    if (actualCount < 1 || avail < 5) {
       showToast(`可用非收藏 ${fromRarity} 卡不足 5 张`);
       return;
     }
 
-    const materials = pool.slice(0, actualCount * 5);
+    const materialKeys = activeCardIndex.pickRarityMaterialKeys(
+      fromRarity,
+      save.keys,
+      favSet,
+      actualCount * 5
+    );
+    if (materialKeys.length < actualCount * 5) {
+      showToast(`可用非收藏 ${fromRarity} 卡不足 5 张`);
+      return;
+    }
+
     const targetRarity: Rarity = fromRarity === 'N' ? 'R' : 'SR';
-    const consumedIds = new Set(materials.map((m) => m.id));
-    const owned = new Set(save.keys);
+    const consumedIds = new Set(materialKeys);
+    const owned = getOwnedSet();
+    const tempAdded: string[] = [];
     const results: PersonCard[] = [];
-    for (let i = 0; i < actualCount; i++) {
-      const card = fuseToRarity(targetRarity, owned);
-      owned.add(card.id);
-      results.push(card);
+    try {
+      for (let i = 0; i < actualCount; i++) {
+        const card = fuseToRarity(targetRarity, owned);
+        if (!owned.has(card.id)) {
+          owned.add(card.id);
+          tempAdded.push(card.id);
+        }
+        results.push(card);
+      }
+    } finally {
+      for (let i = 0; i < tempAdded.length; i++) owned.delete(tempAdded[i]);
+    }
+
+    for (const id of consumedIds) {
+      owned.delete(id);
+      activeCardIndex.removeKey(id);
     }
 
     soundEngine.playFuse();
@@ -397,21 +684,24 @@ export function App() {
     const trimmedState: SaveState = {
       ...save,
       keys: save.keys.filter((k) => !consumedIds.has(k)),
+      cardMeta: pruneConsumedCardMeta(save.cardMeta, consumedIds),
       fusions: (save.fusions ?? 0) + actualCount
     };
-    const next = applyTrophyCheck(
-      withCards(
-        trimmedState,
-        results.map((card, idx) => ({
-          card,
-          meta: { packId: card.packId ?? 'rare', drawnAt: now + idx }
-        }))
-      )
+    const { state: fusedState, pulse } = withCardsAndPulse(
+      trimmedState,
+      results.map((card, idx) => ({
+        card,
+        meta: { packId: card.packId ?? 'rare', drawnAt: now + idx }
+      })),
+      { isFusion: true }
     );
+    const { state: next, newlyUnlocked } = checkTrophyUnlocks(fusedState);
     if (next.level > save.level) {
       soundEngine.playLevelUp();
       setPendingLevelUp({ fromLevel: save.level, toLevel: next.level });
     }
+    setLastPulse(pulse);
+    saveRef.current = next;
     setSave(next);
     setFuseInspectCard(null);
     setFuseResult({
@@ -425,48 +715,58 @@ export function App() {
           ? `消耗 ${actualCount * 5} 张 ${fromRarity} 卡 · 点击卡片查看详情`
           : `消耗 5 张 ${fromRarity} 卡`
     });
-    showToast(
+    const baseMsg =
       actualCount > 1
         ? `批量融卡成功：${actualCount * 5} 张 ${fromRarity} 融合出 ${actualCount} 张 ${targetRarity} 卡`
-        : `融卡成功：5 张 ${fromRarity} 融合出 ${results[0].rarity}「${results[0].name}」`
-    );
+        : `融卡成功：5 张 ${fromRarity} 融合出 ${results[0].rarity}「${results[0].name}」`;
+    showToast(`${baseMsg}${composeFuseSuffix(pulse, newlyUnlocked)}`);
   };
 
   /** 历史名人年龄升阶融合（消耗该幼年/青年卡 + 4 张非收藏 N/R 燃料卡），完成后停留在融卡升阶页 */
   const handleFuseFamousStage = (famousId: string, sourceCardId: string, targetStage: 1 | 2) => {
     const favSet = new Set(save.favorites);
-    const fuels = cards
-      .filter((c) => c.id !== sourceCardId && !favSet.has(c.id) && (c.rarity === 'N' || c.rarity === 'R'))
-      .sort((a, b) => Number(Boolean(a.isFamous)) - Number(Boolean(b.isFamous)))
-      .slice(0, 4);
-    if (fuels.length < 4) {
+    const fuelKeys = activeCardIndex.pickFamousFuelKeys(save.keys, favSet, 4, sourceCardId);
+    if (fuelKeys.length < 4) {
       showToast('未收藏的 N/R 卡还不够 4 张');
       return;
     }
-    const result = fuseFamousToStage(famousId, targetStage, new Set(save.keys));
+    const owned = getOwnedSet();
+    const result = fuseFamousToStage(famousId, targetStage, owned);
     if (!result) {
       showToast('融合失败，请稍后重试');
       return;
     }
 
-    const consumedIds = new Set([sourceCardId, ...fuels.map((f) => f.id)]);
+    const consumedIds = new Set([sourceCardId, ...fuelKeys]);
+    for (const id of consumedIds) {
+      owned.delete(id);
+      activeCardIndex.removeKey(id);
+    }
+
     soundEngine.playFuse();
     startCeremony(result.rarity, { card: result, isFoil: result.isFoil });
 
     const trimmedState: SaveState = {
       ...save,
       keys: save.keys.filter((k) => !consumedIds.has(k)),
+      cardMeta: pruneConsumedCardMeta(save.cardMeta, consumedIds),
       fusions: (save.fusions ?? 0) + 1
     };
-    const next = applyTrophyCheck(
-      withCard(trimmedState, result, { packId: 'famous', drawnAt: Date.now() })
+    const { state: fusedState, pulse } = withCardAndPulse(
+      trimmedState,
+      result,
+      { packId: 'famous', drawnAt: Date.now() },
+      { isFusion: true }
     );
+    const { state: next, newlyUnlocked } = checkTrophyUnlocks(fusedState);
     if (next.level > save.level) {
       soundEngine.playLevelUp();
       setPendingLevelUp({ fromLevel: save.level, toLevel: next.level });
     }
-    const nextStages = countFamousStages(cardsOfKeys(next.everOwnedKeys ?? next.keys, next.cardMeta));
+    const nextStages = countFamousStagesFromStats(next.everStats ?? createEmptyEverStats());
     const stageTotal = nextStages[famousId] ?? 1;
+    setLastPulse(pulse);
+    saveRef.current = next;
     setSave(next);
     setFuseInspectCard(null);
     setFuseResult({
@@ -474,23 +774,25 @@ export function App() {
       title: `年龄升阶成功 · ${result.name.replace(/（[^）]*）/g, '').trim()}`,
       subtitle:
         stageTotal >= 3
-          ? '已集齐三阶段，解锁完整传记'
+          ? '已集齐三阶段解锁全传，可在「奖杯」页领取直升 1 级阅历'
           : `进阶为 ${result.rarity}（${result.ageText}）`
     });
-    showToast(
+    const stageMsg =
       stageTotal >= 3
-        ? `年龄升阶成功！已集齐「${result.name}」三阶段，解锁完整传记`
-        : `年龄升阶成功：「${result.name}」进阶为 ${result.rarity}（${result.ageText}）`
-    );
+        ? `集齐「${result.name}」三阶全传！可前往「奖杯」领直升 1 级阅历`
+        : `年龄升阶成功：「${result.name}」进阶为 ${result.rarity}（${result.ageText}）`;
+    showToast(`${stageMsg}${composeFuseSuffix(pulse, newlyUnlocked)}`);
   };
 
   /** 历史名人年龄批量升阶融合 */
   const handleFuseFamousBatch = () => {
     const favSet = new Set(save.favorites);
+    const summary = activeCardIndex.getSummary();
     const candidateMap = new Map<string, { card: PersonCard; targetStage: 1 | 2 }>();
-    for (const c of cards) {
-      if (!c.isFamous || !c.famousId || c.famousStage === undefined || c.famousStage >= 2) continue;
-      if (favSet.has(c.id)) continue;
+    for (const k of save.keys) {
+      if (!summary.famousKeys.has(k) || favSet.has(k)) continue;
+      const c = restoreCollectedCard(k, save.cardMeta[k]);
+      if (!c || !c.isFamous || !c.famousId || c.famousStage === undefined || c.famousStage >= 2) continue;
       const targetStage = (c.famousStage + 1) as 1 | 2;
       const existing = candidateMap.get(c.famousId);
       if (!existing || c.famousStage > (existing.card.famousStage ?? 0)) {
@@ -498,43 +800,58 @@ export function App() {
       }
     }
     const candidates = [...candidateMap.values()];
+    if (candidates.length === 0) {
+      showToast('暂无可批量进阶的历史名人卡，或未收藏的 N/R 卡不够');
+      return;
+    }
     const candidateIds = new Set(candidates.map((x) => x.card.id));
-
-    const fuelPool = cards
-      .filter((c) => !favSet.has(c.id) && (c.rarity === 'N' || c.rarity === 'R'))
-      .sort((a, b) => {
-        const aCand = candidateIds.has(a.id) ? 1 : 0;
-        const bCand = candidateIds.has(b.id) ? 1 : 0;
-        if (aCand !== bCand) return aCand - bCand;
-        return Number(Boolean(a.isFamous)) - Number(Boolean(b.isFamous));
-      });
+    const fuelPoolKeys = activeCardIndex.pickFamousFuelKeys(
+      save.keys,
+      favSet,
+      candidates.length * 5,
+      undefined,
+      candidateIds
+    );
 
     const usedIds = new Set<string>();
-    const owned = new Set(save.keys);
+    const owned = getOwnedSet();
+    const tempAdded: string[] = [];
     const results: PersonCard[] = [];
 
-    for (const { card, targetStage } of candidates) {
-      if (usedIds.has(card.id)) continue;
-      const chosenFuels: PersonCard[] = [];
-      for (const fuel of fuelPool) {
-        if (fuel.id === card.id || usedIds.has(fuel.id)) continue;
-        chosenFuels.push(fuel);
-        if (chosenFuels.length === 4) break;
+    try {
+      for (const { card, targetStage } of candidates) {
+        if (usedIds.has(card.id)) continue;
+        const chosenFuels: string[] = [];
+        for (const fuelId of fuelPoolKeys) {
+          if (fuelId === card.id || usedIds.has(fuelId)) continue;
+          chosenFuels.push(fuelId);
+          if (chosenFuels.length === 4) break;
+        }
+        if (chosenFuels.length < 4) break;
+
+        const res = fuseFamousToStage(card.famousId!, targetStage, owned);
+        if (!res) continue;
+
+        usedIds.add(card.id);
+        for (const f of chosenFuels) usedIds.add(f);
+        if (!owned.has(res.id)) {
+          owned.add(res.id);
+          tempAdded.push(res.id);
+        }
+        results.push(res);
       }
-      if (chosenFuels.length < 4) break;
-
-      const res = fuseFamousToStage(card.famousId!, targetStage, owned);
-      if (!res) continue;
-
-      usedIds.add(card.id);
-      for (const f of chosenFuels) usedIds.add(f.id);
-      owned.add(res.id);
-      results.push(res);
+    } finally {
+      for (let i = 0; i < tempAdded.length; i++) owned.delete(tempAdded[i]);
     }
 
     if (results.length === 0) {
       showToast('暂无可批量进阶的历史名人卡，或未收藏的 N/R 卡不够');
       return;
+    }
+
+    for (const id of usedIds) {
+      owned.delete(id);
+      activeCardIndex.removeKey(id);
     }
 
     const bestCard = results.reduce<PersonCard>(
@@ -551,21 +868,24 @@ export function App() {
     const trimmedState: SaveState = {
       ...save,
       keys: save.keys.filter((k) => !usedIds.has(k)),
+      cardMeta: pruneConsumedCardMeta(save.cardMeta, usedIds),
       fusions: (save.fusions ?? 0) + results.length
     };
-    const next = applyTrophyCheck(
-      withCards(
-        trimmedState,
-        results.map((card, idx) => ({
-          card,
-          meta: { packId: 'famous', drawnAt: now + idx }
-        }))
-      )
+    const { state: fusedState, pulse } = withCardsAndPulse(
+      trimmedState,
+      results.map((card, idx) => ({
+        card,
+        meta: { packId: 'famous', drawnAt: now + idx }
+      })),
+      { isFusion: true }
     );
+    const { state: next, newlyUnlocked } = checkTrophyUnlocks(fusedState);
     if (next.level > save.level) {
       soundEngine.playLevelUp();
       setPendingLevelUp({ fromLevel: save.level, toLevel: next.level });
     }
+    setLastPulse(pulse);
+    saveRef.current = next;
     setSave(next);
     setFuseInspectCard(null);
     setFuseResult({
@@ -573,7 +893,7 @@ export function App() {
       title: `批量升阶成功 · 共进阶 ${results.length} 位历史名人`,
       subtitle: `消耗 ${results.length} 张名人卡与 ${results.length * 4} 张 N/R 卡 · 点卡片看详情`
     });
-    showToast(`批量升阶成功：共进阶 ${results.length} 位历史名人`);
+    showToast(`批量升阶成功：共进阶 ${results.length} 位历史名人${composeFuseSuffix(pulse, newlyUnlocked)}`);
   };
 
   const handleToggleMute = () => {
@@ -607,18 +927,230 @@ export function App() {
       const favorites = exists
         ? prev.favorites.filter((id) => id !== cardId)
         : [cardId, ...prev.favorites];
+      // 玩家新收藏免快照普通卡时，自动补齐冻结快照保护
+      if (!exists && !prev.cardMeta[cardId]?.snapshot) {
+        const card = loadCard(cardId);
+        if (card) {
+          const updatedMeta = {
+            ...prev.cardMeta,
+            [cardId]: collectedCardMetaOf(card, prev.cardMeta[cardId] ?? { packId: 'standard', drawnAt: Date.now() })
+          };
+          return {
+            ...prev,
+            favorites,
+            cardMeta: trackCardMetaMutation(updatedMeta, prev.cardMeta, [cardId])
+          };
+        }
+      }
       return { ...prev, favorites };
     });
   };
 
+  const commitMilestoneXp = (
+    applyClaim: (
+      base: SaveState
+    ) => { nextClaimState: SaveState; gainedXp: number; label: string } | null
+  ) => {
+    const base = saveRef.current;
+    const res = applyClaim(base);
+    if (!res || res.gainedXp <= 0) return;
+    const { state: checked, newlyUnlocked } = checkTrophyUnlocks(res.nextClaimState);
+    saveRef.current = checked;
+    if (checked.level > base.level) {
+      soundEngine.playLevelUp();
+      setLevelUpModal({ fromLevel: base.level, toLevel: checked.level });
+    } else {
+      soundEngine.playTrophy();
+    }
+    setSave(checked);
+    const unlockTail = newlyUnlocked.length > 0 ? ` · 解锁「${newlyUnlocked[0]}」` : '';
+    showToast(
+      checked.level > base.level
+        ? `${res.label}：阅历 +${res.gainedXp}，升至 ${checked.level} 级！${unlockTail}`
+        : `${res.label}：阅历 +${res.gainedXp}${unlockTail}`
+    );
+  };
+
+  const handleClaimTrophy = (trophyId: string) => {
+    commitMilestoneXp((base) => {
+      const stats = base.everStats ?? createEmptyEverStats();
+      const target = evaluateTrophiesFromStats(base, stats).find((t) => t.id === trophyId);
+      const claimed = base.claimedTrophyGrades?.[trophyId] ?? 0;
+      if (!target || target.grade <= claimed) return null;
+
+      let { xp, level, chestsAvailable: chests } = base;
+      let gainedXp = 0;
+      for (let g = claimed + 1; g <= target.grade; g++) {
+        const ratio = TROPHY_GRADE_XP_RATIOS[g as TrophyGrade] ?? 0.3;
+        const delta = Math.max(6, Math.round(xpForLevel(level) * ratio));
+        gainedXp += delta;
+        ({ xp, level, chests } = addXpToProgress(xp, level, chests, delta));
+      }
+      return {
+        nextClaimState: {
+          ...base,
+          xp,
+          level,
+          chestsAvailable: chests,
+          claimedTrophyGrades: {
+            ...(base.claimedTrophyGrades ?? {}),
+            [trophyId]: target.grade
+          }
+        },
+        gainedXp,
+        label: `领取「${target.name}」成就封赏`
+      };
+    });
+  };
+
+  const handleClaimBond = (bondId: string) => {
+    commitMilestoneXp((base) => {
+      const stats = base.everStats ?? createEmptyEverStats();
+      const bond = HIDDEN_BONDS.find((b) => b.id === bondId);
+      const claimedSet = new Set(base.claimedBonds ?? []);
+      if (!bond || claimedSet.has(bondId)) return null;
+      if (!bond.members.every((m) => (stats.famousStageMask[m] ?? 0) > 0)) return null;
+
+      const delta = Math.max(12, Math.round(xpForLevel(base.level) * BOND_XP_RATIO));
+      const { xp, level, chests } = addXpToProgress(
+        base.xp,
+        base.level,
+        base.chestsAvailable,
+        delta
+      );
+      return {
+        nextClaimState: {
+          ...base,
+          xp,
+          level,
+          chestsAvailable: chests,
+          claimedBonds: [...claimedSet, bondId]
+        },
+        gainedXp: delta,
+        label: `点亮「${bond.title}」佳话封赏`
+      };
+    });
+  };
+
+  const handleClaimFullBio = (famousId: string) => {
+    commitMilestoneXp((base) => {
+      const stats = base.everStats ?? createEmptyEverStats();
+      const mask = stats.famousStageMask[famousId] ?? 0;
+      const claimedSet = new Set(base.claimedFullBios ?? []);
+      if ((mask & 7) !== 7 || claimedSet.has(famousId)) return null;
+
+      const delta = Math.max(12, Math.round(xpForLevel(base.level) * FULL_BIO_XP_RATIO));
+      const { xp, level, chests } = addXpToProgress(
+        base.xp,
+        base.level,
+        base.chestsAvailable,
+        delta
+      );
+      return {
+        nextClaimState: {
+          ...base,
+          xp,
+          level,
+          chestsAvailable: chests,
+          claimedFullBios: [...claimedSet, famousId]
+        },
+        gainedXp: delta,
+        label: '集齐名人三阶全传封赏'
+      };
+    });
+  };
+
+  const handleClaimAllMilestones = () => {
+    commitMilestoneXp((base) => {
+      const stats = base.everStats ?? createEmptyEverStats();
+      const nextClaimedTrophies: Record<string, number> = { ...(base.claimedTrophyGrades ?? {}) };
+      const claimedBondSet = new Set(base.claimedBonds ?? []);
+      const claimedBioSet = new Set(base.claimedFullBios ?? []);
+      const touchedTrophies = new Set<string>();
+
+      let { xp, level, chestsAvailable: chests } = base;
+      let gainedXp = 0;
+      let count = 0;
+
+      for (const b of HIDDEN_BONDS) {
+        if (!claimedBondSet.has(b.id) && b.members.every((m) => (stats.famousStageMask[m] ?? 0) > 0)) {
+          const delta = Math.max(12, Math.round(xpForLevel(level) * BOND_XP_RATIO));
+          gainedXp += delta;
+          ({ xp, level, chests } = addXpToProgress(xp, level, chests, delta));
+          claimedBondSet.add(b.id);
+          count += 1;
+        }
+      }
+
+      for (const [fid, mask] of Object.entries(stats.famousStageMask)) {
+        if (((mask ?? 0) & 7) === 7 && !claimedBioSet.has(fid)) {
+          const delta = Math.max(12, Math.round(xpForLevel(level) * FULL_BIO_XP_RATIO));
+          gainedXp += delta;
+          ({ xp, level, chests } = addXpToProgress(xp, level, chests, delta));
+          claimedBioSet.add(fid);
+          count += 1;
+        }
+      }
+
+      // 多轮收敛：连升跨过「步步高升」新等级门槛时，同一次点击内自动一并领完
+      for (let pass = 0; pass < 6; pass++) {
+        const snapshotForEval: SaveState = {
+          ...base,
+          xp,
+          level,
+          chestsAvailable: chests
+        };
+        const trophies = evaluateTrophiesFromStats(snapshotForEval, stats);
+        let claimedInPass = 0;
+        for (const t of trophies) {
+          const prevG = nextClaimedTrophies[t.id] ?? 0;
+          if (t.grade > prevG) {
+            for (let g = prevG + 1; g <= t.grade; g++) {
+              const ratio = TROPHY_GRADE_XP_RATIOS[g as TrophyGrade] ?? 0.3;
+              const delta = Math.max(6, Math.round(xpForLevel(level) * ratio));
+              gainedXp += delta;
+              ({ xp, level, chests } = addXpToProgress(xp, level, chests, delta));
+            }
+            nextClaimedTrophies[t.id] = t.grade;
+            if (!touchedTrophies.has(t.id)) {
+              touchedTrophies.add(t.id);
+              count += 1;
+            }
+            claimedInPass += 1;
+          }
+        }
+        if (claimedInPass === 0) break;
+      }
+
+      if (count <= 0 || gainedXp <= 0) return null;
+      return {
+        nextClaimState: {
+          ...base,
+          xp,
+          level,
+          chestsAvailable: chests,
+          claimedTrophyGrades: nextClaimedTrophies,
+          claimedBonds: [...claimedBondSet],
+          claimedFullBios: [...claimedBioSet]
+        },
+        gainedXp,
+        label: `一键领取 ${count} 份青史阅历`
+      };
+    });
+  };
+
   const handleOpenChest = () => {
-    const total = save.chestsAvailable;
+    const cur = saveRef.current;
+    const total = cur.chestsAvailable;
     if (total <= 0) return;
     soundEngine.playLevelUp();
 
+    const isFirstChest = !cur.firstChestOpened;
     const rewardMap = new Map<PackId, number>();
     for (let i = 0; i < total; i++) {
-      const reward = rollChestReward(Math.random);
+      const reward = isFirstChest && i === 0
+        ? { packId: 'famous' as PackId, count: 1 }
+        : rollChestReward(Math.random);
       rewardMap.set(reward.packId, (rewardMap.get(reward.packId) || 0) + reward.count);
     }
 
@@ -627,42 +1159,94 @@ export function App() {
       .filter((id) => (rewardMap.get(id) || 0) > 0)
       .map((id) => ({ packId: id, count: rewardMap.get(id)! }));
 
-    setSave((prev) => {
-      const nextInv = { ...prev.packInventory };
-      for (const item of rewards) {
-        nextInv[item.packId] = (nextInv[item.packId] || 0) + item.count;
-      }
-      return {
-        ...prev,
-        chestsAvailable: 0,
-        packInventory: nextInv
-      };
-    });
-    setLastChestReward({ totalChests: total, rewards });
+    const gotFamous = (rewardMap.get('famous') || 0) > 0;
+    const isFirstFamousPack = gotFamous && !cur.firstFamousPackNotified;
+
+    const nextInv = { ...cur.packInventory };
+    for (const item of rewards) {
+      nextInv[item.packId] = (nextInv[item.packId] || 0) + item.count;
+    }
+    const nextState: SaveState = {
+      ...cur,
+      chestsAvailable: 0,
+      packInventory: nextInv,
+      firstChestOpened: true,
+      firstFamousPackNotified: cur.firstFamousPackNotified || gotFamous
+    };
+    saveRef.current = nextState;
+    setSave(nextState);
+    setLastChestReward({ totalChests: total, rewards, firstFamousPack: isFirstFamousPack });
   };
 
   const handleClaimOffer = (idx: number) => {
-    const offer = save.marketOffers[idx];
+    const cur = saveRef.current;
+    const offer = cur.marketOffers[idx];
     if (!offer || offer.claimed) return;
     const reqLevel = Math.max(MARKET_UNLOCK_LEVEL, marketUnlockLevelFor(offer.packId));
-    if (save.level < reqLevel) {
+    if (cur.level < reqLevel) {
       showToast(`升到 ${reqLevel} 级后即可领取`);
       return;
     }
     soundEngine.playClick();
     const packName = PACK_MAP[offer.packId]?.name ?? '卡包';
-    setSave((prev) => {
-      const nextOffers = prev.marketOffers.map((o, i) => (i === idx ? { ...o, claimed: true } : o));
-      return {
-        ...prev,
-        marketOffers: nextOffers,
-        packInventory: {
-          ...prev.packInventory,
-          [offer.packId]: (prev.packInventory[offer.packId] || 0) + offer.count
-        }
-      };
+    const isFirstFamousFromMarket = offer.packId === 'famous' && !cur.firstFamousPackNotified;
+    const nextOffers = cur.marketOffers.map((o, i) => (i === idx ? { ...o, claimed: true } : o));
+    const nextState: SaveState = {
+      ...cur,
+      marketOffers: nextOffers,
+      firstFamousPackNotified: cur.firstFamousPackNotified || offer.packId === 'famous',
+      packInventory: {
+        ...cur.packInventory,
+        [offer.packId]: (cur.packInventory[offer.packId] || 0) + offer.count
+      }
+    };
+    saveRef.current = nextState;
+    setSave(nextState);
+    if (isFirstFamousFromMarket) {
+      showToast('首次获得「名人包」！必出历史名人，回主页点左右箭头即可切换');
+    } else {
+      showToast(`获得：${packName} × ${offer.count}`);
+    }
+  };
+
+  const handleClaimAllOffers = () => {
+    const cur = saveRef.current;
+    if (cur.level < MARKET_UNLOCK_LEVEL) return;
+    const claimable = cur.marketOffers.filter(
+      (o) => !o.claimed && cur.level >= Math.max(MARKET_UNLOCK_LEVEL, marketUnlockLevelFor(o.packId))
+    );
+    if (claimable.length === 0) return;
+
+    soundEngine.playLevelUp();
+    const gotFamous = claimable.some((o) => o.packId === 'famous');
+    const isFirstFamousFromMarket = gotFamous && !cur.firstFamousPackNotified;
+    const summaryText = claimable
+      .map((o) => `${PACK_MAP[o.packId]?.name ?? '卡包'} ×${o.count}`)
+      .join('、');
+
+    const nextInv = { ...cur.packInventory };
+    const nextOffers = cur.marketOffers.map((o) => {
+      const req = Math.max(MARKET_UNLOCK_LEVEL, marketUnlockLevelFor(o.packId));
+      if (!o.claimed && cur.level >= req) {
+        nextInv[o.packId] = (nextInv[o.packId] || 0) + o.count;
+        return { ...o, claimed: true };
+      }
+      return o;
     });
-    showToast(`获得：${packName} × ${offer.count}`);
+    const nextState: SaveState = {
+      ...cur,
+      marketOffers: nextOffers,
+      firstFamousPackNotified: cur.firstFamousPackNotified || gotFamous,
+      packInventory: nextInv
+    };
+    saveRef.current = nextState;
+    setSave(nextState);
+
+    if (isFirstFamousFromMarket) {
+      showToast('已一键领完集市卡包！首次获得「名人包」，回主页可切换拆包');
+    } else {
+      showToast(`已一键领完：${summaryText}`);
+    }
   };
 
   const currentPackQty =
@@ -679,6 +1263,7 @@ export function App() {
       : save.marketOffers.filter(
           (o) => !o.claimed && save.level >= marketUnlockLevelFor(o.packId)
         ).length;
+  const unclaimedMilestoneCount = useMemo(() => countUnclaimedMilestones(save).total, [save]);
 
   const flushPendingLevelUp = () => {
     if (pendingLevelUp) {
@@ -738,7 +1323,7 @@ export function App() {
 
   return (
     <>
-      <InkCanvas theme={PACK_MAP[save.selectedPack]?.theme} />
+      <InkCanvas theme={PACK_MAP[save.selectedPack]?.theme} isDark={resolvedTheme === 'dark'} />
       <Ceremony
         event={ceremony}
         reduceFlashAndShake={Boolean(save.reduceFlashAndShake)}
@@ -763,6 +1348,15 @@ export function App() {
                 aria-label={save.muted ? '开启音效' : '静音'}
               >
                 {save.muted ? <VolumeX size={13} /> : <Volume2 size={13} />}
+              </button>
+              <button
+                type="button"
+                className={`quiet-pill-btn ${resolvedTheme === 'dark' ? 'active' : ''}`}
+                onClick={handleToggleTheme}
+                aria-label={resolvedTheme === 'dark' ? '切换浅色模式' : '切换黑夜模式'}
+                title={resolvedTheme === 'dark' ? '切换浅色模式' : '切换黑夜模式'}
+              >
+                {resolvedTheme === 'dark' ? <Sun size={13} /> : <Moon size={13} />}
               </button>
               <button
                 type="button"
@@ -795,11 +1389,19 @@ export function App() {
                 <LevelBar
                   level={save.level}
                   xp={save.xp}
+                  luckGauge={save.luckGauge ?? 0}
                   chestsAvailable={save.chestsAvailable}
                   selectedPack={save.selectedPack}
                   lastChestReward={lastChestReward}
                   onOpenChest={handleOpenChest}
                   onClearChestReward={() => setLastChestReward(null)}
+                  onUseFamousPack={() => {
+                    soundEngine.playClick();
+                    setLastChestReward(null);
+                    setAutoOpen(null);
+                    setPullCount(1);
+                    setSave((prev) => ({ ...prev, selectedPack: 'famous' }));
+                  }}
                 />
               }
               onSelectPack={(id) => {
@@ -848,6 +1450,8 @@ export function App() {
                 }
               />
 
+              <XpPulseBanner pulse={lastPulse} />
+
               <div className="result-actions">
                 <button
                   type="button"
@@ -881,6 +1485,7 @@ export function App() {
               favorites={save.favorites}
               homeRegion={save.homeRegion ?? null}
               famousStageCounts={famousStageCounts}
+              pulseSummary={lastPulse}
               revealLocked={revealLocked}
               ceremonySkipped={ceremonySkipped}
               onRevealCard={(card, simplified, isFoil) =>
@@ -897,7 +1502,9 @@ export function App() {
             <BinderView
               inspectCard={binderInspectCard}
               onInspectCardChange={setBinderInspectCard}
-              cards={cards}
+              keys={save.keys}
+              cardMeta={save.cardMeta}
+              indexVersion={activeCardIndex.version}
               favorites={save.favorites}
               homeRegion={save.homeRegion ?? null}
               famousStageCounts={famousStageCounts}
@@ -910,7 +1517,13 @@ export function App() {
           )}
 
           {tab === 'trophy' && (
-            <TrophyView save={save} cards={cards} allEverCards={allEverCards} />
+            <TrophyView
+              save={save}
+              onClaimTrophy={handleClaimTrophy}
+              onClaimBond={handleClaimBond}
+              onClaimFullBio={handleClaimFullBio}
+              onClaimAllMilestones={handleClaimAllMilestones}
+            />
           )}
 
           {tab === 'market' && (
@@ -919,6 +1532,7 @@ export function App() {
               expiresAt={save.marketExpiresAt}
               offers={save.marketOffers}
               onClaimOffer={handleClaimOffer}
+              onClaimAllOffers={handleClaimAllOffers}
             />
           )}
         </main>
@@ -960,7 +1574,12 @@ export function App() {
                 setTab('trophy');
               }}
             >
-              <Trophy size={18} />
+              <span className="dock-icon-wrap">
+                <Trophy size={18} />
+                {unclaimedMilestoneCount > 0 && (
+                  <span className="dock-badge">{unclaimedMilestoneCount}</span>
+                )}
+              </span>
               <span>奖杯</span>
             </button>
             <button
@@ -1088,6 +1707,7 @@ export function App() {
                     activeDetailCard.famousId ? famousStageCounts[activeDetailCard.famousId] : undefined
                   }
                 />
+                {!fuseInspectCard && <XpPulseBanner pulse={lastPulse} />}
                 <div className="fg-row" style={{ display: 'flex', gap: 10, marginTop: 12, ['--g' as string]: '10px' }}>
                   <button
                     type="button"
@@ -1116,6 +1736,8 @@ export function App() {
                     <X size={18} />
                   </button>
                 </div>
+
+                <XpPulseBanner pulse={lastPulse} />
 
                 <div className="multi-grid five fuse-result-grid">
                   {fuseResult.cards.map((card, idx) => {
@@ -1202,6 +1824,31 @@ export function App() {
             </div>
 
             <div className="prefs-list">
+              <div className="prefs-item">
+                <div className="prefs-item-text">
+                  <strong>外观主题</strong>
+                  <span>默认跟随系统深色模式，夜晚抽卡更护眼</span>
+                </div>
+                <div className="prefs-seg" role="radiogroup" aria-label="外观主题">
+                  {([
+                    { value: 'system', label: '自动' },
+                    { value: 'light', label: '浅色' },
+                    { value: 'dark', label: '黑夜' }
+                  ] as const).map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={themePref === opt.value}
+                      className={`prefs-seg-btn ${themePref === opt.value ? 'active' : ''}`}
+                      onClick={() => handleSelectThemePref(opt.value)}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="prefs-item">
                 <div className="prefs-item-text">
                   <strong>全部音效</strong>

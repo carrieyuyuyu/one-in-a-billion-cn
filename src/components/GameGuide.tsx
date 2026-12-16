@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BookOpen, History, SlidersHorizontal, X } from 'lucide-react';
 import { soundEngine } from '../engine/audio';
-import { RARITY_META, RARITY_ORDER, getRarityOdds } from '../engine/generator';
+import { RARITY_META, RARITY_ORDER, cardXpForLevel, getRarityOdds } from '../engine/generator';
 import { PackId, Rarity } from '../types/game';
 
 type GuideTab = 'numbers' | 'updates';
@@ -183,16 +183,21 @@ export function GameGuide({ level = 1 }: GameGuideProps) {
                 <p>除基础包外，每开一次会消耗一包，可以通过升级礼包和集市补充。稀有包、名人包、黄金包和同名包的抽卡概率不随等级变化。</p>
 
                 <h4>怎样升级？</h4>
-                <p>获得卡片就能积累经验，卡片越稀有，获得的经验越多。</p>
+                <p>获得卡片就能积累阅历经验，高稀有度卡片的保底经验会随你的当前等级同步提高（下列为当前 {Math.max(1, Math.floor(level))} 级单卡基础经验）：</p>
                 <dl className="guide-xp-list" aria-label="每张卡可获得的经验">
                   {RARITY_ORDER.map((rarity) => (
                     <div key={rarity}>
                       <dt>{rarity}</dt>
-                      <dd>+{RARITY_META[rarity].xp}</dd>
+                      <dd>+{cardXpForLevel(rarity, level)}</dd>
                     </div>
                   ))}
                 </dl>
-                <p>经验攒满就会升级，多出的经验会留到下一级。等级越高，升级所需的经验也越多。</p>
+                <ul className="guide-rule-list">
+                  <li><strong>奇遇阅历暴击</strong>：抽到老乡卡或趣味印章额外奖励当前等级 4% 升级阅历；异彩闪卡额外奖励 10%；首次遇见新历史名人额外奖励 15%。</li>
+                  <li><strong>紫气东来（气运灌顶）</strong>：抽卡、命中奇遇印章、闪卡或融卡均会积攒顶部「气运」，攒满 100 自动灌注当前等级 50% 升级阅历。</li>
+                  <li><strong>青史里程碑直升</strong>：在「奖杯」页达成五阶成就突破、点亮隐藏组合或集齐名人三阶全传，均可直接领取高额或直升 1 级阅历。</li>
+                </ul>
+                <p>阅历攒满就会升级，多出的部分会留到下一级。</p>
 
                 <h4>升级有什么用？</h4>
                 <ul className="guide-rule-list">
@@ -280,6 +285,25 @@ export function GameGuide({ level = 1 }: GameGuideProps) {
               </section>
             </div>
             <div className="guide-content" role="tabpanel" id="guide-content-updates" aria-labelledby="guide-tab-updates" hidden={tab !== 'updates'} tabIndex={tab === 'updates' ? 0 : -1}>
+              <section className="guide-section" aria-labelledby="guide-update-pulse-title">
+                <h3 id="guide-update-pulse-title">新增阅历脉冲与青史封赏</h3>
+                <p>优化了中后期升级节奏，新增多种高频与里程碑脉冲经验来源：</p>
+                <ul className="guide-rule-list">
+                  <li><strong>紫气东来与奇遇暴击</strong>：抽到老乡、趣味印章、异彩闪卡与首次遇见的新名人会触发额外阅历暴击，并快速充能顶部「气运槽」，满 100 直接灌注半管升级阅历。</li>
+                  <li><strong>奖杯与全传领阅历</strong>：奖杯五阶突破、点亮「青史佳话」隐藏组合、以及集齐历史名人幼年/青年/巅峰「三阶全传」，现在均可直接领取高额或直升 1 级阅历（老存档已达成的项目可直接补领）。</li>
+                  <li><strong>中后期升级曲线减负</strong>：平滑优化了 25 级以后的升级门槛，并为 SR / SSR / UR 高稀有卡加入随等级同步成长的保底阅历比例。</li>
+                </ul>
+              </section>
+
+              <section className="guide-section" aria-labelledby="guide-update-theme-title">
+                <h3 id="guide-update-theme-title">新增夜间模式</h3>
+                <p>增加了夜间模式，抽卡不会再眼睛疼了。</p>
+                <ul className="guide-rule-list">
+                  <li><strong>随时一键切换</strong>：顶部栏与偏好设置中支持切换浅色、夜间模式或跟随系统，深夜抽卡更护眼。</li>
+                  <li><strong>全界面暗色适配</strong>：水墨背景、卡面、雷达图与图鉴均已适配夜间配色，久看也更舒适。</li>
+                </ul>
+              </section>
+
               <section className="guide-section" aria-labelledby="guide-update-card-title">
                 <h3 id="guide-update-card-title">人物卡与图鉴趣味升级</h3>
                 <p>本次更新围绕人物卡的文案细节、视觉表现与图鉴浏览体验做了全面打磨，让每一张 N 卡与名人卡都更有生命力。</p>

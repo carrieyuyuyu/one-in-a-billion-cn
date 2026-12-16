@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { FastForward, Heart, Layers, X } from 'lucide-react';
 import { PACK_MAP } from '../data/packs';
-import { RARITY_META, tierIndex } from '../engine/generator';
+import { tierIndex } from '../engine/generator';
 import { soundEngine } from '../engine/audio';
-import { PackId, PersonCard, RegionId } from '../types/game';
+import { PackId, PersonCard, RegionId, XpPulseSummary } from '../types/game';
 import { getCeremonyTiming } from './Ceremony';
+import { XpPulseBanner } from './LevelBar';
 import { PersonCardView } from './PersonCardView';
 import { PixelPortrait } from './PixelPortrait';
 
@@ -15,6 +16,7 @@ interface MultiPullViewProps {
   favorites: string[];
   homeRegion?: RegionId | null;
   famousStageCounts?: Record<string, number>;
+  pulseSummary?: XpPulseSummary | null;
   revealLocked?: boolean;
   ceremonySkipped?: boolean;
   onRevealCard: (card: PersonCard, simplified: boolean, isFoil?: boolean) => void;
@@ -31,6 +33,7 @@ export const MultiPullView: React.FC<MultiPullViewProps> = ({
   favorites,
   homeRegion,
   famousStageCounts,
+  pulseSummary,
   revealLocked = false,
   ceremonySkipped = false,
   onRevealCard,
@@ -195,13 +198,15 @@ export const MultiPullView: React.FC<MultiPullViewProps> = ({
             {pack.name} · {count} 连开包总览
           </h2>
           <p className="multi-result-sub">
-            最高 <strong style={{ color: RARITY_META[bestCard.rarity].color }}>{bestCard.rarity}</strong>
+            最高 <strong className={`multi-best-tier tier-${bestCard.rarity}`}>{bestCard.rarity}</strong>
             {highCount > 0 ? ` · 出类拔萃 ${highCount} 张` : ''}
             {foilCount > 0 ? ` · 异彩闪卡 ${foilCount} 张` : ''}
             {' · 点击卡片查看完整档案'}
           </p>
         </div>
       </div>
+
+      <XpPulseBanner pulse={pulseSummary} />
 
       <div className={`multi-grid ${count <= 5 ? 'five' : 'ten'}`}>
         {cards.map((card, idx) => {

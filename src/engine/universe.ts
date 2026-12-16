@@ -403,6 +403,10 @@ for (const def of FAMOUS_POOL) {
 }
 export const isFamousId = (id: number) => FAMOUS_BY_ID.has(id);
 export const famousIdOf = (defId: string) => FAMOUS_ID_OF.get(defId);
+export const famousDefOf = (defId: string): FamousPersonDef | undefined => {
+  const numId = FAMOUS_ID_OF.get(defId);
+  return numId !== undefined ? FAMOUS_BY_ID.get(numId) : undefined;
+};
 export const isValidPersonId = (id: number) =>
   Number.isSafeInteger(id) && ((id >= 1 && id <= TOTAL) || FAMOUS_BY_ID.has(id));
 
