@@ -286,12 +286,13 @@ export function GameGuide({ level = 1 }: GameGuideProps) {
             </div>
             <div className="guide-content" role="tabpanel" id="guide-content-updates" aria-labelledby="guide-tab-updates" hidden={tab !== 'updates'} tabIndex={tab === 'updates' ? 0 : -1}>
               <section className="guide-section" aria-labelledby="guide-update-pulse-title">
-                <h3 id="guide-update-pulse-title">新增阅历脉冲与青史封赏</h3>
-                <p>优化了中后期升级节奏，新增多种高频与里程碑脉冲经验来源：</p>
+                <h3 id="guide-update-pulse-title">升级节奏大提速、一键全领与重要修复</h3>
+                <p>中后期升级不再慢吞吞了，新增了多种经验暴击和省手的一键操作（老存档上线就能去奖杯页补领一大波经验）：</p>
                 <ul className="guide-rule-list">
-                  <li><strong>紫气东来与奇遇暴击</strong>：抽到老乡、趣味印章、异彩闪卡与首次遇见的新名人会触发额外阅历暴击，并快速充能顶部「气运槽」，满 100 直接灌注半管升级阅历。</li>
-                  <li><strong>奖杯与全传领阅历</strong>：奖杯五阶突破、点亮「青史佳话」隐藏组合、以及集齐历史名人幼年/青年/巅峰「三阶全传」，现在均可直接领取高额或直升 1 级阅历（老存档已达成的项目可直接补领）。</li>
-                  <li><strong>中后期升级曲线减负</strong>：平滑优化了 25 级以后的升级门槛，并为 SR / SSR / UR 高稀有卡加入随等级同步成长的保底阅历比例。</li>
+                  <li><strong>重要问题修复与致谢</strong>：修复因为内存问题而抽卡等级卡在 35 级的问题，感谢 <strong>@无地王约翰</strong> 的问题反馈，让我找到了这个问题。</li>
+                  <li><strong>抽卡奇遇暴击与「紫气东来」</strong>：抽到老乡卡、趣味印章、异彩闪卡或首次遇见的新历史名人，都会触发额外阅历暴击，并快速充能顶部的「气运」；气运攒满 100 自动触发「紫气东来」，当场直灌半管升级经验。</li>
+                  <li><strong>奖杯、隐藏组合与三阶全传均可领升级经验</strong>：达成五阶奖杯突破、点亮「青史佳话」双人组合，或是通过抽卡/融卡集齐名人的幼年·青年·巅峰「三阶全传」，现在都能直接领取高额甚至保底直升 1 级的阅历奖励，支持顶部一键全领。</li>
+                  <li><strong>集市一屏领包</strong>：紧凑优化了手机端集市排版，5 种免费卡包一屏全看清，并新增右上角「一键全领」，不用再一个个点了。</li>
                 </ul>
               </section>
 
