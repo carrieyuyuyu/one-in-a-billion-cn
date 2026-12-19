@@ -80,9 +80,82 @@
   <!-- seo:end --></div>
   <script>
     (function () {
+      var isDebug = /(?:^|[?&])debug=1(?:&|$)/.test(window.location.search || '');
+      var t0 = Date.now();
+      var logs = [];
+      var box = null;
+      var pre = null;
+      function fmt(msg) {
+        return '[+' + (Date.now() - t0) + 'ms] ' + msg;
+      }
+      function ensureBox() {
+        if (!isDebug || box) return;
+        box = document.createElement('div');
+        box.id = 'huaxia-debug-box';
+        box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;max-height:46vh;z-index:999999;background:rgba(18,16,14,0.95);color:#f3e8d2;border:1px solid #d4a756;border-radius:10px;padding:10px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;display:flex;flex-direction:column;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,0.45);';
+        var bar = document.createElement('div');
+        bar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;color:#f5cf58;';
+        bar.innerHTML = '<span>启动诊断 (?debug=1)</span>';
+        var actions = document.createElement('div');
+        actions.style.cssText = 'display:flex;gap:6px;';
+        var copyBtn = document.createElement('button');
+        copyBtn.textContent = '复制日志';
+        copyBtn.style.cssText = 'background:#d4a756;color:#1b1610;border:0;border-radius:6px;padding:4px 8px;font-size:12px;font-weight:700;';
+        copyBtn.onclick = function () {
+          var text = logs.join('\n');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { copyBtn.textContent = '已复制'; }, function () { copyBtn.textContent = '请截图'; });
+          } else {
+            copyBtn.textContent = '请截图';
+          }
+        };
+        var probeBtn = document.createElement('button');
+        probeBtn.textContent = '测速JS';
+        probeBtn.style.cssText = 'background:#3a3228;color:#f3e8d2;border:1px solid #7a6a52;border-radius:6px;padding:4px 8px;font-size:12px;';
+        probeBtn.onclick = function () {
+          var scripts = document.querySelectorAll('script[src],link[rel="modulepreload"]');
+          for (var i = 0; i < scripts.length; i++) {
+            (function (u) {
+              if (!u) return;
+              var st = Date.now();
+              fetch(u, { cache: 'no-store' }).then(function (r) {
+                return r.text().then(function (txt) {
+                  log('FETCH OK ' + r.status + ' ' + txt.length + 'B ' + (Date.now() - st) + 'ms ' + u);
+                });
+              }).catch(function (err) {
+                log('FETCH ERR ' + (Date.now() - st) + 'ms ' + u + ' -> ' + String(err));
+              });
+            })(scripts[i].src || scripts[i].href);
+          }
+        };
+        actions.appendChild(probeBtn);
+        actions.appendChild(copyBtn);
+        bar.appendChild(actions);
+        pre = document.createElement('pre');
+        pre.style.cssText = 'margin:0;overflow:auto;white-space:pre-wrap;word-break:break-all;flex:1;';
+        box.appendChild(bar);
+        box.appendChild(pre);
+        document.body.appendChild(box);
+      }
+      function log(msg) {
+        logs.push(fmt(msg));
+        if (isDebug) {
+          ensureBox();
+          if (pre) pre.textContent = logs.join('\n');
+        }
+      }
+      window.__huaxiaDebugLog = log;
+      if (isDebug) {
+        log('URL: ' + window.location.href);
+        log('UA: ' + navigator.userAgent);
+        log('Online: ' + navigator.onLine + ' | Screen: ' + window.innerWidth + 'x' + window.innerHeight);
+        try { log('LS keys: ' + Object.keys(localStorage).length); } catch (e) { log('LS err: ' + e); }
+      }
+
       var KEY = 'huaxia_reload_once';
-      function tryReloadOnce() {
-        if (window.__huaxiaMounted) return;
+      function tryReloadOnce(reason) {
+        log('tryReloadOnce: ' + reason);
+        if (window.__huaxiaMounted || isDebug) return;
         try {
           if (sessionStorage.getItem(KEY) === '1') return;
           sessionStorage.setItem(KEY, '1');
@@ -97,13 +170,29 @@
       }
       window.addEventListener('error', function (ev) {
         var target = ev && ev.target;
-        if (target && target.tagName === 'SCRIPT' && /\/assets\/.*\.js/.test(target.src || '')) {
-          tryReloadOnce();
+        if (target && (target.tagName === 'SCRIPT' || target.tagName === 'LINK')) {
+          var u = target.src || target.href || '';
+          log('RES ERR <' + target.tagName + '> ' + u);
+          if (target.tagName === 'SCRIPT' && /\/assets\/.*\.js/.test(u)) {
+            tryReloadOnce('script_error');
+          }
+        } else if (ev && ev.message) {
+          log('JS ERR: ' + ev.message + ' @ ' + (ev.filename || '') + ':' + (ev.lineno || 0));
         }
       }, true);
-      window.addEventListener('vite:preloadError', tryReloadOnce);
+      window.addEventListener('unhandledrejection', function (ev) {
+        var r = ev && ev.reason;
+        log('PROMISE ERR: ' + (r && (r.stack || r.message) ? (r.stack || r.message) : String(r)));
+      });
+      window.addEventListener('vite:preloadError', function (ev) {
+        log('PRELOAD ERR: ' + String(ev && ev.payload));
+        tryReloadOnce('preload_error');
+      });
       setTimeout(function () {
-        if (!window.__huaxiaMounted) tryReloadOnce();
+        if (!window.__huaxiaMounted) {
+          log('TIMEOUT 8s: React not mounted yet');
+          tryReloadOnce('timeout_8s');
+        }
       }, 8000);
     })();
   </script>
