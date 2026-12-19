@@ -16,6 +16,9 @@ import { FAMOUS_EXTRA_ANCIENT_REPL } from './famousExtraAncientRepl';
 import { FAMOUS_EXTRA_950 } from './famousExtra950';
 import { FAMOUS_EXTRA_1000 } from './famousExtra1000';
 import { FAMOUS_EXTRA_1040 } from './famousExtra1040';
+import { FAMOUS_EXTRA_EMPERORS } from './famousExtraEmperors';
+import { FAMOUS_EXTRA_EMPERORS_2 } from './famousExtraEmperors2';
+import { FAMOUS_EXTRA_ANCIENT_2 } from './famousExtraAncient2';
 
 export const FAMOUS_PEOPLE: FamousPersonDef[] = [
   // ================= 洪荒远古（含元谋人、北京猿人等） =================
@@ -6983,5 +6986,8 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
   ...FAMOUS_EXTRA_ANCIENT_REPL,
   ...FAMOUS_EXTRA_950,
   ...FAMOUS_EXTRA_1000,
-  ...FAMOUS_EXTRA_1040
+  ...FAMOUS_EXTRA_1040,
+  ...FAMOUS_EXTRA_EMPERORS,
+  ...FAMOUS_EXTRA_EMPERORS_2,
+  ...FAMOUS_EXTRA_ANCIENT_2
 ];
