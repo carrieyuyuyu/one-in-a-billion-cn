@@ -1,26 +1,6 @@
 import { FamousPersonDef } from '../types/game';
-import { FAMOUS_EXTRA_ANCIENT } from './famousExtraAncient';
-import { FAMOUS_EXTRA_WEI_TANG } from './famousExtraWeiTang';
-import { FAMOUS_EXTRA_SONG_YUAN } from './famousExtraSongYuan';
-import { FAMOUS_EXTRA_MING } from './famousExtraMing';
-import { FAMOUS_EXTRA_QING } from './famousExtraQing';
-import { FAMOUS_EXTRA_MODERN } from './famousExtraModern';
-import { FAMOUS_EXTRA_800_ANCIENT } from './famousExtra800Ancient';
-import { FAMOUS_EXTRA_800_TANG_SONG } from './famousExtra800TangSong';
-import { FAMOUS_EXTRA_800_MING_QING } from './famousExtra800MingQing';
-import { FAMOUS_EXTRA_800_MODERN } from './famousExtra800Modern';
-import { FAMOUS_EXTRA_822 } from './famousExtra822';
-import { FAMOUS_EXTRA_900_ANCIENT } from './famousExtra900Ancient';
-import { FAMOUS_EXTRA_900_MODERN } from './famousExtra900Modern';
-import { FAMOUS_EXTRA_ANCIENT_REPL } from './famousExtraAncientRepl';
-import { FAMOUS_EXTRA_950 } from './famousExtra950';
-import { FAMOUS_EXTRA_1000 } from './famousExtra1000';
-import { FAMOUS_EXTRA_1040 } from './famousExtra1040';
-import { FAMOUS_EXTRA_EMPERORS } from './famousExtraEmperors';
-import { FAMOUS_EXTRA_EMPERORS_2 } from './famousExtraEmperors2';
-import { FAMOUS_EXTRA_ANCIENT_2 } from './famousExtraAncient2';
 
-export const FAMOUS_PEOPLE: FamousPersonDef[] = [
+export const FAMOUS_CORE: FamousPersonDef[] = [
   // ================= 洪荒远古（含元谋人、北京猿人等） =================
   {
     id: 'yuanmou_man',
@@ -6969,25 +6949,5 @@ export const FAMOUS_PEOPLE: FamousPersonDef[] = [
     ],
     bio: '生于台湾云林，祖籍河北大名，20世纪华语乐坛最具代表性的传奇女歌手。以温婉甜美、字正腔圆的独特唱腔演唱国语、粤语、闽南语及日语歌曲千余首，《月亮代表我的心》《甜蜜蜜》《我只在乎你》成为跨越时代的文化记忆。',
     quote: '但愿人长久，千里共婵娟。'
-  },
-  ...FAMOUS_EXTRA_ANCIENT,
-  ...FAMOUS_EXTRA_WEI_TANG,
-  ...FAMOUS_EXTRA_SONG_YUAN,
-  ...FAMOUS_EXTRA_MING,
-  ...FAMOUS_EXTRA_QING,
-  ...FAMOUS_EXTRA_MODERN,
-  ...FAMOUS_EXTRA_800_ANCIENT,
-  ...FAMOUS_EXTRA_800_TANG_SONG,
-  ...FAMOUS_EXTRA_800_MING_QING,
-  ...FAMOUS_EXTRA_800_MODERN,
-  ...FAMOUS_EXTRA_822,
-  ...FAMOUS_EXTRA_900_ANCIENT,
-  ...FAMOUS_EXTRA_900_MODERN,
-  ...FAMOUS_EXTRA_ANCIENT_REPL,
-  ...FAMOUS_EXTRA_950,
-  ...FAMOUS_EXTRA_1000,
-  ...FAMOUS_EXTRA_1040,
-  ...FAMOUS_EXTRA_EMPERORS,
-  ...FAMOUS_EXTRA_EMPERORS_2,
-  ...FAMOUS_EXTRA_ANCIENT_2
+  }
 ];

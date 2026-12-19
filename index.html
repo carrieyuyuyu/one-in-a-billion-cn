@@ -169,6 +169,10 @@
       }
 
       var KEY = 'huaxia_reload_once';
+      window.__huaxiaMarkMounted = function () {
+        window.__huaxiaMounted = true;
+        try { sessionStorage.removeItem(KEY); } catch (e) {}
+      };
       function tryReloadOnce(reason) {
         log('tryReloadOnce: ' + reason);
         if (window.__huaxiaMounted || isDebug) return;

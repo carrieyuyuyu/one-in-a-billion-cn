@@ -11,7 +11,6 @@
 import { ERAS } from '../data/eras';
 import { canRetireOccupation } from '../data/occupations';
 import { careerContext, chooseOccupation, familyBackgroundOf, getCareerProfile } from '../data/occupationModel';
-import { FAMOUS_PEOPLE } from '../data/famous';
 import { generateNameRecord, generateNameRecordV1, rememberedPersonName } from '../data/names';
 import type { PersonName } from '../data/names';
 import { generateChineseName as generateLegacyName } from '../data/legacyNames';
@@ -388,27 +387,67 @@ export interface Identity {
   adultMean: number;
 }
 
-// ---- 名人：编号在 TOTAL 之外，每人有固定编号 ----
+// ---- 名人：编号在 TOTAL 之外，每人有固定编号（支持网页版异步分片注册） ----
 const LIVING_FAMOUS = new Set(['tuyouyou', 'fan_jinshi', 'zhang_guimei']); // 只收录一生已完整的人
-export const FAMOUS_POOL = FAMOUS_PEOPLE.filter((f) => !LIVING_FAMOUS.has(f.id));
+export const FAMOUS_POOL: FamousPersonDef[] = [];
 const FAMOUS_BY_ID = new Map<number, FamousPersonDef>();
 const FAMOUS_ID_OF = new Map<string, number>();
 const FAMOUS_NAME_SET = new Set<string>();
-for (const def of FAMOUS_POOL) {
-  let id = TOTAL + 1 + (hashString(def.id) % 900_000);
-  while (FAMOUS_BY_ID.has(id)) id++;
-  FAMOUS_BY_ID.set(id, def);
-  FAMOUS_ID_OF.set(def.id, id);
-  FAMOUS_NAME_SET.add(def.name.replace(/（[^）]*）/g, '').trim());
+let famousReady = false;
+const famousReadyListeners = new Set<() => void>();
+
+export const isFamousReady = () => famousReady;
+
+export function onFamousReady(listener: () => void): () => void {
+  if (famousReady) {
+    listener();
+    return () => {};
+  }
+  famousReadyListeners.add(listener);
+  return () => {
+    famousReadyListeners.delete(listener);
+  };
 }
-export const isFamousId = (id: number) => FAMOUS_BY_ID.has(id);
+
+export function registerFamousPeople(people: readonly FamousPersonDef[]): void {
+  if (famousReady) return;
+  FAMOUS_POOL.length = 0;
+  FAMOUS_BY_ID.clear();
+  FAMOUS_ID_OF.clear();
+  FAMOUS_NAME_SET.clear();
+  for (const def of people) {
+    if (LIVING_FAMOUS.has(def.id)) continue;
+    FAMOUS_POOL.push(def);
+    let id = TOTAL + 1 + (hashString(def.id) % 900_000);
+    while (FAMOUS_BY_ID.has(id)) id++;
+    FAMOUS_BY_ID.set(id, def);
+    FAMOUS_ID_OF.set(def.id, id);
+    FAMOUS_NAME_SET.add(def.name.replace(/（[^）]*）/g, '').trim());
+  }
+  stageList = null;
+  for (const key of [...identityCache.keys()]) {
+    if (key > TOTAL) identityCache.delete(key);
+  }
+  famousReady = true;
+  for (const fn of [...famousReadyListeners]) {
+    try { fn(); } catch { /* 忽略单个订阅者异常 */ }
+  }
+  famousReadyListeners.clear();
+}
+
+export const isFamousId = (id: number) =>
+  FAMOUS_BY_ID.has(id) || (!famousReady && Number.isSafeInteger(id) && id > TOTAL && id <= TOTAL + 950_000);
 export const famousIdOf = (defId: string) => FAMOUS_ID_OF.get(defId);
 export const famousDefOf = (defId: string): FamousPersonDef | undefined => {
   const numId = FAMOUS_ID_OF.get(defId);
   return numId !== undefined ? FAMOUS_BY_ID.get(numId) : undefined;
 };
 export const isValidPersonId = (id: number) =>
-  Number.isSafeInteger(id) && ((id >= 1 && id <= TOTAL) || FAMOUS_BY_ID.has(id));
+  Number.isSafeInteger(id) && (
+    (id >= 1 && id <= TOTAL) ||
+    FAMOUS_BY_ID.has(id) ||
+    (!famousReady && id > TOTAL && id <= TOTAL + 950_000)
+  );
 
 function eraIndexOfYear(year: number): number {
   for (let i = ERAS.length - 1; i >= 0; i--) if (year >= ERAS[i].yearMin) return i;
@@ -428,7 +467,28 @@ export function identityOf(id: number): Identity {
     if (known) Object.assign(cached, { name: known.name, nameKind: known.kind, nameVersion: known.version });
     return cached;
   }
-  const identity = FAMOUS_BY_ID.has(id) ? famousIdentity(id, FAMOUS_BY_ID.get(id)!) : ordinaryIdentity(id);
+  const identity = FAMOUS_BY_ID.has(id)
+    ? famousIdentity(id, FAMOUS_BY_ID.get(id)!)
+    : id > TOTAL
+      ? famousIdentity(id, {
+          id: `pending_${id}`,
+          name: '历史名人',
+          gender: '男',
+          eraId: 'sui_tang',
+          eraLabel: '史册载入中',
+          year: 700,
+          yearText: '载入中',
+          lifespan: 60,
+          regionId: 'zhongyuan',
+          birthplace: '华夏九州',
+          occupation: '历史名人录载入中',
+          rarity: 'SSR',
+          attributes: { body: 80, mind: 80, joy: 60, fame: 90, charm: 80, luck: 60 },
+          talentNames: ['审势布局', '过目不忘', '一呼百应'],
+          wish: '正在翻开史册…',
+          bio: '历史名人录后台载入中，片刻即现。'
+        })
+      : ordinaryIdentity(id);
   cachePut(identityCache, id, identity);
   return identity;
 }

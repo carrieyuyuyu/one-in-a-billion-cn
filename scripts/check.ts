@@ -1,6 +1,9 @@
 // 抽样检查：各档位抽卡耗时、结果档位是否正确、属性/分数范围
+import { FAMOUS_PEOPLE } from '../src/data/famousAll';
 import { drawCard, getRarityOdds, levelWeights, loadCard } from '../src/engine/generator';
-import { drawSnapshotOfTier, famousStageList } from '../src/engine/universe';
+import { drawSnapshotOfTier, famousStageList, registerFamousPeople } from '../src/engine/universe';
+
+registerFamousPeople(FAMOUS_PEOPLE);
 
 const owned = new Set<string>();
 for (const tier of [0, 1, 2, 3, 4]) {

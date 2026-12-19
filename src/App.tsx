@@ -41,6 +41,8 @@ import {
 import { soundEngine } from './engine/audio';
 import { getCardHighlight } from './engine/cardFlavor';
 import { activeCardIndex } from './engine/cardIndex';
+import { ensureFamousLoaded } from './engine/famousLoader';
+import { isFamousReady, onFamousReady } from './engine/universe';
 import {
   addXpToProgress,
   cardXpForLevel,
@@ -148,6 +150,21 @@ export function App() {
 
   const [revealedCard, setRevealedCard] = useState<PersonCard | null>(null);
   const [multiRevealed, setMultiRevealed] = useState<{ cards: PersonCard[]; packId: PackId } | null>(null);
+  const [famousVersion, setFamousVersion] = useState(() => (isFamousReady() ? 1 : 0));
+
+  useEffect(() => {
+    return onFamousReady(() => {
+      pendingRef.current = {};
+      pendingMultiRef.current = null;
+      const cur = saveRef.current;
+      const fKeys = activeCardIndex.getSummary().famousKeys;
+      for (const fKey of fKeys) {
+        const card = restoreCollectedCard(fKey, cur.cardMeta[fKey]);
+        if (card) activeCardIndex.addCard(card);
+      }
+      setFamousVersion((v) => v + 1);
+    });
+  }, []);
   const [lastChestReward, setLastChestReward] = useState<ChestRewardSummary | null>(null);
   const [fuseResult, setFuseResult] = useState<{ cards: PersonCard[]; title: string; subtitle?: string } | null>(null);
   const [fuseInspectCard, setFuseInspectCard] = useState<PersonCard | null>(null);
@@ -541,6 +558,14 @@ export function App() {
 
   const handleOpenPack = (origin?: { x: number; y: number }, overridePack?: PackId) => {
     const packId = overridePack ?? save.selectedPack;
+    if (!isFamousReady()) {
+      showToast('正在载入历史名人录，请稍候…');
+      void ensureFamousLoaded().then(
+        () => handleOpenPack(origin, packId),
+        () => showToast('网络波动，请稍后重试开包')
+      );
+      return;
+    }
     if (packId !== 'standard' && (save.packInventory[packId] || 0) <= 0) {
       showToast('卡包已用完，已切换为基础包');
       setSave((prev) => ({ ...prev, selectedPack: 'standard' }));
@@ -583,6 +608,14 @@ export function App() {
 
   const handleOpenMultiPack = (count: number, origin?: { x: number; y: number }, overridePack?: PackId) => {
     const packId = overridePack ?? save.selectedPack;
+    if (!isFamousReady()) {
+      showToast('正在载入历史名人录，请稍候…');
+      void ensureFamousLoaded().then(
+        () => handleOpenMultiPack(count, origin, packId),
+        () => showToast('网络波动，请稍后重试开包')
+      );
+      return;
+    }
     if (packId !== 'standard' && (save.packInventory[packId] || 0) < count) {
       showToast(`${PACK_MAP[packId]?.name ?? '卡包'}不足 ${count} 包`);
       return;
@@ -1504,7 +1537,7 @@ export function App() {
               onInspectCardChange={setBinderInspectCard}
               keys={save.keys}
               cardMeta={save.cardMeta}
-              indexVersion={activeCardIndex.version}
+              indexVersion={activeCardIndex.version + famousVersion}
               favorites={save.favorites}
               homeRegion={save.homeRegion ?? null}
               famousStageCounts={famousStageCounts}
