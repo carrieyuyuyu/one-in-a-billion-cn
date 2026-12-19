@@ -78,6 +78,35 @@
       <p>图鉴收藏抽到的人物，奖杯记录收集进度，集市随等级解锁更多卡包。</p>
     </main>
   <!-- seo:end --></div>
+  <script>
+    (function () {
+      var KEY = 'huaxia_reload_once';
+      function tryReloadOnce() {
+        if (window.__huaxiaMounted) return;
+        try {
+          if (sessionStorage.getItem(KEY) === '1') return;
+          sessionStorage.setItem(KEY, '1');
+        } catch (e) {}
+        try {
+          var url = new URL(window.location.href);
+          url.searchParams.set('_r', String(Date.now()));
+          window.location.replace(url.toString());
+        } catch (e) {
+          window.location.reload();
+        }
+      }
+      window.addEventListener('error', function (ev) {
+        var target = ev && ev.target;
+        if (target && target.tagName === 'SCRIPT' && /\/assets\/.*\.js/.test(target.src || '')) {
+          tryReloadOnce();
+        }
+      }, true);
+      window.addEventListener('vite:preloadError', tryReloadOnce);
+      setTimeout(function () {
+        if (!window.__huaxiaMounted) tryReloadOnce();
+      }, 8000);
+    })();
+  </script>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

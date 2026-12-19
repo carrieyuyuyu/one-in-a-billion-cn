@@ -11,7 +11,9 @@ const root = document.getElementById('root')!;
 hydrateKv(SAVE_STORAGE_KEYS)
   .catch(() => undefined)
   .then(async () => {
-    await resetLegacyStorageOnce();
+    await resetLegacyStorageOnce().catch(() => undefined);
+    (window as Window & { __huaxiaMounted?: boolean }).__huaxiaMounted = true;
+    try { sessionStorage.removeItem('huaxia_reload_once'); } catch { /* 忽略隐私模式 */ }
     ReactDOM.createRoot(root).render(
       <React.StrictMode>
         <App />
