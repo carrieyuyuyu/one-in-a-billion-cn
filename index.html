@@ -18,6 +18,53 @@
         }
       } catch (e) {}
     })();
+    // 弱网兜底：放在 head 里立即计时（body 里的脚本要等 CSS 下完才执行）。10 秒仍未进入游戏就露出重试按钮。
+    (function () {
+      function reloadFresh() {
+        try {
+          var u = new URL(window.location.href);
+          u.searchParams.set('_r', String(Date.now()));
+          window.location.replace(u.toString());
+        } catch (e) {
+          window.location.reload();
+        }
+      }
+      document.addEventListener('click', function (ev) {
+        var t = ev.target;
+        if (!t || t.id !== 'boot-retry') return;
+        if (window.__huaxiaDebugLog) window.__huaxiaDebugLog('manual retry');
+        t.disabled = true;
+        t.textContent = '正在重新载入…';
+        reloadFresh();
+      });
+      function showRetry(reason) {
+        if (window.__huaxiaMounted) return;
+        // 标在 <html> 上：样式表很早失败时 #boot-shell 可能还没解析出来。
+        document.documentElement.classList.add('boot-slow');
+        if (window.__huaxiaDebugLog) window.__huaxiaDebugLog('retry button shown: ' + reason);
+      }
+      setTimeout(function () { showRetry('slow boot'); }, 10000);
+
+      // 样式表以 preload 方式非阻塞加载（见 vite.config.ts）。加载完成后切换为样式表并通知 main.tsx 渲染。
+      window.__huaxiaCssLoaded = function (link) {
+        link.onload = null;
+        link.rel = 'stylesheet';
+        window.__huaxiaCssReady = true;
+        if (window.__huaxiaDebugLog) window.__huaxiaDebugLog('css ready');
+        try { document.dispatchEvent(new Event('huaxia-css')); } catch (e) {}
+      };
+      var cssRetried = false;
+      window.__huaxiaCssFailed = function (link) {
+        if (window.__huaxiaDebugLog) window.__huaxiaDebugLog('css error: ' + link.href);
+        if (cssRetried) { showRetry('css error'); return; }
+        cssRetried = true;
+        var again = link.cloneNode(false);
+        again.href = link.href.split('?')[0] + '?r=' + Date.now();
+        again.onload = function () { window.__huaxiaCssLoaded(again); };
+        again.onerror = function () { window.__huaxiaCssFailed(again); };
+        link.parentNode.replaceChild(again, link);
+      };
+    })();
   </script>
   <meta name="description" content="上下五千年，抽取你的华夏人生。免费网页抽卡游戏：从约 100 亿中国人里随机抽出一段人生，收集约 1000 位历史名人卡，还能找到历史上和你同名同姓的人。" />
   <meta name="keywords" content="百亿分之一,华夏长卷,抽卡,历史人物,中国历史,同名同姓,网页游戏" />
@@ -67,6 +114,8 @@
   <div id="root"><!-- seo:start -->
     <!-- 给搜索引擎与 AI 爬虫读取的静态正文；React 挂载后会被替换。 -->
     <style>
+      html,body{margin:0;background:#f6efe0}
+      html[data-theme="dark"],html[data-theme="dark"] body{background:#141210}
       #boot-shell{max-width:560px;margin:0 auto;padding:64px 24px 48px;color:#3a2e22;font-family:'Noto Serif SC',serif;line-height:1.8;text-align:center}
       html[data-theme="dark"] #boot-shell{color:#e6dcc8}
       #boot-shell .boot-title{font-size:28px;font-weight:800;letter-spacing:4px;margin:0 0 8px}
@@ -75,6 +124,9 @@
       html[data-theme="dark"] #boot-shell .boot-status{background:rgba(245,207,88,.12);color:#f5cf58;border-color:rgba(245,207,88,.3)}
       #boot-shell .boot-dot{width:8px;height:8px;border-radius:50%;background:currentColor;animation:bootPulse 1.2s ease-in-out infinite}
       @keyframes bootPulse{0%,100%{opacity:.3;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+      #boot-shell .boot-retry{display:none;margin:16px auto 0;padding:8px 20px;border-radius:999px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:#8f5e16;color:#fdf8ec;border:0}
+      html[data-theme="dark"] #boot-shell .boot-retry{background:#f5cf58;color:#1b1610}
+      html.boot-slow #boot-shell .boot-retry{display:block}
       #boot-shell .boot-seo{margin-top:40px;text-align:left;font-size:12px;opacity:.45;border-top:1px dashed currentColor;padding-top:20px}
       #boot-shell .boot-seo h2{font-size:13px;margin:12px 0 4px}
       #boot-shell .boot-seo p{margin:4px 0}
@@ -83,6 +135,7 @@
       <h1 class="boot-title">百亿分之一 · 华夏长卷</h1>
       <p class="boot-sub">上下五千年，抽取你的华夏人生</p>
       <div class="boot-status" role="status"><span class="boot-dot"></span><span>正在展开五千年画卷，首次载入约需数秒…</span></div>
+      <button type="button" class="boot-retry" id="boot-retry">网络较慢，点击重试</button>
       <section class="boot-seo">
         <p>从约 100 亿中国人里随机抽出一段人生：出生年代、地域、职业、六维数值与人生经历。高稀有度卡为真实历史名人，名人库超 1100 人。</p>
         <h2>卡包</h2>

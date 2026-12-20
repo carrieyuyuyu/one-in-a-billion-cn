@@ -1,8 +1,30 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
+// 国内直连 Vercel 时 CSS 可能要 5~25 秒，普通 <link rel="stylesheet"> 会让浏览器在此期间整屏不绘制（暗色模式即黑屏）。
+// 改为高优先级 preload + 加载后切换为样式表：首屏加载提示只靠 index.html 内联样式即可立刻显示，
+// main.tsx 会等 CSS 就绪（huaxia-css 事件）后再渲染游戏，避免无样式闪烁。
+function nonBlockingCss(): Plugin {
+  return {
+    name: 'huaxia-non-blocking-css',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        const re = /<link rel="stylesheet" crossorigin href="(\/assets\/[^"]+\.css)">/g;
+        const matches = html.match(re) || [];
+        if (matches.length !== 1) throw new Error(`nonBlockingCss: expected 1 stylesheet link, found ${matches.length}`);
+        return html.replace(
+          re,
+          `<link rel="preload" as="style" crossorigin href="$1" id="app-css" onload="window.__huaxiaCssLoaded(this)" onerror="window.__huaxiaCssFailed(this)">`
+        );
+      },
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), nonBlockingCss()],
   build: {
     rollupOptions: {
       output: {
