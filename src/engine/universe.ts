@@ -397,6 +397,7 @@ let famousReady = false;
 const famousReadyListeners = new Set<() => void>();
 
 export const isFamousReady = () => famousReady;
+export const hasAnyFamous = () => FAMOUS_POOL.length > 0;
 
 export function onFamousReady(listener: () => void): () => void {
   if (famousReady) {
@@ -409,30 +410,35 @@ export function onFamousReady(listener: () => void): () => void {
   };
 }
 
-export function registerFamousPeople(people: readonly FamousPersonDef[]): void {
-  if (famousReady) return;
-  FAMOUS_POOL.length = 0;
-  FAMOUS_BY_ID.clear();
-  FAMOUS_ID_OF.clear();
-  FAMOUS_NAME_SET.clear();
+/** 支持分片增量注册名人库：到达一片立刻可用；markComplete=true 时标记全部就绪 */
+export function registerFamousPeople(people: readonly FamousPersonDef[], markComplete = true): void {
+  let added = false;
   for (const def of people) {
-    if (LIVING_FAMOUS.has(def.id)) continue;
+    if (LIVING_FAMOUS.has(def.id) || FAMOUS_ID_OF.has(def.id)) continue;
     FAMOUS_POOL.push(def);
     let id = TOTAL + 1 + (hashString(def.id) % 900_000);
     while (FAMOUS_BY_ID.has(id)) id++;
     FAMOUS_BY_ID.set(id, def);
     FAMOUS_ID_OF.set(def.id, id);
     FAMOUS_NAME_SET.add(def.name.replace(/（[^）]*）/g, '').trim());
+    if (identityCache.has(id)) identityCache.delete(id);
+    added = true;
   }
-  stageList = null;
-  for (const key of [...identityCache.keys()]) {
-    if (key > TOTAL) identityCache.delete(key);
+  if (added) {
+    stageList = null;
   }
-  famousReady = true;
-  for (const fn of [...famousReadyListeners]) {
-    try { fn(); } catch { /* 忽略单个订阅者异常 */ }
+  if (markComplete && !famousReady) {
+    famousReady = true;
+    for (const key of [...identityCache.keys()]) {
+      if (key > TOTAL) identityCache.delete(key);
+    }
   }
-  famousReadyListeners.clear();
+  if (added || markComplete) {
+    for (const fn of [...famousReadyListeners]) {
+      try { fn(); } catch { /* 忽略单个订阅者异常 */ }
+    }
+    if (famousReady) famousReadyListeners.clear();
+  }
 }
 
 export const isFamousId = (id: number) =>

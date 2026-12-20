@@ -42,7 +42,7 @@ import { soundEngine } from './engine/audio';
 import { getCardHighlight } from './engine/cardFlavor';
 import { activeCardIndex } from './engine/cardIndex';
 import { ensureFamousLoaded } from './engine/famousLoader';
-import { isFamousReady, onFamousReady } from './engine/universe';
+import { hasAnyFamous, isFamousReady, onFamousReady } from './engine/universe';
 import {
   addXpToProgress,
   cardXpForLevel,
@@ -558,12 +558,13 @@ export function App() {
 
   const handleOpenPack = (origin?: { x: number; y: number }, overridePack?: PackId) => {
     const packId = overridePack ?? save.selectedPack;
-    if (!isFamousReady()) {
+    if (!isFamousReady()) void ensureFamousLoaded();
+    if ((packId === 'famous' || packId === 'gold') && !hasAnyFamous()) {
       showToast('正在载入历史名人录，请稍候…');
-      void ensureFamousLoaded().then(
-        () => handleOpenPack(origin, packId),
-        () => showToast('网络波动，请稍后重试开包')
-      );
+      void ensureFamousLoaded().then(() => {
+        if (hasAnyFamous()) handleOpenPack(origin, packId);
+        else showToast('网络波动，请稍后重试开包');
+      });
       return;
     }
     if (packId !== 'standard' && (save.packInventory[packId] || 0) <= 0) {
@@ -608,12 +609,13 @@ export function App() {
 
   const handleOpenMultiPack = (count: number, origin?: { x: number; y: number }, overridePack?: PackId) => {
     const packId = overridePack ?? save.selectedPack;
-    if (!isFamousReady()) {
+    if (!isFamousReady()) void ensureFamousLoaded();
+    if ((packId === 'famous' || packId === 'gold') && !hasAnyFamous()) {
       showToast('正在载入历史名人录，请稍候…');
-      void ensureFamousLoaded().then(
-        () => handleOpenMultiPack(count, origin, packId),
-        () => showToast('网络波动，请稍后重试开包')
-      );
+      void ensureFamousLoaded().then(() => {
+        if (hasAnyFamous()) handleOpenMultiPack(count, origin, packId);
+        else showToast('网络波动，请稍后重试开包');
+      });
       return;
     }
     if (packId !== 'standard' && (save.packInventory[packId] || 0) < count) {
